@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bonus bet finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#141110,#f3ede9);--mute:light-dark(#6b6461,#a99f99);--line:light-dark(#e6e1de,#2e2522);--panel:light-dark(#f7f4f2,#1b1411);--acc:light-dark(#e63c12,#ff6a3d);--accs:light-dark(#ffe3d9,#3a1a10)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{padding-top:0}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:28px;margin-bottom:12px}
+.lede{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.status{font-size:14px;color:var(--mute);margin-top:10px}.status b{color:var(--ink)}
+.warn{background:var(--accs);border-radius:8px;padding:10px 14px;margin-top:14px}
+.top{display:grid;gap:28px;margin-top:20px}
+@media(min-width:900px){.top{grid-template-columns:330px minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
+.panel>label:first-child{margin-top:0}
+input,select{font:16px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);margin:6px 0;font-size:15px}.chk input{width:18px;height:18px;flex:none}
+.pick{border-top:3px solid var(--acc);padding-top:12px}
+.pick .big{font-size:clamp(60px,9vw,96px);color:var(--acc)}
+.pickrow{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline}
+.pickrow .what{font-size:18px;line-height:1.35}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:14px 0 18px}
+.facts div{border-left:2px solid var(--line);padding-left:10px}.facts b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.facts span{font-size:13px;color:var(--mute)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.bar .lbl{font-size:14px;line-height:1.3}.bar .lbl small{color:var(--mute);display:block}
+.track{position:relative;height:10px;background:var(--line);border-radius:5px;margin-top:5px}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:5px}
+.bar .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gloss{display:grid;gap:14px 28px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}
+.gloss div{border-top:2px solid var(--ink);padding-top:8px}.gloss b{display:block;font-size:17px}.gloss p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);padding:8px 6px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}th.num{text-align:right}
+tr.hot td:last-child{color:var(--acc);font-weight:600}
+.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.inline>div{flex:1 1 9em}
+.note{font-size:13px;color:var(--mute)}
+.result{margin-top:12px;font-size:17px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Bonus bet finder</h1>
+  <p class="lede">Shows which bet keeps the most of your sign-up bonus bet, on average, across US sports. Higher "expected keep" is better.</p>
+  <div class="status" id="status">Loading odds…</div>
+  <div class="warn" id="banner" hidden></div>
+  <div class="top">
+    <div class="panel">
+      <label for="amt">Bonus bet amount ($)</label><input id="amt" type="number" min="1" step="1" inputmode="decimal">
+      <label>Books where you have a bonus</label><div id="bonusbooks"></div>
+      <p class="note" style="margin:4px 0 0">bet365 isn't in the odds feed; use "Check a price by hand".</p>
+      <label>Odds range</label>
+      <div class="two"><input id="minod" type="number" step="50" aria-label="Shortest odds"><input id="maxod" type="number" step="50" aria-label="Longest odds"></div>
+      <p class="note" style="margin:6px 0 0">Longer odds keep more on average but lose more often. +200 to +1000 is a good middle ground.</p>
+      <label for="hrs">Starts within</label><select id="hrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
+    </div>
+    <div><div class="pick" id="pick"></div><div id="bars"></div></div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>What the numbers mean</h2>
+  <div class="gloss">
+    <div><b>Expected keep</b><p>What your bonus is worth in real cash, on average, if you made this same bet many times. $70 on a $100 bonus means it's worth about $70. Pick the biggest.</p></div>
+    <div><b>Win chance</b><p>How likely the bet is to win, with the sportsbook's cut taken out. 25% means it wins about 1 time in 4.</p></div>
+    <div><b>Pays if it wins</b><p>Cash you get if it hits. Bonus bets only pay the winnings; the bonus itself never comes back.</p></div>
+    <div><b>House cut</b><p>How much the book builds into that game's odds. Lower is better. Under 4% is good, over 7% is poor.</p></div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <div class="inline" style="margin-bottom:10px"><div><h2 style="margin:0">All bets, best first</h2></div><div style="flex:0 1 14em"><select id="sportf" aria-label="Filter by sport"></select></div></div>
+  <div class="scroll"><table><thead><tr><th>Bet</th><th class="hide-s">Starts</th><th>Book</th><th class="num">Odds</th><th class="num">Win chance</th><th class="num">Pays</th><th class="num hide-s">House cut</th><th class="num">Expected keep</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="note" id="rowsnote"></p>
+</div></div>
+
+<div class="band"><div class="wrap" style="max-width:640px;margin-left:max(0px,calc((100% - 1240px)/2))">
+  <h2>Check a price by hand</h2>
+  <p class="note" style="margin-top:-6px">For a book the feed doesn't carry, like bet365. Pick the game and side, type that book's odds, and see what the bonus is worth there.</p>
+  <label for="cg">Game</label><select id="cg"></select>
+  <div class="two"><div><label for="cs">Side</label><select id="cs"></select></div><div><label for="co">Odds there</label><input id="co" inputmode="numeric" placeholder="+350"></div></div>
+  <div class="result" id="cres"></div>
+  <p class="note" style="margin-top:24px">Odds update once a day. Bet only what you can afford to lose; check each book's promo terms before betting.</p>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const NAMES={fanduel:'FanDuel',draftkings:'DraftKings',betmgm:'BetMGM',williamhill_us:'Caesars',espnbet:'ESPN BET',fanatics:'Fanatics',betrivers:'BetRivers'};
+const S=Object.assign({amt:100,minod:200,maxod:1000,hrs:72,sport:'',bonus:['fanduel','draftkings']},get('bbf_site',{}));
+const save=()=>{try{localStorage.setItem('bbf_site',JSON.stringify(S))}catch(e){}};
+let D={at:null,ev:[]};
+const dec=a=>a>0?1+a/100:1+100/-a;
+const fa=a=>a>0?'+'+a:String(a);
+const amer=d=>d>=2?'+'+Math.round((d-1)*100):String(Math.round(-100/(d-1)));
+const $$=x=>'$'+(x>=100?Math.round(x).toLocaleString():x.toFixed(2));
+const pc=x=>(x*100).toFixed(x<.1?1:0)+'%';
+const tm=t=>new Date(t).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
+
+function fair(e){
+  const norm=o=>{const n=Object.keys(o),s=n.reduce((a,k)=>a+1/dec(o[k]),0);return Object.fromEntries(n.map(k=>[k,1/dec(o[k])/s]))};
+  if(e.b.pinnacle)return norm(e.b.pinnacle);
+  const ns=Object.values(e.b).map(norm),out={};
+  ns.forEach(n=>Object.keys(n).forEach(k=>out[k]=(out[k]||0)+n[k]/ns.length));return out;
+}
+const upcoming=()=>D.ev.filter(e=>e.t>Date.now());
+function bets(){
+  const B=+S.amt||0,lim=S.hrs?Date.now()+S.hrs*36e5:Infinity,out=[];
+  for(const e of upcoming()){
+    if(e.t>lim||(S.sport&&e.s!==S.sport))continue;
+    const p=fair(e);
+    for(const[k,o]of Object.entries(e.b)){
+      if(!S.bonus.includes(k))continue;
+      const hold=Object.values(o).reduce((a,v)=>a+1/dec(v),0)-1;
+      for(const[n,a]of Object.entries(o)){
+        if(a<S.minod||a>S.maxod||p[n]==null)continue;
+        const d=dec(a);out.push({e,n,k,a,p:p[n],pay:B*(d-1),keep:p[n]*(d-1)*B,rate:p[n]*(d-1),hold});
+      }
+    }
+  }
+  return out.sort((x,y)=>y.keep-x.keep);
+}
+function render(){
+  const all=bets(),B=+S.amt||0;
+  $('status').innerHTML=D.at?`Odds updated <b>${esc(tm(D.at))}</b> · updates once a day`:'';
+  $('bonusbooks').innerHTML=Object.entries(NAMES).map(([k,n])=>`<label class="chk"><input type="checkbox" data-bb="${k}"${S.bonus.includes(k)?' checked':''}> ${n}</label>`).join('');
+  if(!all.length){$('pick').innerHTML=`<p class="big" style="font-size:40px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${D.at?'Widen the odds range or time window, or tick another book.':'Check back after the next daily update.'}</p>`;$('bars').innerHTML=''}
+  else{const t=all[0];
+  $('pick').innerHTML=`<div class="pickrow"><span class="big">${$$(t.keep)}</span><span class="what">expected keep on your ${$$(B)} bonus<br><b>Bet ${esc(t.n)} ${fa(t.a)} at ${NAMES[t.k]}</b><br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
+  <div class="facts"><div><b>${pc(t.p)}</b><span>win chance</span></div><div><b>${$$(t.pay)}</b><span>pays if it wins</span></div><div><b>${pc(t.hold)}</b><span>house cut</span></div><div><b>${pc(t.rate)}</b><span>of bonus kept</span></div></div>`;
+  const mx=t.rate;
+  $('bars').innerHTML=all.slice(1,8).map(x=>`<div class="bar"><div class="lbl">${esc(x.n)} ${fa(x.a)} at ${NAMES[x.k]}<small>${esc(x.e.s)} · ${pc(x.p)} win chance</small><div class="track"><div class="fill" style="width:${Math.max(2,x.rate/mx*100)}%"></div></div></div><div class="v">${$$(x.keep)}</div></div>`).join('')}
+  $('rows').innerHTML=all.slice(0,100).map((x,i)=>`<tr${i<3?' class="hot"':''}><td><b>${esc(x.n)}</b><small>${esc(x.e.s)} · ${esc(x.e.g)}</small></td><td class="hide-s">${esc(tm(x.e.t))}</td><td>${NAMES[x.k]}</td><td class="num">${fa(x.a)}</td><td class="num">${pc(x.p)}</td><td class="num">${$$(x.pay)}</td><td class="num hide-s">${pc(x.hold)}</td><td class="num">${$$(x.keep)}</td></tr>`).join('')||`<tr><td colspan="8" class="note">No bets match these settings.</td></tr>`;
+  $('rowsnote').textContent=all.length>100?`Showing the top 100 of ${all.length}.`:'';
+  const sp=[...new Set(D.ev.map(e=>e.s))].sort();
+  $('sportf').innerHTML=`<option value="">All sports</option>`+sp.map(s=>`<option${s===S.sport?' selected':''}>${esc(s)}</option>`).join('');
+  renderCheck();
+}
+function renderCheck(){
+  const ev=upcoming(),g=$('cg').value;
+  $('cg').innerHTML=ev.map((e,i)=>`<option value="${i}">${esc(e.s)}: ${esc(e.g)}</option>`).join('');
+  if(g&&+g<ev.length)$('cg').value=g;
+  const e=ev[+$('cg').value||0],sv=$('cs').value;
+  if(!e){$('cs').innerHTML='';$('cres').textContent='';return}
+  const p=fair(e);$('cs').innerHTML=Object.keys(p).map(n=>`<option${n===sv?' selected':''}>${esc(n)}</option>`).join('');
+  const a=Number($('co').value.trim().replace('+','')),n=$('cs').value,B=+S.amt||0;
+  if(!(a>=100||a<=-100)){$('cres').innerHTML=`<span class="note">Fair odds for ${esc(n)}: <b>${amer(1/p[n])}</b>. Anything longer than that is a good price.</span>`;return}
+  $('cres').innerHTML=`Expected keep: <b>${$$(p[n]*(dec(a)-1)*B)}</b> on ${$$(B)} <span class="note">· ${pc(p[n])} win chance · pays ${$$(B*(dec(a)-1))}</span>`;
+}
+$('amt').value=S.amt;$('minod').value=S.minod;$('maxod').value=S.maxod;$('hrs').value=S.hrs;
+for(const f of['amt','minod','maxod','hrs'])$(f).addEventListener('input',e=>{S[f]=+e.target.value;save();render()});
+$('sportf').onchange=e=>{S.sport=e.target.value;save();render()};
+$('bonusbooks').addEventListener('change',e=>{const k=e.target.dataset.bb;if(!k)return;S.bonus=e.target.checked?[...S.bonus,k]:S.bonus.filter(x=>x!==k);save();render()});
+$('cg').onchange=()=>{$('cs').innerHTML='';renderCheck()};$('cs').onchange=renderCheck;$('co').oninput=renderCheck;
+fetch('odds.json?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;render()}).catch(()=>{$('banner').hidden=false;$('banner').textContent='Odds haven\'t loaded yet. Try again after the next daily update.';render()});
+}
+</script>
+</body>
+</html>
