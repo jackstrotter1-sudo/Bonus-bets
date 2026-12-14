@@ -213,11 +213,11 @@ main>.band:first-child{padding-top:4px}
       <label for="ffc">FanCash per bet ($)</label><input id="ffc" type="number" min="1" step="5" inputmode="decimal">
       <label for="fhcash">Cash you can put on a hedge ($)</label><input id="fhcash" type="number" min="0" step="50" inputmode="decimal">
       <label>Hedge at</label><div id="fhbooks"></div>
-      <label for="fhrs">Starts within</label><select id="fhrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
+      <label for="fhrs">FanCash bet starts within</label><select id="fhrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
     </div></details>
     <div>
       <p class="warn" id="fnote" hidden style="margin:0 0 18px">The free odds plan doesn’t include Fanatics, so its prices here are estimates from the other apps. Before you bet, type the real Fanatics odds into the box and the hedge updates.</p>
-      <div class="fanstep"><h2 class="sub">1. Today’s qualifying bet</h2><div class="pick" id="fpick1"></div></div>
+      <div class="fanstep"><h2 class="sub">1. Today’s qualifying bet</h2><p class="note" style="margin:-4px 0 10px">Only games starting today, so the FanCash arrives soon. Place this before any FanCash bet today: only your first bet of the day counts.</p><div class="pick" id="fpick1"></div></div>
       <div class="fanstep"><h2 class="sub">2. Turn FanCash into cash</h2><div class="pick" id="fpick2"></div></div>
     </div>
   </div>
@@ -396,7 +396,10 @@ const cashCalc=(B,a1,d2)=>{const d1=dec(a1),H=Math.round(B*(d1-1)/d2),winA=B*(d1
 function fanList(kind){
   const amt=kind===1?+S.fstake||0:+S.ffc||0,cash=+S.fhcash||0,lose=S.fmode==='lose',r=RVF(),out=[];
   if(amt<=0)return out;
-  for(const e of upcoming(+S.fhrs)){
+  // Daily bet: only games starting today, so the FanCash arrives soon. FanCash bet: the chosen window.
+  const now=Date.now(),eod=new Date(new Date().setHours(24,0,0,0)).getTime();
+  const pool=kind===1?D.ev.filter(e=>e.t>now&&e.t<eod):upcoming(+S.fhrs);
+  for(const e of pool){
     const sd=sidesOf(e);if(sd.length!==2)continue;
     for(const n of sd){
       const p=fanPrice(e,n);if(!p)continue;
@@ -412,7 +415,7 @@ function fanList(kind){
 const FP={};
 function fanCard(kind,t){
   FP[kind]=t;const box=$('fpick'+kind);
-  if(!t){box.innerHTML=`<p class="big" style="font-size:34px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${D.at?'Raise the hedge cash, widen the time window or tick another hedge book.':'Tap Update odds.'}</p>`;return}
+  if(!t){box.innerHTML=`<p class="big" style="font-size:34px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${!D.at?'Tap Update odds.':kind===1?'No games left today that fit. Raise the hedge cash or tick another hedge book, or tap Update odds for fresh games.':'Raise the hedge cash, widen the time window or tick another hedge book.'}</p>`;return}
   box.innerHTML=`<div class="pickrow"><span class="big" id="fb${kind}"></span><span class="what"><span id="fw${kind}"></span><br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
   <div class="fprice"><label for="fo${kind}">Fanatics odds for ${esc(t.n)}</label><input id="fo${kind}" type="text" autocomplete="off" value="${fa(t.a1)}"><p class="note" id="fn${kind}"></p></div>
   <div id="fr${kind}"></div>`;
