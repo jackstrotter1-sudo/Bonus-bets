@@ -1,8 +1,11 @@
 name: Update odds
 
-# Runs only when you tap Update odds in the app (or Run workflow on GitHub).
+# Run workflow: fetches fresh odds (uses credits).
+# Any upload or change to the repository, including the app saving odds.json:
+# republishes the site with the newest saved odds (no credits).
 on:
   workflow_dispatch:
+  push:
 
 permissions:
   contents: read
@@ -25,13 +28,27 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_KEY_2: ${{ secrets.ODDS_API_KEY_2 }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
         run: |
           mkdir site
-          python3 fetch_odds.py site/odds.json
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python3 fetch_odds.py site/odds.json --reuse
+          else
+            python3 fetch_odds.py site/odds.json
+          fi
           cp index.html *.png site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # Publishing occasionally fails when runs are close together; wait and try once more.
+      - name: Wait before retrying
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - name: Retry publishing
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
