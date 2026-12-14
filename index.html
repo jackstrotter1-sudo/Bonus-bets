@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141110">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#141110,#f3ede9);--mute:light-dark(#6b6461,#a99f99);--line:light-dark(#e6e1de,#2e2522);--panel:light-dark(#f7f4f2,#1b1411);--acc:light-dark(#e63c12,#ff6a3d);--accs:light-dark(#ffe3d9,#3a1a10);--good:light-dark(#0f7a4a,#4cc98d)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#141110;--mute:#6b6461;--line:#e6e1de;--panel:#f7f4f2;--acc:#e63c12;--accs:#ffe3d9;--good:#0f7a4a}
+@media(prefers-color-scheme:dark){:root{--bg:#120d0b;--ink:#f3ede9;--mute:#a99f99;--line:#2e2522;--panel:#1b1411;--acc:#ff6a3d;--accs:#3a1a10;--good:#4cc98d}}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
