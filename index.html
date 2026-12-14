@@ -32,7 +32,7 @@ h1{font-size:clamp(34px,5vw,50px)}h2{font-size:28px;margin-bottom:12px}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .prog{font-size:14px;margin-top:8px}.prog.err{color:var(--acc)}
 .warn{background:var(--accs);border-radius:8px;padding:10px 14px;margin-top:14px}
-.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;margin-top:18px;max-width:460px}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;margin-top:18px;max-width:600px}
 .tabs button{flex:1;font:600 15px "Instrument Sans",sans-serif;border:0;border-radius:7px;padding:9px 10px;min-height:42px;background:transparent;color:var(--mute);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .top{display:grid;gap:28px;margin-top:20px}
@@ -69,6 +69,7 @@ input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;margin-bottom:18px}
 .outs div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--mute)}
 .outs b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.outs .tot.neg{color:var(--acc)}
 .outs .tot{color:var(--good);font-weight:700;font-size:17px;margin-top:4px;display:block}
 .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--good);border:1px solid currentColor;border-radius:10px;padding:0 7px;margin-left:6px;vertical-align:2px}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -89,6 +90,18 @@ tr.hot td:last-child{color:var(--acc);font-weight:600}
 .note{font-size:13px;color:var(--mute)}
 .result{margin-top:12px;font-size:17px}
 .narrow{max-width:640px}
+.sub{font-size:22px;margin:0 0 10px}
+.sub+.pick,.pick+.sub{margin-top:0}
+.fanstep+.fanstep{margin-top:30px}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+@media(max-width:600px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.day{font:500 14px "Instrument Sans",system-ui,sans-serif;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 12px;min-height:84px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.day b{font-size:15px}.day small{color:var(--mute);font-size:13px}
+.day .st{font-weight:600}
+.day.s1{border-color:var(--acc);background:var(--accs)}.day.s1 .st{color:var(--acc)}
+.day.s2{background:var(--panel)}.day.s2 .st{color:var(--good)}
+.day.today{outline:2px solid var(--ink);outline-offset:1px}
+.day.missed .st{color:var(--mute)}
 main>.band:first-child{padding-top:4px}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}}
 </style>
@@ -115,6 +128,7 @@ main>.band:first-child{padding-top:4px}
   <div class="tabs" role="tablist">
     <button role="tab" id="t-bonus" aria-selected="true" type="button">Bonus bets</button>
     <button role="tab" id="t-refund" aria-selected="false" type="button">Refund offer</button>
+    <button role="tab" id="t-fan" aria-selected="false" type="button">Fanatics</button>
   </div>
 </div></div>
 
@@ -190,6 +204,50 @@ main>.band:first-child{padding-top:4px}
 </div></div>
 </main>
 
+<main id="p-fan" hidden>
+<div class="band"><div class="wrap">
+  <p class="lede" style="margin:0">Each of your first 10 days, Fanatics gives FanCash equal to your first bet (up to $100). Bet both sides so you barely lose, then turn the FanCash into cash the same way.</p>
+  <div class="top">
+    <details class="panel set"><summary><span class="sum"><b>Your settings</b><span id="fsumtxt"></span></span><span class="edit"><span class="edlbl">Edit</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary><div class="set-body">
+      <label for="fstart">Day 1 (the day you signed up)</label><input id="fstart" type="date">
+      <label for="fstake">Daily bet at Fanatics ($)</label><input id="fstake" type="number" min="1" max="100" step="5" inputmode="decimal">
+      <label for="fmode">Fanatics pays the match</label><select id="fmode"><option value="both">Win or lose</option><option value="lose">Only if the bet loses</option></select>
+      <p class="note" style="margin:6px 0 0">Check your offer in the Fanatics app. Some versions only pay when the bet loses.</p>
+      <label for="ffc">FanCash per bet ($)</label><input id="ffc" type="number" min="1" step="5" inputmode="decimal">
+      <label for="frval">FanCash is worth (% of face)</label><input id="frval" type="number" min="0" max="100" step="5" inputmode="decimal">
+      <p class="note" style="margin:6px 0 0">Only used for the “only if it loses” version.</p>
+      <label for="fhcash">Cash you can put on a hedge ($)</label><input id="fhcash" type="number" min="0" step="50" inputmode="decimal">
+      <label>Hedge at</label><div id="fhbooks"></div>
+      <label for="fhrs">Starts within</label><select id="fhrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
+    </div></details>
+    <div>
+      <div class="fanstep"><h2 class="sub">1. Today’s qualifying bet</h2><div class="pick" id="fpick1"></div></div>
+      <div class="fanstep"><h2 class="sub">2. Turn FanCash into cash</h2><div class="pick" id="fpick2"></div></div>
+    </div>
+  </div>
+</div></div>
+<div class="band"><div class="wrap">
+  <h2>Your 10 days</h2>
+  <p class="note" id="fsum" style="margin:-6px 0 0"></p>
+  <div class="days" id="fdays"></div>
+  <p class="note">Tap a day once when you’ve placed that day’s bet, again when you’ve used its FanCash, and a third time to clear it. Saved on this device only.</p>
+</div></div>
+<div class="band"><div class="wrap">
+  <h2>How this works</h2>
+  <div class="gloss">
+    <div><b>The offer</b><p>Your first bet each day for 10 days (up to $100, odds of −200 or longer, with the promo turned on in the bet slip) earns the same amount in FanCash. FanCash expires 7 days after you get it.</p></div>
+    <div><b>The daily bet</b><p>Bet one team at Fanatics and the other team at another app. One side always wins, so you only lose a few dollars, and you still get the FanCash.</p></div>
+    <div><b>The FanCash bet</b><p>FanCash pays only the winnings, like a bonus bet. Bet it on longer odds at Fanatics and hedge the other team with cash. You lock in the same amount whichever team wins.</p></div>
+    <div><b>The total</b><p>Ten days of FanCash locked in at roughly $65–75 each, minus a few dollars a day for the daily bets, comes to about $550–650.</p></div>
+  </div>
+</div></div>
+<div class="band"><div class="wrap">
+  <h2>More FanCash options</h2>
+  <div class="scroll"><table><thead><tr><th>Game</th><th>FanCash bet at Fanatics</th><th>Hedge bet</th><th class="num">Hedge $</th><th class="num">Locked</th></tr></thead><tbody id="frows"></tbody></table></div>
+  <p class="note">Odds move. Check both prices in the apps before you bet, and redo the math if they changed. Bet only what you can afford to lose.</p>
+</div></div>
+</main>
+
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -199,7 +257,8 @@ const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const NAMES={fanduel:'FanDuel',draftkings:'DraftKings',betmgm:'BetMGM',williamhill_us:'Caesars',espnbet:'ESPN BET',fanatics:'Fanatics',betrivers:'BetRivers'};
 const S=Object.assign({amt:100,minod:200,maxod:1000,hrs:72,sport:'',bonus:['fanduel','draftkings'],
-  rbook:'betmgm',rstake:1500,rcash:2500,rval:70,rhrs:72,hbooks:['fanduel','draftkings']},get('bbf_site',{}));
+  rbook:'betmgm',rstake:1500,rcash:2500,rval:70,rhrs:72,hbooks:['fanduel','draftkings'],
+  fstart:'',fstake:100,fmode:'both',ffc:100,frval:70,fhcash:1000,fhrs:72,fhbooks:['fanduel','draftkings','betmgm'],fdays:[]},get('bbf_site',{}));
 const save=()=>put('bbf_site',S);
 let D={at:null,ev:[]};
 const dec=a=>a>0?1+a/100:1+100/-a;
@@ -308,20 +367,104 @@ function renderRefund(){
   $('rrowsnote').textContent=all.length>60?`Showing the top 60 of ${all.length}.`:'';
 }
 
+/* ---------- Fanatics tab ---------- */
+function bestHedge(e,side,books){
+  let hb=null,ha=null,d2=0;
+  for(const k of books){if(k==='fanatics')continue;const v=e.b[k]?.[side];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}
+  return hb?{hb,ha,d2}:null;
+}
+function fanDaily(){
+  const St=+S.fstake||0,cash=+S.fhcash||0,r=(+S.frval||0)/100,lose=S.fmode==='lose',out=[];
+  if(St<=0)return out;
+  for(const e of upcoming(+S.fhrs)){
+    const o=e.b.fanatics;if(!o)continue;const sides=Object.keys(o);if(sides.length!==2)continue;
+    for(const n of sides){
+      if(o[n]<-200)continue;
+      const other=sides.find(x=>x!==n),h=bestHedge(e,other,S.fhbooks);if(!h)continue;
+      const d1=dec(o[n]),H=Math.round(lose?St*(d1-r)/h.d2:St*d1/h.d2);
+      if(H<=0||H>cash)continue;
+      const winA=St*(d1-1)-H,winB=H*(h.d2-1)-St+(lose?St*r:0);
+      out.push({e,n,other,a1:o[n],...h,d1,H,winA,winB,res:Math.min(winA,winB)});
+    }
+  }
+  return out.sort((x,y)=>y.res-x.res);
+}
+function fanCash(){
+  const B=+S.ffc||0,cash=+S.fhcash||0,out=[];
+  if(B<=0)return out;
+  for(const e of upcoming(+S.fhrs)){
+    const o=e.b.fanatics;if(!o)continue;const sides=Object.keys(o);if(sides.length!==2)continue;
+    for(const n of sides){
+      if(o[n]<100)continue;
+      const other=sides.find(x=>x!==n),h=bestHedge(e,other,S.fhbooks);if(!h)continue;
+      const d1=dec(o[n]),H=Math.round(B*(d1-1)/h.d2);
+      if(H<=0||H>cash)continue;
+      const winA=B*(d1-1)-H,winB=H*(h.d2-1);
+      out.push({e,n,other,a1:o[n],...h,d1,H,winA,winB,lock:Math.min(winA,winB)});
+    }
+  }
+  return out.sort((x,y)=>y.lock-x.lock);
+}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pymd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const sd=d=>d.toLocaleDateString([], {weekday:'short',month:'numeric',day:'numeric'});
+function renderDays(){
+  if(!S.fstart){$('fdays').innerHTML='';$('fsum').textContent='Set Day 1 under Edit to track your 10 days.';return}
+  const st=pymd(S.fstart),today=ymd(new Date()),lab=['Not yet','Bet placed','FanCash used'];
+  let placed=0,unused=[],todayN=0;
+  $('fdays').innerHTML=Array.from({length:10},(_,i)=>{
+    const d=addDays(st,i),k=ymd(d),s=S.fdays[i]||0,isT=k===today,past=k<today;
+    if(isT)todayN=i+1;if(s>=1)placed++;
+    let extra='';
+    if(s===1){const by=addDays(d,7);unused.push(by);extra=`<small>Use FanCash by ${esc(sd(by))}</small>`}
+    const cls=['day','s'+s,isT?'today':'',past&&!s?'missed':''].join(' ');
+    return `<button type="button" class="${cls}" data-d="${i}"><b>Day ${i+1}${isT?' · today':''}</b><small>${esc(sd(d))}</small><span class="st">${past&&!s?'Missed':lab[s]}</span>${extra}</button>`;
+  }).join('');
+  unused.sort((a,b)=>a-b);
+  const when=todayN?`Day ${todayN} of 10`:(ymd(st)>today?`Starts ${sd(st)}`:'Offer days are over');
+  $('fsum').textContent=`${when} · ${placed} of 10 bets placed · ${unused.length} FanCash unused`+(unused.length?` · next one to use by ${sd(unused[0])}`:'');
+}
+function renderFan(){
+  $('fhbooks').innerHTML=Object.entries(NAMES).filter(([k])=>k!=='fanatics').map(([k,n])=>`<label class="chk"><input type="checkbox" data-fb="${k}"${S.fhbooks.includes(k)?' checked':''}> ${n}</label>`).join('');
+  const hs=S.fhbooks.filter(k=>k!=='fanatics').map(k=>NAMES[k]).join(', ')||'no hedge books';
+  $('fsumtxt').textContent=`$${S.fstake||0} a day · hedge up to $${(+S.fhcash||0).toLocaleString()} at ${hs}`;
+  const lose=S.fmode==='lose',St=+S.fstake||0,B=+S.ffc||0;
+  const empty=msg=>`<p class="big" style="font-size:34px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${D.at?msg:'Tap Update odds.'}</p>`;
+  const a=fanDaily();
+  if(!a.length)$('fpick1').innerHTML=empty('Fanatics needs odds in the feed for the game. Raise the hedge cash, widen the time window or tick another hedge book.');
+  else{const t=a[0],hn=NAMES[t.hb];
+    $('fpick1').innerHTML=`<div class="pickrow"><span class="big">${$$(t.res)}</span><span class="what">${lose?'locked, whichever team wins, counting FanCash at '+S.frval+'%':'cash result whichever team wins, plus $'+St+' in FanCash'}<br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
+    <ol class="steps"><li><i>1</i><span>At <b>Fanatics</b>, bet <b>$${St}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>. Turn the promo on in the bet slip.</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${t.H.toLocaleString()}</b> on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
+    <div class="outs"><div><b>If ${esc(t.n)} win</b>Fanatics bet wins ${$$(St*(t.d1-1))}<br>${hn} hedge loses ${$$(-t.H)}${lose?'':`<br>Plus $${St} FanCash`}<span class="tot${t.winA<0?' neg':''}">${$$(t.winA)} cash</span></div>
+    <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(t.H*(t.d2-1))}<br>Fanatics bet loses ${$$(-St)}${lose?`<br>Refund: $${St} FanCash, worth about ${$$(St*S.frval/100)}`:`<br>Plus $${St} FanCash`}<span class="tot${t.winB<0?' neg':''}">${$$(t.winB)} ${lose?'total':'cash'}</span></div></div>`;
+  }
+  const c=fanCash();
+  if(!c.length)$('fpick2').innerHTML=empty('Raise the hedge cash, widen the time window or tick another hedge book.');
+  else{const t=c[0],hn=NAMES[t.hb];
+    $('fpick2').innerHTML=`<div class="pickrow"><span class="big">${$$(t.lock)}</span><span class="what">cash locked from $${B} FanCash (${pc(t.lock/B)})<br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
+    <ol class="steps"><li><i>1</i><span>At <b>Fanatics</b>, bet <b>$${B} FanCash</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${t.H.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
+    <div class="outs"><div><b>If ${esc(t.n)} win</b>FanCash bet wins ${$$(B*(t.d1-1))}<br>${hn} hedge loses ${$$(-t.H)}<span class="tot">${$$(t.winA)} cash</span></div>
+    <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(t.H*(t.d2-1))}<br>FanCash bet loses, which costs you nothing<span class="tot">${$$(t.winB)} cash</span></div></div>`;
+  }
+  $('frows').innerHTML=c.slice(1,31).map(x=>`<tr><td>${esc(x.e.g)}<small>${esc(x.e.s)} · ${esc(tm(x.e.t))}</small></td><td><b>${esc(x.n)}</b> ${fa(x.a1)}</td><td><b>${esc(x.other)}</b> ${fa(x.ha)}<small>${NAMES[x.hb]}</small></td><td class="num">$${x.H.toLocaleString()}</td><td class="num">${$$(x.lock)}</td></tr>`).join('')||`<tr><td colspan="5" class="note">Nothing else matches these settings.</td></tr>`;
+  renderDays();
+}
+
 /* ---------- shared ---------- */
 function renderStatus(){
   $('status').innerHTML=(D.at?`Odds updated <b>${esc(tm(D.at))}</b>`:'No odds yet')+(D.left!=null?` · ${esc(D.left)} credits left`:'');
 }
-function render(){renderStatus();if(TAB==='refund')renderRefund();else renderBonus()}
+function render(){renderStatus();if(TAB==='refund')renderRefund();else if(TAB==='fan')renderFan();else renderBonus()}
 let TAB='bonus';
 function setTab(t){
-  TAB=t==='refund'?'refund':'bonus';
-  $('p-bonus').hidden=TAB!=='bonus';$('p-refund').hidden=TAB!=='refund';
-  $('t-bonus').setAttribute('aria-selected',TAB==='bonus');$('t-refund').setAttribute('aria-selected',TAB==='refund');
+  TAB=['refund','fan'].includes(t)?t:'bonus';
+  for(const k of['bonus','refund','fan']){$('p-'+k).hidden=TAB!==k;$('t-'+k).setAttribute('aria-selected',TAB===k)}
   render();
 }
 $('t-bonus').onclick=()=>{history.replaceState(null,'','#bonus');setTab('bonus')};
 $('t-refund').onclick=()=>{history.replaceState(null,'','#refund');setTab('refund')};
+$('t-fan').onclick=()=>{history.replaceState(null,'','#fan');setTab('fan')};
 addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
 
 const mq=matchMedia('(min-width:900px)');
@@ -332,8 +475,13 @@ sets.forEach(d=>d.addEventListener('toggle',()=>{d.querySelector('.edlbl').textC
 
 $('amt').value=S.amt;$('minod').value=S.minod;$('maxod').value=S.maxod;$('hrs').value=S.hrs;
 $('rstake').value=S.rstake;$('rcash').value=S.rcash;$('rval').value=S.rval;$('rhrs').value=S.rhrs;
-for(const f of['amt','minod','maxod','hrs','rstake','rcash','rval','rhrs'])$(f).addEventListener('input',e=>{S[f]=+e.target.value;save();render()});
+$('fstake').value=S.fstake;$('ffc').value=S.ffc;$('frval').value=S.frval;$('fhcash').value=S.fhcash;$('fhrs').value=S.fhrs;$('fstart').value=S.fstart;$('fmode').value=S.fmode;
+for(const f of['amt','minod','maxod','hrs','rstake','rcash','rval','rhrs','fstake','ffc','frval','fhcash','fhrs'])$(f).addEventListener('input',e=>{S[f]=+e.target.value;save();render()});
 $('rbook').onchange=e=>{S.rbook=e.target.value;save();render()};
+$('fstart').addEventListener('change',e=>{S.fstart=e.target.value;save();render()});
+$('fmode').onchange=e=>{S.fmode=e.target.value;save();render()};
+$('fhbooks').addEventListener('change',e=>{const k=e.target.dataset.fb;if(!k)return;S.fhbooks=e.target.checked?[...S.fhbooks,k]:S.fhbooks.filter(x=>x!==k);save();render()});
+$('fdays').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=+b.dataset.d;S.fdays=Array.from({length:10},(_,j)=>S.fdays[j]||0);S.fdays[i]=(S.fdays[i]+1)%3;save();renderDays()});
 $('sportf').onchange=e=>{S.sport=e.target.value;save();render()};
 $('bonusbooks').addEventListener('change',e=>{const k=e.target.dataset.bb;if(!k)return;S.bonus=e.target.checked?[...S.bonus,k]:S.bonus.filter(x=>x!==k);save();render()});
 $('hbooks').addEventListener('change',e=>{const k=e.target.dataset.hb;if(!k)return;S.hbooks=e.target.checked?[...S.hbooks,k]:S.hbooks.filter(x=>x!==k);save();render()});
