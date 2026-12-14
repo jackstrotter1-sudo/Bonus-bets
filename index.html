@@ -90,6 +90,7 @@ tr.hot td:last-child{color:var(--acc);font-weight:600}
 .note{font-size:13px;color:var(--mute)}
 .result{margin-top:12px;font-size:17px}
 .narrow{max-width:640px}
+.fprice{margin:12px 0 0;max-width:420px}.fprice label{margin-top:0}.fprice input{max-width:9em;font-weight:600}.fprice .note{margin:4px 0 0}
 .sub{font-size:22px;margin:0 0 10px}
 .sub+.pick,.pick+.sub{margin-top:0}
 .fanstep+.fanstep{margin-top:30px}
@@ -109,20 +110,17 @@ main>.band:first-child{padding-top:4px}
 <body>
 <div class="band"><div class="wrap">
   <h1>Bonus bet finder</h1>
-  <div class="status"><span id="status">Loading odds…</span><button class="upbtn" id="upbtn" type="button">Update odds</button></div>
+  <div class="status"><span id="status">Loading odds…</span><button class="upbtn" id="upbtn" type="button">Update odds</button><a href="#" id="keyslink" style="color:var(--mute);font-size:13px">Update settings</a></div>
   <div class="upbox" id="upbox" hidden>
     <div id="upsetup">
-      <p><b>Updating odds needs a GitHub code.</b> Only the person who runs this site has one; if that's not you, odds update when they refresh them.</p>
-      <ol>
-        <li>On GitHub, open Settings &gt; Developer settings &gt; Fine-grained tokens &gt; Generate new token.</li>
-        <li>Repository access: Only select repositories, pick this site's repository.</li>
-        <li>Permissions: Actions, set to Read and write. Generate and copy it.</li>
-      </ol>
-      <div class="row"><input id="tok" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_…" aria-label="GitHub code"><button class="btn" id="toksave" type="button">Save and update</button></div>
-      <p class="note" style="margin-top:8px">The code is saved only on this device.</p>
+      <p><b>Instant updates.</b> Paste your Odds API key and odds refresh on this device in a few seconds. Add a second key if you have one; the app switches when the first runs out.</p>
+      <div class="row"><input id="okey1" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Odds API key" aria-label="Odds API key"><input id="okey2" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Second key (optional)" aria-label="Second Odds API key"></div>
+      <p style="margin-top:12px"><b>Share with friends.</b> Paste your GitHub code so each update also reaches everyone with the link, about a minute later. The code needs <b>Contents</b> and <b>Actions</b> set to Read and write.</p>
+      <div class="row"><input id="tok" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_…" aria-label="GitHub code"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="toksave" type="button">Save and update</button><button class="btn ghost" id="forget" type="button">Forget saved keys</button></div>
+      <p class="note" id="keynote" style="margin-top:8px">Saved only on this device. Leave a box empty to keep what’s saved.</p>
     </div>
     <div class="prog" id="prog" aria-live="polite"></div>
-    <p class="note" id="tokforget" hidden style="margin:8px 0 0"><a href="#" id="forget" style="color:var(--mute)">Forget the GitHub code on this device</a></p>
   </div>
   <div class="warn" id="banner" hidden></div>
   <div class="tabs" role="tablist">
@@ -179,8 +177,7 @@ main>.band:first-child{padding-top:4px}
       <label for="rbook">Book with the refund offer</label><select id="rbook"></select>
       <label for="rstake">Your first bet there ($)</label><input id="rstake" type="number" min="10" step="10" inputmode="decimal">
       <label for="rcash">Cash you can put on the hedge ($)</label><input id="rcash" type="number" min="0" step="100" inputmode="decimal">
-      <label for="rval">Bonus bets are worth (% of face)</label><input id="rval" type="number" min="0" max="100" step="5" inputmode="decimal">
-      <p class="note" style="margin:6px 0 0">70% is typical if you use the Bonus bets tab to place them well.</p>
+      <p class="note" style="margin:14px 0 0" id="rvalnote"></p>
       <label>Hedge at</label><div id="hbooks"></div>
       <label for="rhrs">Starts within</label><select id="rhrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
     </div></details>
@@ -214,13 +211,12 @@ main>.band:first-child{padding-top:4px}
       <label for="fmode">Fanatics pays the match</label><select id="fmode"><option value="both">Win or lose</option><option value="lose">Only if the bet loses</option></select>
       <p class="note" style="margin:6px 0 0">Check your offer in the Fanatics app. Some versions only pay when the bet loses.</p>
       <label for="ffc">FanCash per bet ($)</label><input id="ffc" type="number" min="1" step="5" inputmode="decimal">
-      <label for="frval">FanCash is worth (% of face)</label><input id="frval" type="number" min="0" max="100" step="5" inputmode="decimal">
-      <p class="note" style="margin:6px 0 0">Only used for the “only if it loses” version.</p>
       <label for="fhcash">Cash you can put on a hedge ($)</label><input id="fhcash" type="number" min="0" step="50" inputmode="decimal">
       <label>Hedge at</label><div id="fhbooks"></div>
       <label for="fhrs">Starts within</label><select id="fhrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
     </div></details>
     <div>
+      <p class="warn" id="fnote" hidden style="margin:0 0 18px">The free odds plan doesn’t include Fanatics, so its prices here are estimates from the other apps. Before you bet, type the real Fanatics odds into the box and the hedge updates.</p>
       <div class="fanstep"><h2 class="sub">1. Today’s qualifying bet</h2><div class="pick" id="fpick1"></div></div>
       <div class="fanstep"><h2 class="sub">2. Turn FanCash into cash</h2><div class="pick" id="fpick2"></div></div>
     </div>
@@ -243,7 +239,7 @@ main>.band:first-child{padding-top:4px}
 </div></div>
 <div class="band"><div class="wrap">
   <h2>More FanCash options</h2>
-  <div class="scroll"><table><thead><tr><th>Game</th><th>FanCash bet at Fanatics</th><th>Hedge bet</th><th class="num">Hedge $</th><th class="num">Locked</th></tr></thead><tbody id="frows"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Game</th><th>FanCash bet at Fanatics <span class="note">(≈ estimate)</span></th><th>Hedge bet</th><th class="num">Hedge $</th><th class="num">Locked</th></tr></thead><tbody id="frows"></tbody></table></div>
   <p class="note">Odds move. Check both prices in the apps before you bet, and redo the math if they changed. Bet only what you can afford to lose.</p>
 </div></div>
 </main>
@@ -261,6 +257,18 @@ const S=Object.assign({amt:100,minod:200,maxod:1000,hrs:72,sport:'',bonus:['fand
   fstart:'',fstake:100,fmode:'both',ffc:100,frval:70,fhcash:1000,fhrs:72,fhbooks:['fanduel','draftkings','betmgm'],fdays:[]},get('bbf_site',{}));
 const save=()=>put('bbf_site',S);
 let D={at:null,ev:[]};
+const LIVE=()=>{const s=new Set();D.ev.forEach(e=>Object.keys(e.b).forEach(k=>s.add(k)));const l=Object.entries(NAMES).filter(([k])=>s.has(k));return l.length?l:Object.entries(NAMES)};
+const sidesOf=e=>{for(const o of Object.values(e.b)){const k=Object.keys(o);if(k.length)return k}return[]};
+function convRate(price,books,skip,hrs){ // average of today's 5 best hedged conversions: (d1-1)(d2-1)/d2
+  const out=[];
+  for(const e of upcoming(hrs)){const sd=sidesOf(e);if(sd.length!==2)continue;
+    for(const n of sd){const a=price(e,n);if(a==null||a<100)continue;
+      let d2=0;for(const k of books){if(k===skip)continue;const v=e.b[k]?.[sd.find(x=>x!==n)];if(v!=null)d2=Math.max(d2,dec(v))}
+      if(d2)out.push((dec(a)-1)*(d2-1)/d2)}}
+  out.sort((a,b)=>b-a);const t=out.slice(0,5);return t.length?t.reduce((a,b)=>a+b,0)/t.length:.7;
+}
+const RV=()=>convRate((e,n)=>e.b[S.rbook]?.[n],S.hbooks,S.rbook,168);
+const RVF=()=>convRate((e,n)=>fanPrice(e,n)?.a,S.fhbooks,'fanatics',168);
 const dec=a=>a>0?1+a/100:1+100/-a;
 const fa=a=>a>0?'+'+a:String(a);
 const amer=d=>d>=2?'+'+Math.round((d-1)*100):String(Math.round(-100/(d-1)));
@@ -297,7 +305,7 @@ function renderBonus(){
   const all=bets(),B=+S.amt||0;
   const bk=S.bonus.map(k=>NAMES[k]).filter(Boolean).join(', ')||'no books ticked';
   $('sumtxt').textContent=`$${S.amt||0} bonus · ${bk} · ${fa(S.minod)} to ${fa(S.maxod)}`;
-  $('bonusbooks').innerHTML=Object.entries(NAMES).map(([k,n])=>`<label class="chk"><input type="checkbox" data-bb="${k}"${S.bonus.includes(k)?' checked':''}> ${n}</label>`).join('');
+  $('bonusbooks').innerHTML=LIVE().map(([k,n])=>`<label class="chk"><input type="checkbox" data-bb="${k}"${S.bonus.includes(k)?' checked':''}> ${n}</label>`).join('');
   if(!all.length){$('pick').innerHTML=`<p class="big" style="font-size:40px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${D.at?'Widen the odds range or time window, or tick another book.':'Tap Update odds.'}</p>`;$('bars').innerHTML=''}
   else{const t=all[0];
   $('pick').innerHTML=`<div class="pickrow"><span class="big">${$$(t.keep)}</span><span class="what">expected keep on your ${$$(B)} bonus<br><b>Bet ${esc(t.n)} ${fa(t.a)} at ${NAMES[t.k]}</b><br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
@@ -324,7 +332,7 @@ function renderCheck(){
 
 /* ---------- Refund offer tab ---------- */
 function hedges(){
-  const St=+S.rstake||0,r=(+S.rval||0)/100,cash=+S.rcash||0,out=[];
+  const St=+S.rstake||0,r=RV(),cash=+S.rcash||0,out=[];
   if(St<10)return out;
   for(const e of upcoming(+S.rhrs)){
     const o=e.b[S.rbook];if(!o)continue;
@@ -344,10 +352,11 @@ function hedges(){
 }
 function renderRefund(){
   const rb=NAMES[S.rbook]||S.rbook,St=+S.rstake||0,all=hedges();
-  $('rbook').innerHTML=Object.entries(NAMES).map(([k,n])=>`<option value="${k}"${k===S.rbook?' selected':''}>${n}</option>`).join('');
-  $('hbooks').innerHTML=Object.entries(NAMES).filter(([k])=>k!==S.rbook).map(([k,n])=>`<label class="chk"><input type="checkbox" data-hb="${k}"${S.hbooks.includes(k)?' checked':''}> ${n}</label>`).join('');
+  $('rbook').innerHTML=LIVE().map(([k,n])=>`<option value="${k}"${k===S.rbook?' selected':''}>${n}</option>`).join('');
+  $('hbooks').innerHTML=LIVE().filter(([k])=>k!==S.rbook).map(([k,n])=>`<label class="chk"><input type="checkbox" data-hb="${k}"${S.hbooks.includes(k)?' checked':''}> ${n}</label>`).join('');
   $('rlede').textContent=`Bet at ${rb}; if it loses, ${rb} refunds your stake as bonus bets. Hedge the other side at another book and come out ahead whichever team wins.`;
   $('rbh').textContent=`${rb} bet`;
+  $('rvalnote').textContent=`Bonus bets counted at ${pc(RV())} of face: what hedging them at ${rb} locks in on today’s best games. Updates with the odds.`;
   const hs=S.hbooks.filter(k=>k!==S.rbook).map(k=>NAMES[k]).join(', ')||'no hedge books';
   $('rsumtxt').textContent=`$${St.toLocaleString()} at ${rb} · hedge up to $${(+S.rcash||0).toLocaleString()} at ${hs}`;
   if(!all.length){
@@ -358,7 +367,7 @@ function renderRefund(){
     <ol class="steps"><li><i>1</i><span>At <b>${rb}</b>, bet <b>$${St.toLocaleString()}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${t.H.toLocaleString()}</b> on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
     <div class="outs">
       <div><b>If ${esc(t.n)} win</b>${rb} bet wins ${$$(St*(t.d1-1))}<br>${hn} hedge loses ${$$(-t.H)}<span class="tot">${$$(t.winA)} cash</span></div>
-      <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(t.H*(t.d2-1))}<br>${rb} bet loses ${$$(-St)}<br>Refund: $${St.toLocaleString()} in bonus bets, worth about ${$$(St*S.rval/100)}<span class="tot">${$$(t.winB)} total</span></div>
+      <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(t.H*(t.d2-1))}<br>${rb} bet loses ${$$(-St)}<br>Refund: $${St.toLocaleString()} in bonus bets, worth about ${$$(St*RV())}<span class="tot">${$$(t.winB)} total</span></div>
     </div>`;
     const mx=Math.max(1,t.lock);
     $('rbars').innerHTML=all.slice(1,6).map(x=>`<div class="bar"><div class="lbl">${esc(x.n)} ${fa(x.a1)} at ${rb} + ${esc(x.other)} ${fa(x.ha)} at ${NAMES[x.hb]}<small>${esc(x.e.s)} · hedge $${x.H.toLocaleString()}</small><div class="track"><div class="fill" style="width:${Math.max(2,x.lock/mx*100)}%"></div></div></div><div class="v">${$$(x.lock)}</div></div>`).join('');
@@ -368,47 +377,64 @@ function renderRefund(){
 }
 
 /* ---------- Fanatics tab ---------- */
+const OV={}; // Fanatics prices typed in by hand, by game and side
+const okey=(e,n)=>e.g+'|'+e.t+'|'+n;
+function fanPrice(e,n){
+  if(OV[okey(e,n)]!=null)return{a:OV[okey(e,n)],est:false,typed:true};
+  const f=e.b.fanatics?.[n];if(f!=null)return{a:f,est:false};
+  const v=Object.entries(e.b).filter(([k])=>k!=='pinnacle').map(([,o])=>o[n]).filter(x=>x!=null).map(dec).sort((x,y)=>x-y);
+  if(!v.length)return null;
+  return{a:Number(amer(v[Math.floor((v.length-1)/2)])),est:true};
+}
 function bestHedge(e,side,books){
   let hb=null,ha=null,d2=0;
   for(const k of books){if(k==='fanatics')continue;const v=e.b[k]?.[side];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}
   return hb?{hb,ha,d2}:null;
 }
-function fanDaily(){
-  const St=+S.fstake||0,cash=+S.fhcash||0,r=(+S.frval||0)/100,lose=S.fmode==='lose',out=[];
-  if(St<=0)return out;
+const dailyCalc=(St,a1,d2,lose,r)=>{const d1=dec(a1),H=Math.round(lose?St*(d1-r)/d2:St*d1/d2),winA=St*(d1-1)-H,winB=H*(d2-1)-St+(lose?St*r:0);return{d1,H,winA,winB,res:Math.min(winA,winB)}};
+const cashCalc=(B,a1,d2)=>{const d1=dec(a1),H=Math.round(B*(d1-1)/d2),winA=B*(d1-1)-H,winB=H*(d2-1);return{d1,H,winA,winB,res:Math.min(winA,winB)}};
+function fanList(kind){
+  const amt=kind===1?+S.fstake||0:+S.ffc||0,cash=+S.fhcash||0,lose=S.fmode==='lose',r=RVF(),out=[];
+  if(amt<=0)return out;
   for(const e of upcoming(+S.fhrs)){
-    const o=e.b.fanatics;if(!o)continue;const sides=Object.keys(o);if(sides.length!==2)continue;
-    for(const n of sides){
-      if(o[n]<-200)continue;
-      const other=sides.find(x=>x!==n),h=bestHedge(e,other,S.fhbooks);if(!h)continue;
-      const d1=dec(o[n]),H=Math.round(lose?St*(d1-r)/h.d2:St*d1/h.d2);
-      if(H<=0||H>cash)continue;
-      const winA=St*(d1-1)-H,winB=H*(h.d2-1)-St+(lose?St*r:0);
-      out.push({e,n,other,a1:o[n],...h,d1,H,winA,winB,res:Math.min(winA,winB)});
+    const sd=sidesOf(e);if(sd.length!==2)continue;
+    for(const n of sd){
+      const p=fanPrice(e,n);if(!p)continue;
+      if(kind===1&&p.a<-200)continue;if(kind===2&&p.a<100)continue;
+      const other=sd.find(x=>x!==n),h=bestHedge(e,other,S.fhbooks);if(!h)continue;
+      const c=kind===1?dailyCalc(amt,p.a,h.d2,lose,r):cashCalc(amt,p.a,h.d2);
+      if(c.H<=0||c.H>cash)continue;
+      out.push({e,n,other,a1:p.a,est:p.est,typed:p.typed,...h,...c});
     }
   }
   return out.sort((x,y)=>y.res-x.res);
 }
-function fanCash(){
-  const B=+S.ffc||0,cash=+S.fhcash||0,out=[];
-  if(B<=0)return out;
-  for(const e of upcoming(+S.fhrs)){
-    const o=e.b.fanatics;if(!o)continue;const sides=Object.keys(o);if(sides.length!==2)continue;
-    for(const n of sides){
-      if(o[n]<100)continue;
-      const other=sides.find(x=>x!==n),h=bestHedge(e,other,S.fhbooks);if(!h)continue;
-      const d1=dec(o[n]),H=Math.round(B*(d1-1)/h.d2);
-      if(H<=0||H>cash)continue;
-      const winA=B*(d1-1)-H,winB=H*(h.d2-1);
-      out.push({e,n,other,a1:o[n],...h,d1,H,winA,winB,lock:Math.min(winA,winB)});
-    }
-  }
-  return out.sort((x,y)=>y.lock-x.lock);
+const FP={};
+function fanCard(kind,t){
+  FP[kind]=t;const box=$('fpick'+kind);
+  if(!t){box.innerHTML=`<p class="big" style="font-size:34px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${D.at?'Raise the hedge cash, widen the time window or tick another hedge book.':'Tap Update odds.'}</p>`;return}
+  box.innerHTML=`<div class="pickrow"><span class="big" id="fb${kind}"></span><span class="what"><span id="fw${kind}"></span><br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
+  <div class="fprice"><label for="fo${kind}">Fanatics odds for ${esc(t.n)}</label><input id="fo${kind}" type="text" autocomplete="off" value="${fa(t.a1)}"><p class="note" id="fn${kind}"></p></div>
+  <div id="fr${kind}"></div>`;
+  $('fo'+kind).addEventListener('input',e=>{const v=Number(e.target.value.trim().replace(/^\+/,'').replace('−','-'));if(v>=100||v<=-100){t.a1=v;t.est=false;t.typed=true;OV[okey(t.e,t.n)]=v}fanFill(kind)});
+  fanFill(kind);
+}
+function fanFill(kind){
+  const t=FP[kind],lose=S.fmode==='lose',St=+S.fstake||0,B=+S.ffc||0,hn=NAMES[t.hb],r=RVF();
+  const c=kind===1?dailyCalc(St,t.a1,t.d2,lose,r):cashCalc(B,t.a1,t.d2);
+  const neg=v=>v<0?' neg':'';
+  $('fb'+kind).textContent=$$(c.res);
+  $('fw'+kind).textContent=kind===1?(lose?`locked whichever team wins, counting FanCash at ${pc(r)}`:`cash result whichever team wins, plus $${St} in FanCash`):`cash locked from $${B} FanCash (${pc(c.res/B)})`;
+  $('fn'+kind).textContent=kind===1&&t.a1<-200?'Fanatics needs odds of −200 or longer for this to count.':t.typed?'Using the price you typed.':t.est?'Estimated from the other apps. Type the price you see in Fanatics.':'From Fanatics.';
+  const amt=kind===1?`$${St}`:`$${B} FanCash`;
+  $('fr'+kind).innerHTML=`<ol class="steps"><li><i>1</i><span>At <b>Fanatics</b>, bet <b>${amt}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.${kind===1?' Turn the promo on in the bet slip.':''}</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${c.H.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
+  <div class="outs"><div><b>If ${esc(t.n)} win</b>${kind===1?'Fanatics':'FanCash'} bet wins ${$$((kind===1?St:B)*(c.d1-1))}<br>${hn} hedge loses ${$$(-c.H)}${kind===1&&!lose?`<br>Plus $${St} FanCash`:''}<span class="tot${neg(c.winA)}">${$$(c.winA)} cash</span></div>
+  <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(c.H*(t.d2-1))}<br>${kind===1?`Fanatics bet loses ${$$(-St)}`:'FanCash bet loses, which costs you nothing'}${kind===1?(lose?`<br>Refund: $${St} FanCash, worth about ${$$(St*r)}`:`<br>Plus $${St} FanCash`):''}<span class="tot${neg(c.winB)}">${$$(c.winB)} ${kind===1&&lose?'total':'cash'}</span></div></div>`;
 }
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const pymd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
-const sd=d=>d.toLocaleDateString([], {weekday:'short',month:'numeric',day:'numeric'});
+const sdt=d=>d.toLocaleDateString([], {weekday:'short',month:'numeric',day:'numeric'});
 function renderDays(){
   if(!S.fstart){$('fdays').innerHTML='';$('fsum').textContent='Set Day 1 under Edit to track your 10 days.';return}
   const st=pymd(S.fstart),today=ymd(new Date()),lab=['Not yet','Bet placed','FanCash used'];
@@ -417,37 +443,23 @@ function renderDays(){
     const d=addDays(st,i),k=ymd(d),s=S.fdays[i]||0,isT=k===today,past=k<today;
     if(isT)todayN=i+1;if(s>=1)placed++;
     let extra='';
-    if(s===1){const by=addDays(d,7);unused.push(by);extra=`<small>Use FanCash by ${esc(sd(by))}</small>`}
+    if(s===1){const by=addDays(d,7);unused.push(by);extra=`<small>Use FanCash by ${esc(sdt(by))}</small>`}
     const cls=['day','s'+s,isT?'today':'',past&&!s?'missed':''].join(' ');
-    return `<button type="button" class="${cls}" data-d="${i}"><b>Day ${i+1}${isT?' · today':''}</b><small>${esc(sd(d))}</small><span class="st">${past&&!s?'Missed':lab[s]}</span>${extra}</button>`;
+    return `<button type="button" class="${cls}" data-d="${i}"><b>Day ${i+1}${isT?' · today':''}</b><small>${esc(sdt(d))}</small><span class="st">${past&&!s?'Missed':lab[s]}</span>${extra}</button>`;
   }).join('');
   unused.sort((a,b)=>a-b);
-  const when=todayN?`Day ${todayN} of 10`:(ymd(st)>today?`Starts ${sd(st)}`:'Offer days are over');
-  $('fsum').textContent=`${when} · ${placed} of 10 bets placed · ${unused.length} FanCash unused`+(unused.length?` · next one to use by ${sd(unused[0])}`:'');
+  const when=todayN?`Day ${todayN} of 10`:(ymd(st)>today?`Starts ${sdt(st)}`:'Offer days are over');
+  $('fsum').textContent=`${when} · ${placed} of 10 bets placed · ${unused.length} FanCash unused`+(unused.length?` · next one to use by ${sdt(unused[0])}`:'');
 }
 function renderFan(){
-  $('fhbooks').innerHTML=Object.entries(NAMES).filter(([k])=>k!=='fanatics').map(([k,n])=>`<label class="chk"><input type="checkbox" data-fb="${k}"${S.fhbooks.includes(k)?' checked':''}> ${n}</label>`).join('');
+  $('fhbooks').innerHTML=LIVE().filter(([k])=>k!=='fanatics').map(([k,n])=>`<label class="chk"><input type="checkbox" data-fb="${k}"${S.fhbooks.includes(k)?' checked':''}> ${n}</label>`).join('');
   const hs=S.fhbooks.filter(k=>k!=='fanatics').map(k=>NAMES[k]).join(', ')||'no hedge books';
   $('fsumtxt').textContent=`$${S.fstake||0} a day · hedge up to $${(+S.fhcash||0).toLocaleString()} at ${hs}`;
-  const lose=S.fmode==='lose',St=+S.fstake||0,B=+S.ffc||0;
-  const empty=msg=>`<p class="big" style="font-size:34px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${D.at?msg:'Tap Update odds.'}</p>`;
-  const a=fanDaily();
-  if(!a.length)$('fpick1').innerHTML=empty('Fanatics needs odds in the feed for the game. Raise the hedge cash, widen the time window or tick another hedge book.');
-  else{const t=a[0],hn=NAMES[t.hb];
-    $('fpick1').innerHTML=`<div class="pickrow"><span class="big">${$$(t.res)}</span><span class="what">${lose?'locked, whichever team wins, counting FanCash at '+S.frval+'%':'cash result whichever team wins, plus $'+St+' in FanCash'}<br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
-    <ol class="steps"><li><i>1</i><span>At <b>Fanatics</b>, bet <b>$${St}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>. Turn the promo on in the bet slip.</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${t.H.toLocaleString()}</b> on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
-    <div class="outs"><div><b>If ${esc(t.n)} win</b>Fanatics bet wins ${$$(St*(t.d1-1))}<br>${hn} hedge loses ${$$(-t.H)}${lose?'':`<br>Plus $${St} FanCash`}<span class="tot${t.winA<0?' neg':''}">${$$(t.winA)} cash</span></div>
-    <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(t.H*(t.d2-1))}<br>Fanatics bet loses ${$$(-St)}${lose?`<br>Refund: $${St} FanCash, worth about ${$$(St*S.frval/100)}`:`<br>Plus $${St} FanCash`}<span class="tot${t.winB<0?' neg':''}">${$$(t.winB)} ${lose?'total':'cash'}</span></div></div>`;
-  }
-  const c=fanCash();
-  if(!c.length)$('fpick2').innerHTML=empty('Raise the hedge cash, widen the time window or tick another hedge book.');
-  else{const t=c[0],hn=NAMES[t.hb];
-    $('fpick2').innerHTML=`<div class="pickrow"><span class="big">${$$(t.lock)}</span><span class="what">cash locked from $${B} FanCash (${pc(t.lock/B)})<br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
-    <ol class="steps"><li><i>1</i><span>At <b>Fanatics</b>, bet <b>$${B} FanCash</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${t.H.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
-    <div class="outs"><div><b>If ${esc(t.n)} win</b>FanCash bet wins ${$$(B*(t.d1-1))}<br>${hn} hedge loses ${$$(-t.H)}<span class="tot">${$$(t.winA)} cash</span></div>
-    <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(t.H*(t.d2-1))}<br>FanCash bet loses, which costs you nothing<span class="tot">${$$(t.winB)} cash</span></div></div>`;
-  }
-  $('frows').innerHTML=c.slice(1,31).map(x=>`<tr><td>${esc(x.e.g)}<small>${esc(x.e.s)} · ${esc(tm(x.e.t))}</small></td><td><b>${esc(x.n)}</b> ${fa(x.a1)}</td><td><b>${esc(x.other)}</b> ${fa(x.ha)}<small>${NAMES[x.hb]}</small></td><td class="num">$${x.H.toLocaleString()}</td><td class="num">${$$(x.lock)}</td></tr>`).join('')||`<tr><td colspan="5" class="note">Nothing else matches these settings.</td></tr>`;
+  const live=D.ev.some(e=>e.b.fanatics);
+  $('fnote').hidden=live;
+  fanCard(1,fanList(1)[0]);
+  const c=fanList(2);fanCard(2,c[0]);
+  $('frows').innerHTML=c.slice(1,31).map(x=>`<tr><td>${esc(x.e.g)}<small>${esc(x.e.s)} · ${esc(tm(x.e.t))}</small></td><td><b>${esc(x.n)}</b> ${x.est?'≈':''}${fa(x.a1)}</td><td><b>${esc(x.other)}</b> ${fa(x.ha)}<small>${NAMES[x.hb]}</small></td><td class="num">$${x.H.toLocaleString()}</td><td class="num">${$$(x.res)}</td></tr>`).join('')||`<tr><td colspan="5" class="note">Nothing else matches these settings.</td></tr>`;
   renderDays();
 }
 
@@ -474,9 +486,9 @@ syncSets();mq.addEventListener('change',syncSets);
 sets.forEach(d=>d.addEventListener('toggle',()=>{d.querySelector('.edlbl').textContent=d.open?'Done':'Edit'}));
 
 $('amt').value=S.amt;$('minod').value=S.minod;$('maxod').value=S.maxod;$('hrs').value=S.hrs;
-$('rstake').value=S.rstake;$('rcash').value=S.rcash;$('rval').value=S.rval;$('rhrs').value=S.rhrs;
-$('fstake').value=S.fstake;$('ffc').value=S.ffc;$('frval').value=S.frval;$('fhcash').value=S.fhcash;$('fhrs').value=S.fhrs;$('fstart').value=S.fstart;$('fmode').value=S.fmode;
-for(const f of['amt','minod','maxod','hrs','rstake','rcash','rval','rhrs','fstake','ffc','frval','fhcash','fhrs'])$(f).addEventListener('input',e=>{S[f]=+e.target.value;save();render()});
+$('rstake').value=S.rstake;$('rcash').value=S.rcash;$('rhrs').value=S.rhrs;
+$('fstake').value=S.fstake;$('ffc').value=S.ffc;$('fhcash').value=S.fhcash;$('fhrs').value=S.fhrs;$('fstart').value=S.fstart;$('fmode').value=S.fmode;
+for(const f of['amt','minod','maxod','hrs','rstake','rcash','rhrs','fstake','ffc','fhcash','fhrs'])$(f).addEventListener('input',e=>{S[f]=+e.target.value;save();render()});
 $('rbook').onchange=e=>{S.rbook=e.target.value;save();render()};
 $('fstart').addEventListener('change',e=>{S.fstart=e.target.value;save();render()});
 $('fmode').onchange=e=>{S.fmode=e.target.value;save();render()};
@@ -488,27 +500,79 @@ $('hbooks').addEventListener('change',e=>{const k=e.target.dataset.hb;if(!k)retu
 $('cg').onchange=()=>{$('cs').innerHTML='';renderCheck()};$('cs').onchange=renderCheck;$('co').oninput=renderCheck;
 
 async function loadOdds(){
-  const r=await fetch('odds.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('no odds');
-  D=await r.json();$('banner').hidden=true;render();return D;
+  let site=null;try{const r=await fetch('odds.json?'+Date.now(),{cache:'no-store'});if(r.ok)site=await r.json()}catch(e){}
+  const loc=get('bbf_local',null),best=[site,loc].filter(x=>x&&x.ev).sort((x,y)=>(y.at||0)-(x.at||0))[0];
+  if(!best)throw new Error('no odds');
+  D=best;$('banner').hidden=true;render();return D;
 }
 
-/* ---------- in-app update ---------- */
+/* ---------- updating ---------- */
 const OWNER=location.hostname.split('.')[0],REPO=location.pathname.split('/').filter(Boolean)[0]||'';
 const GH=`https://api.github.com/repos/${OWNER}/${REPO}`;
 const WF='/actions/workflows/update-odds.yml';
-let TOKEN=get('bbf_gh','');
+const ODDS='https://api.the-odds-api.com/v4';
+const US=['americanfootball_nfl','americanfootball_ncaaf','basketball_nba','basketball_ncaab','basketball_wnba','baseball_mlb','baseball_ncaa','icehockey_nhl','mma_mixed_martial_arts','boxing_boxing','soccer_usa_mls'];
+const BOOKS='fanduel,draftkings,betmgm,williamhill_us,espnbet,fanatics,betrivers,pinnacle';
+let TOKEN=get('bbf_gh',''),OKEYS=get('bbf_okeys',[]),LEFTS=get('bbf_lefts',{});
 const prog=(t,bad)=>{$('prog').textContent=t;$('prog').className='prog'+(bad?' err':'')};
 async function gh(path,opt={}){
-  const r=await fetch(GH+path,Object.assign({},opt,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+TOKEN,'X-GitHub-Api-Version':'2022-11-28'}}));
+  const h={Accept:'application/vnd.github+json',Authorization:'Bearer '+TOKEN,'X-GitHub-Api-Version':'2022-11-28'};if(opt.body)h['Content-Type']='application/json';
+  const r=await fetch(GH+path,Object.assign({},opt,{headers:h}));
   if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}
   return r.status===204?null:r.json();
 }
-function showSetup(open){$('upbox').hidden=false;$('upsetup').hidden=!open;$('tokforget').hidden=!TOKEN}
+function showSetup(open){$('upbox').hidden=false;$('upsetup').hidden=!open;
+  $('okey1').placeholder=OKEYS[0]?'Odds API key (saved)':'Odds API key';$('okey2').placeholder=OKEYS[1]?'Second key (saved)':'Second key (optional)';$('tok').placeholder=TOKEN?'GitHub code (saved)':'github_pat_…'}
 let running=false;
-async function runUpdate(){
-  if(running)return;
-  if(!TOKEN){showSetup(true);prog('');$('tok').focus();return}
-  running=true;$('upbtn').disabled=true;$('upbtn').textContent='Updating…';showSetup(false);
+const busy=on=>{running=on;$('upbtn').disabled=on;$('upbtn').textContent=on?'Updating…':'Update odds'};
+
+/* odds straight from the odds service, on this device */
+async function oddsGet(path,params){
+  const keys=[...OKEYS].sort((x,y)=>(LEFTS[y]??1e9)-(LEFTS[x]??1e9));
+  for(let i=0;i<keys.length;i++){
+    const r=await fetch(`${ODDS}${path}?${new URLSearchParams(Object.assign({},params,{apiKey:keys[i]}))}`);
+    if(r.status===401){LEFTS[keys[i]]=0;if(i<keys.length-1)continue}
+    if(!r.ok){const e=new Error('odds '+r.status);e.status=r.status;throw e}
+    const left=r.headers.get('x-requests-remaining');if(left!=null)LEFTS[keys[i]]=Math.round(+left);
+    return r.json();
+  }
+}
+async function quickUpdate(){
+  busy(true);$('upbox').hidden=false;$('upsetup').hidden=true;prog('Getting odds…');
+  try{
+    const sports=(await oddsGet('/sports',{})).filter(x=>US.includes(x.key)&&x.active&&!x.has_outrights);
+    const ev=[];let done=0,fails=0;
+    const one=async sp=>{try{
+        const games=await oddsGet(`/sports/${sp.key}/odds`,{markets:'h2h',oddsFormat:'american',bookmakers:BOOKS});
+        for(const g of games){try{
+          const b={};for(const bm of g.bookmakers||[]){const m=(bm.markets||[]).find(m=>m.key==='h2h');if(m&&m.outcomes.length>1)b[bm.key]=Object.fromEntries(m.outcomes.map(o=>[o.name,o.price]))}
+          if(Object.keys(b).length)ev.push({s:sp.title,g:g.away_team&&g.home_team?`${g.away_team} at ${g.home_team}`:sp.title,t:Date.parse(g.commence_time),b});
+        }catch(_){}}
+      }catch(e){fails++;if(e.status===401)throw e}
+      prog(`Getting odds… ${++done} of ${sports.length} sports`);};
+    for(let i=0;i<sports.length;i+=3)await Promise.all(sports.slice(i,i+3).map(one));
+    if(!ev.length)throw new Error(fails?'The odds service didn’t answer. Try again in a minute.':'No games came back.');
+    put('bbf_lefts',LEFTS);
+    const lv=OKEYS.map(k=>LEFTS[k]).filter(v=>v!=null);
+    D={at:Date.now(),left:lv.length?lv.reduce((x,y)=>x+y,0):D.left,ev};put('bbf_local',D);$('banner').hidden=true;render();
+    if(!TOKEN){prog(`Done: ${ev.length} games. Add your GitHub code under Update settings to share updates with friends.`);setTimeout(()=>{if(!running)$('upbox').hidden=true},5000);return}
+    prog(`Done: ${ev.length} games. Sharing with friends…`);
+    try{
+      let sha;try{sha=(await gh('/contents/odds.json')).sha}catch(e){if(e.status!==404)throw e}
+      const content=btoa(unescape(encodeURIComponent(JSON.stringify(D))));
+      await gh('/contents/odds.json',{method:'PUT',body:JSON.stringify(Object.assign({message:'Update odds',content},sha?{sha}:{}))});
+      prog(`Done: ${ev.length} games. Friends will see them in about a minute.`);setTimeout(()=>{if(!running)$('upbox').hidden=true},5000);
+    }catch(e){prog(e.status===403||e.status===404?`Done on this device. To share with friends, give your GitHub code Contents: Read and write.`:e.status===401?'Done on this device, but GitHub rejected your code. Paste a new one under Update settings.':'Done on this device, but sharing with friends failed. Try again later.',true)}
+  }catch(e){
+    if(e.status===401)prog('The odds service rejected your key, or it’s out of credits. Check it under Update settings.',true);
+    else if(e.status===429)prog('The odds service is busy. Try again in a few seconds.',true);
+    else prog(e instanceof TypeError?'Couldn’t reach the odds service. Check your connection and try again.':e.message,true);
+  }finally{busy(false)}
+}
+
+/* fallback: let GitHub fetch the odds (slower) */
+async function slowUpdate(){
+  busy(true);$('upbox').hidden=false;$('upsetup').hidden=true;
   const t0=Date.now(),before=D.at||0;
   try{
     prog('Starting the update…');
@@ -516,35 +580,45 @@ async function runUpdate(){
     await gh(WF+'/dispatches',{method:'POST',body:JSON.stringify({ref:repo.default_branch||'main'})});
     let done=false;
     while(Date.now()-t0<6*60e3){
-      await sleep(8000);
+      await sleep(6000);
       const sec=Math.round((Date.now()-t0)/1000);
       const j=await gh(WF+'/runs?per_page=1&event=workflow_dispatch');
       const x=j.workflow_runs&&j.workflow_runs[0];
       if(x&&Date.parse(x.created_at)>=t0-90e3){
         if(x.status==='completed'){
-          if(x.conclusion!=='success'){const err=new Error('The update failed on GitHub. Open the Actions tab there and tap the red run to see why.');throw err}
+          if(x.conclusion!=='success'){let step='';try{const jj=await gh(`/actions/runs/${x.id}/jobs`);for(const jb of jj.jobs||[])for(const st of jb.steps||[])if(st.conclusion==='failure'&&!step)step=st.name}catch(_){}
+            throw new Error(/odds/i.test(step)?'The update failed while getting odds. The odds service may be out of credits or briefly down. Try again in a few minutes.':step?`GitHub hiccuped while publishing (${step}). Try again in a minute (that uses about 8 more credits).`:'The update failed on GitHub. Try again in a minute.')}
           done=true;break;
         }
-        prog(`Getting fresh odds… ${sec}s (usually about a minute)`);
+        prog(`Getting fresh odds… ${sec}s. For updates in seconds, add your Odds API key under Update settings.`);
       }else prog(`Waiting for GitHub to start… ${sec}s`);
     }
     if(!done)throw new Error('This is taking longer than usual. Check back in a few minutes.');
     prog('Almost done, loading the new odds…');
     for(let i=0;i<10;i++){try{const d=await loadOdds();if((d.at||0)>before){prog(`Done. Odds updated ${tm(d.at)}.`);setTimeout(()=>{if(!running)$('upbox').hidden=true},4000);return}}catch(e){}await sleep(6000)}
-    prog('The update ran, but the new odds haven\'t shown up yet. Close and reopen the app in a minute.',true);
+    prog('The update ran, but the new odds haven’t shown up yet. Close and reopen the app in a minute.',true);
   }catch(e){
-    if(e.status===401){prog('GitHub rejected the code. Paste a new one.',true);TOKEN='';put('bbf_gh','');showSetup(true)}
-    else if(e.status===403||e.status===404||e.status===422){prog('That code can\'t run updates here. Make it for this repository with Actions set to Read and write.',true);showSetup(true)}
-    else prog(e instanceof TypeError?'Couldn\'t reach GitHub. Check your connection and try again.':e.message,true);
-  }finally{running=false;$('upbtn').disabled=false;$('upbtn').textContent='Update odds'}
+    if(e.status===401){prog('GitHub rejected the code. Paste a new one.',true);showSetup(true)}
+    else if(e.status===403||e.status===404||e.status===422){prog('That GitHub code can’t run updates here. It needs this repository with Actions set to Read and write.',true);showSetup(true)}
+    else prog(e instanceof TypeError?'Couldn’t reach GitHub. Check your connection and try again.':e.message,true);
+  }finally{busy(false)}
 }
+function runUpdate(){if(running)return;if(OKEYS.length)quickUpdate();else if(TOKEN)slowUpdate();else{showSetup(true);prog('');$('okey1').focus()}}
 $('upbtn').onclick=runUpdate;
-$('toksave').onclick=()=>{const v=$('tok').value.trim();if(!v){prog('Paste the code first.',true);return}TOKEN=v;put('bbf_gh',v);$('tok').value='';runUpdate()};
-$('forget').onclick=e=>{e.preventDefault();TOKEN='';put('bbf_gh','');showSetup(true);prog('Forgotten on this device.')};
+$('keyslink').onclick=e=>{e.preventDefault();if($('upbox').hidden||$('upsetup').hidden){showSetup(true);prog('')}else $('upbox').hidden=true};
+$('toksave').onclick=()=>{
+  const k1=$('okey1').value.replace(/[^A-Za-z0-9]/g,''),k2=$('okey2').value.replace(/[^A-Za-z0-9]/g,''),t=$('tok').value.trim();
+  if(k1||k2){OKEYS=[k1||OKEYS[0],k2||OKEYS[1]].filter(Boolean);put('bbf_okeys',OKEYS)}
+  if(t){TOKEN=t;put('bbf_gh',t)}
+  $('okey1').value=$('okey2').value=$('tok').value='';
+  if(!OKEYS.length&&!TOKEN){prog('Paste a key first.',true);return}
+  runUpdate();
+};
+$('forget').onclick=()=>{TOKEN='';OKEYS=[];put('bbf_gh','');put('bbf_okeys',[]);showSetup(true);prog('Forgotten on this device.')};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!running)loadOdds().catch(()=>{})});
 
 setTab(location.hash.slice(1));
-loadOdds().catch(()=>{$('banner').hidden=false;$('banner').textContent='Odds haven\'t loaded yet. Tap Update odds, or try again in a minute.';render()});
+loadOdds().catch(()=>{$('banner').hidden=false;$('banner').textContent='Odds haven’t loaded yet. Tap Update odds, or try again in a minute.';render()});
 }
 </script>
 </body>

@@ -1,6 +1,7 @@
 """Pulls US moneyline odds from The Odds API and writes them to a JSON file.
 
-Run by GitHub when you tap Update odds. Uses the ODDS_API_KEY secret and,
+Run by GitHub. With --reuse it only republishes odds the app already saved
+(no credits); otherwise it fetches fresh odds. Uses the ODDS_API_KEY secret and,
 if set, ODDS_API_KEY_2, spending from whichever key has more credits left.
 Costs about one credit per in-season sport per run.
 """
@@ -34,11 +35,20 @@ dead = set()
 def call(name, path, **params):
     params["apiKey"] = KEYS[name]
     url = f"{API}{path}?{urllib.parse.urlencode(params)}"
-    with urllib.request.urlopen(url, timeout=30) as r:
-        rem = r.headers.get("x-requests-remaining")
-        if rem is not None:
-            left[name] = int(float(rem))
-        return json.load(r)
+    for attempt in range(3):  # retry brief network blips; HTTP errors go to the caller
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                rem = r.headers.get("x-requests-remaining")
+                if rem is not None:
+                    left[name] = int(float(rem))
+                return json.load(r)
+        except urllib.error.HTTPError:
+            raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if attempt == 2:
+                raise
+            print(f"Network problem ({e}); retrying")
+            time.sleep(3)
 
 
 def pick():
@@ -96,6 +106,7 @@ def main(out_path):
                 break
             continue
         for g in games:
+          try:
             books = {}
             for bm in g.get("bookmakers", []):
                 m = next((m for m in bm.get("markets", []) if m["key"] == "h2h"), None)
@@ -103,7 +114,10 @@ def main(out_path):
                     books[bm["key"]] = {o["name"]: o["price"] for o in m["outcomes"]}
             if books:
                 t = calendar.timegm(time.strptime(g["commence_time"], "%Y-%m-%dT%H:%M:%SZ")) * 1000
-                events.append({"s": s["title"], "g": f"{g['away_team']} at {g['home_team']}", "t": t, "b": books})
+                name = f"{g['away_team']} at {g['home_team']}" if g.get("away_team") and g.get("home_team") else g.get("sport_title", s["title"])
+                events.append({"s": s["title"], "g": name, "t": t, "b": books})
+          except Exception as e:  # one odd game shouldn't sink the whole update
+            print(f"Skipped a game in {s['title']}: {e}")
         print(f"{s['title']}: {len(games)} games")
 
     if not events:
@@ -114,5 +128,35 @@ def main(out_path):
     print(f"Saved {len(events)} games. Credits left: " + ", ".join(f"{n} {left.get(n)}" for n in KEYS))
 
 
+def reuse(out_path):
+    """Publish the newest odds already saved (the app's copy or the live site) without using credits."""
+    best = None
+    try:
+        with open("odds.json") as f:
+            best = json.load(f)
+    except Exception:
+        pass
+    owner, repo = os.environ.get("OWNER", ""), os.environ.get("REPO", "")
+    if owner and repo:
+        try:
+            url = f"https://{owner.lower()}.github.io/{repo}/odds.json?{int(time.time())}"
+            with urllib.request.urlopen(url, timeout=20) as r:
+                live = json.load(r)
+            if not best or live.get("at", 0) > best.get("at", 0):
+                best = live
+        except Exception as e:
+            print(f"Couldn't read the live odds: {e}")
+    if not best:
+        sys.exit("No saved odds to publish yet. Tap Update odds in the app.")
+    with open(out_path, "w") as f:
+        json.dump(best, f, separators=(",", ":"))
+    print(f"Published saved odds from {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(best.get('at', 0) / 1000))}")
+
+
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "odds.json")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    out = args[0] if args else "odds.json"
+    if "--reuse" in sys.argv:
+        reuse(out)
+    else:
+        main(out)
