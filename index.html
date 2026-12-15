@@ -125,7 +125,7 @@ main>.band:first-child{padding-top:4px}
   <div class="warn" id="banner" hidden></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-bonus" aria-selected="true" type="button">Bonus bets</button>
-    <button role="tab" id="t-refund" aria-selected="false" type="button">Refund offer</button>
+    <button role="tab" id="t-refund" aria-selected="false" type="button">BetMGM</button>
     <button role="tab" id="t-fan" aria-selected="false" type="button">Fanatics</button>
   </div>
 </div></div>
@@ -171,33 +171,42 @@ main>.band:first-child{padding-top:4px}
 
 <main id="p-refund" hidden>
 <div class="band"><div class="wrap">
-  <p class="lede" style="margin:0" id="rlede"></p>
+  <p class="lede" style="margin:0">If your first BetMGM bet loses, BetMGM gives the stake back as five bonus bets. Hedge the first bet so you come out ahead whichever team wins, then hedge each bonus bet to turn it into cash.</p>
   <div class="top">
     <details class="panel set"><summary><span class="sum"><b>Your settings</b><span id="rsumtxt"></span></span><span class="edit"><span class="edlbl">Edit</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary><div class="set-body">
-      <label for="rbook">Book with the refund offer</label><select id="rbook"></select>
-      <label for="rstake">Your first bet there ($)</label><input id="rstake" type="number" min="10" step="10" inputmode="decimal">
-      <label for="rcash">Cash you can put on the hedge ($)</label><input id="rcash" type="number" min="0" step="100" inputmode="decimal">
+      <label for="rstake">Your first bet at BetMGM ($)</label><input id="rstake" type="number" min="10" step="10" inputmode="decimal">
+      <p class="note" style="margin:6px 0 0" id="rbbnote"></p>
+      <label for="rcash">Cash you can put on a hedge ($)</label><input id="rcash" type="number" min="0" step="100" inputmode="decimal">
       <p class="note" style="margin:14px 0 0" id="rvalnote"></p>
       <label>Hedge at</label><div id="hbooks"></div>
       <label for="rhrs">Starts within</label><select id="rhrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
     </div></details>
-    <div><div class="pick" id="rpick"></div><div id="rbars"></div></div>
+    <div>
+      <div class="fanstep"><h2 class="sub">1. Your first bet</h2><div class="pick" id="rpick"></div></div>
+      <div class="fanstep"><h2 class="sub">2. If it loses: your five bonus bets</h2><p class="note" style="margin:-4px 0 10px">Based on today’s odds. Tap Update odds when your bonus bets arrive, since the best games will have changed.</p><div class="pick" id="rpick2"></div><div id="rbbplan"></div></div>
+    </div>
   </div>
+</div></div>
+<div class="band"><div class="wrap">
+  <h2>Your progress</h2>
+  <p class="note" id="rsum" style="margin:-6px 0 0"></p>
+  <div class="days" id="rdays"></div>
+  <p class="note">Tap the first bet to mark it placed, then won or lost. Tap each bonus bet once you’ve used it. Saved on this device only.</p>
 </div></div>
 <div class="band"><div class="wrap">
   <h2>How this works</h2>
   <div class="gloss">
-    <div><b>The offer</b><p>If your first bet loses, the book gives the stake back as bonus bets (for BetMGM, five equal ones that expire in 7 days). If it wins, you keep the winnings.</p></div>
-    <div><b>The hedge</b><p>A cash bet on the other side at a different book, sized so you come out ahead by about the same amount whichever team wins.</p></div>
-    <div><b>Locked profit</b><p>What you end up with either way. If the refund-book bet loses, part of it arrives as bonus bets, counted at the value you set.</p></div>
-    <div><b>Longer odds</b><p>Lock in more, because the refund kicks in more often, but need a much bigger hedge. Cash for the hedge caps what's shown.</p></div>
+    <div><b>The offer</b><p>New users get their first bet back, up to $1,500, if it loses. The refund comes as five equal bonus bets that expire 7 days after you get them. If the bet wins, you just keep the winnings.</p></div>
+    <div><b>The first bet</b><p>Bet one team at BetMGM and the other team at another app, sized so you come out ahead either way. If BetMGM’s side loses, part of your profit arrives as bonus bets.</p></div>
+    <div><b>The bonus bets</b><p>Bonus bets pay only the winnings. Bet each one on longer odds at BetMGM and hedge the other team with cash, locking in the same amount whichever team wins.</p></div>
+    <div><b>Bonus bet value</b><p>Step 1 counts your bonus bets at what hedging them locks in on today’s odds, usually around 65–75% of face. It updates with the odds.</p></div>
   </div>
 </div></div>
 <div class="band"><div class="wrap">
-  <h2>All options, best first</h2>
-  <div class="scroll"><table><thead><tr><th>Game</th><th id="rbh">Refund bet</th><th>Hedge bet</th><th class="num">Hedge $</th><th class="num">Locked profit</th></tr></thead><tbody id="rrows"></tbody></table></div>
+  <h2>More first-bet options</h2>
+  <div class="scroll"><table><thead><tr><th>Game</th><th>BetMGM bet</th><th>Hedge bet</th><th class="num">Hedge $</th><th class="num">Locked profit</th></tr></thead><tbody id="rrows"></tbody></table></div>
   <p class="note" id="rrowsnote"></p>
-  <p class="note">Odds move. Check both prices in the apps before you bet and redo the math if they changed. Bet only what you can afford to lose.</p>
+  <p class="note">Odds move. Check both prices in the apps before you bet, and redo the math if they changed. Bet only what you can afford to lose.</p>
 </div></div>
 </main>
 
@@ -254,7 +263,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const NAMES={fanduel:'FanDuel',draftkings:'DraftKings',betmgm:'BetMGM',williamhill_us:'Caesars',espnbet:'ESPN BET',fanatics:'Fanatics',betrivers:'BetRivers'};
 const S=Object.assign({amt:100,minod:200,maxod:1000,hrs:72,sport:'',bonus:['fanduel','draftkings'],
   rbook:'betmgm',rstake:1500,rcash:2500,rval:70,rhrs:72,hbooks:['fanduel','draftkings'],
-  fstart:'',fstake:100,fmode:'both',ffc:100,frval:70,fhcash:1000,fhrs:72,fhbooks:['fanduel','draftkings','betmgm'],fdays:[]},get('bbf_site',{}));
+  fstart:'',fstake:100,fmode:'both',ffc:100,frval:70,fhcash:1000,fhrs:72,fhbooks:['fanduel','draftkings','betmgm'],fdays:[],
+  mgm:{first:0,lostAt:'',bb:[0,0,0,0,0]}},get('bbf_site',{}));
 const save=()=>put('bbf_site',S);
 let D={at:null,ev:[]};
 const LIVE=()=>{const s=new Set();D.ev.forEach(e=>Object.keys(e.b).forEach(k=>s.add(k)));const l=Object.entries(NAMES).filter(([k])=>s.has(k));return l.length?l:Object.entries(NAMES)};
@@ -330,50 +340,80 @@ function renderCheck(){
   $('cres').innerHTML=`Expected keep: <b>${$$(p[n]*(dec(a)-1)*B)}</b> on ${$$(B)} <span class="note">· ${pc(p[n])} win chance · pays ${$$(B*(dec(a)-1))}</span>`;
 }
 
-/* ---------- Refund offer tab ---------- */
+/* ---------- BetMGM tab ---------- */
+const MGM='betmgm';
+function mgmHedge(e,side){let hb=null,ha=null,d2=0;for(const k of S.hbooks){if(k===MGM)continue;const v=e.b[k]?.[side];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}return hb?{hb,ha,d2}:null}
 function hedges(){
   const St=+S.rstake||0,r=RV(),cash=+S.rcash||0,out=[];
   if(St<10)return out;
   for(const e of upcoming(+S.rhrs)){
-    const o=e.b[S.rbook];if(!o)continue;
-    const sides=Object.keys(o);if(sides.length!==2)continue;
-    for(const n of sides){
-      const other=sides.find(x=>x!==n),d1=dec(o[n]);
-      let hb=null,ha=null,d2=0;
-      for(const k of S.hbooks){if(k===S.rbook)continue;const v=e.b[k]?.[other];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}
-      if(!hb)continue;
-      const H=Math.round(St*(d1-r)/d2);
+    const o=e.b[MGM];if(!o)continue;const sd=Object.keys(o);if(sd.length!==2)continue;
+    for(const n of sd){
+      const other=sd.find(x=>x!==n),h=mgmHedge(e,other);if(!h)continue;
+      const d1=dec(o[n]),H=Math.round(St*(d1-r)/h.d2);
       if(H>cash||H<=0)continue;
-      const winA=St*(d1-1)-H, winB=H*(d2-1)-St+St*r;
-      out.push({e,n,other,a1:o[n],hb,ha,d1,d2,H,winA,winB,lock:Math.min(winA,winB),arb:1/d1+1/d2<1});
+      const winA=St*(d1-1)-H,winB=H*(h.d2-1)-St+St*r;
+      out.push({e,n,other,a1:o[n],...h,d1,H,winA,winB,lock:Math.min(winA,winB),arb:1/d1+1/h.d2<1});
     }
   }
   return out.sort((x,y)=>y.lock-x.lock);
 }
-function renderRefund(){
-  const rb=NAMES[S.rbook]||S.rbook,St=+S.rstake||0,all=hedges();
-  $('rbook').innerHTML=LIVE().map(([k,n])=>`<option value="${k}"${k===S.rbook?' selected':''}>${n}</option>`).join('');
-  $('hbooks').innerHTML=LIVE().filter(([k])=>k!==S.rbook).map(([k,n])=>`<label class="chk"><input type="checkbox" data-hb="${k}"${S.hbooks.includes(k)?' checked':''}> ${n}</label>`).join('');
-  $('rlede').textContent=`Bet at ${rb}; if it loses, ${rb} refunds your stake as bonus bets. Hedge the other side at another book and come out ahead whichever team wins.`;
-  $('rbh').textContent=`${rb} bet`;
-  $('rvalnote').textContent=`Bonus bets counted at ${pc(RV())} of face: what hedging them at ${rb} locks in on today’s best games. Updates with the odds.`;
-  const hs=S.hbooks.filter(k=>k!==S.rbook).map(k=>NAMES[k]).join(', ')||'no hedge books';
-  $('rsumtxt').textContent=`$${St.toLocaleString()} at ${rb} · hedge up to $${(+S.rcash||0).toLocaleString()} at ${hs}`;
-  if(!all.length){
-    $('rpick').innerHTML=`<p class="big" style="font-size:40px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${!D.at?'Tap Update odds.':St<10?'The first bet needs to be at least $10.':`Raise the hedge cash, widen the time window or tick another hedge book. ${rb} needs odds in the feed for the game.`}</p>`;$('rbars').innerHTML='';
-  }else{
-    const t=all[0],hn=NAMES[t.hb];
-    $('rpick').innerHTML=`<div class="pickrow"><span class="big">${$$(t.lock)}</span><span class="what">locked profit, whichever team wins${t.arb?'<span class="tag">profits even without the bonus</span>':''}<br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
-    <ol class="steps"><li><i>1</i><span>At <b>${rb}</b>, bet <b>$${St.toLocaleString()}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${t.H.toLocaleString()}</b> on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
-    <div class="outs">
-      <div><b>If ${esc(t.n)} win</b>${rb} bet wins ${$$(St*(t.d1-1))}<br>${hn} hedge loses ${$$(-t.H)}<span class="tot">${$$(t.winA)} cash</span></div>
-      <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(t.H*(t.d2-1))}<br>${rb} bet loses ${$$(-St)}<br>Refund: $${St.toLocaleString()} in bonus bets, worth about ${$$(St*RV())}<span class="tot">${$$(t.winB)} total</span></div>
-    </div>`;
-    const mx=Math.max(1,t.lock);
-    $('rbars').innerHTML=all.slice(1,6).map(x=>`<div class="bar"><div class="lbl">${esc(x.n)} ${fa(x.a1)} at ${rb} + ${esc(x.other)} ${fa(x.ha)} at ${NAMES[x.hb]}<small>${esc(x.e.s)} · hedge $${x.H.toLocaleString()}</small><div class="track"><div class="fill" style="width:${Math.max(2,x.lock/mx*100)}%"></div></div></div><div class="v">${$$(x.lock)}</div></div>`).join('');
+function bbOptions(B){ // a bonus bet of $B at BetMGM, hedged with cash elsewhere
+  const cash=+S.rcash||0,out=[];
+  for(const e of upcoming(+S.rhrs)){
+    const o=e.b[MGM];if(!o)continue;const sd=Object.keys(o);if(sd.length!==2)continue;
+    for(const n of sd){
+      if(o[n]<100)continue;
+      const other=sd.find(x=>x!==n),h=mgmHedge(e,other);if(!h)continue;
+      const d1=dec(o[n]),H=Math.round(B*(d1-1)/h.d2);if(H<=0||H>cash)continue;
+      const winA=B*(d1-1)-H,winB=H*(h.d2-1);
+      out.push({e,n,other,a1:o[n],...h,d1,H,winA,winB,lock:Math.min(winA,winB)});
+    }
   }
-  $('rrows').innerHTML=all.slice(0,60).map((x,i)=>`<tr${i<3?' class="hot"':''}><td>${esc(x.e.g)}<small>${esc(x.e.s)} · ${esc(tm(x.e.t))}</small></td><td><b>${esc(x.n)}</b> ${fa(x.a1)}</td><td><b>${esc(x.other)}</b> ${fa(x.ha)}<small>${NAMES[x.hb]}</small></td><td class="num">$${x.H.toLocaleString()}</td><td class="num">${$$(x.lock)}</td></tr>`).join('')||`<tr><td colspan="5" class="note">Nothing matches these settings.</td></tr>`;
-  $('rrowsnote').textContent=all.length>60?`Showing the top 60 of ${all.length}.`:'';
+  return out.sort((x,y)=>y.lock-x.lock);
+}
+function bbPlan(B){ // five bets, a different game each where possible
+  const all=bbOptions(B),plan=[],used=new Set();
+  for(const x of all){if(plan.length===5)break;const k=x.e.g+x.e.t;if(used.has(k))continue;used.add(k);plan.push(x)}
+  for(const x of all){if(plan.length===5)break;if(!plan.includes(x))plan.push(x)}
+  return plan;
+}
+function renderMgmTrack(){
+  const m=S.mgm||(S.mgm={first:0,lostAt:'',bb:[0,0,0,0,0]}),today=ymd(new Date());
+  const fl=['Not yet','Placed','Won','Lost'],B=Math.round((+S.rstake||0)/5);
+  const by=m.lostAt?addDays(pymd(m.lostAt),7):null;
+  let html=`<button type="button" class="day s${m.first===0?0:m.first===3?1:2}" data-m="first"><b>First bet</b><small>$${(+S.rstake||0).toLocaleString()} at BetMGM</small><span class="st">${fl[m.first]}</span>${m.first===3&&by?`<small>Bonus bets: use by ${esc(sdt(by))}</small>`:''}</button>`;
+  html+=m.bb.map((v,i)=>{const na=m.first===2;return `<button type="button" class="day ${v?'s2':na?'missed':'s0'}" data-m="${i}"${na?' disabled':''}><b>Bonus bet ${i+1}</b><small>$${B} at BetMGM</small><span class="st">${na?'Not needed':v?'Used':'Not yet'}</span></button>`}).join('');
+  $('rdays').innerHTML=html;
+  const usedN=m.bb.filter(Boolean).length;
+  $('rsum').textContent=m.first===0?'Start with step 1.':m.first===1?'First bet placed. Mark it won or lost once the game ends.':m.first===2?'Your first bet won, so there are no bonus bets. You’re done.':`First bet lost · ${usedN} of 5 bonus bets used`+(by&&usedN<5?` · use the rest by ${sdt(by)}`:'');
+}
+function renderRefund(){
+  S.rbook=MGM;
+  const St=+S.rstake||0,B=Math.round(St/5),all=hedges();
+  $('hbooks').innerHTML=LIVE().filter(([k])=>k!==MGM).map(([k,n])=>`<label class="chk"><input type="checkbox" data-hb="${k}"${S.hbooks.includes(k)?' checked':''}> ${n}</label>`).join('');
+  $('rvalnote').textContent=`Bonus bets counted at ${pc(RV())} of face in step 1: what hedging them at BetMGM locks in on today’s best games.`;
+  $('rbbnote').textContent=`Up to $1,500. A loss comes back as five $${B.toLocaleString()} bonus bets.`;
+  const hs=S.hbooks.filter(k=>k!==MGM).map(k=>NAMES[k]).join(', ')||'no hedge books';
+  $('rsumtxt').textContent=`$${St.toLocaleString()} first bet · hedge up to $${(+S.rcash||0).toLocaleString()} at ${hs}`;
+  const none=msg=>`<p class="big" style="font-size:34px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${D.at?msg:'Tap Update odds.'}</p>`;
+  if(!all.length)$('rpick').innerHTML=none(St<10?'The first bet needs to be at least $10.':'Raise the hedge cash, widen the time window or tick another hedge book.');
+  else{const t=all[0],hn=NAMES[t.hb];
+    $('rpick').innerHTML=`<div class="pickrow"><span class="big">${$$(t.lock)}</span><span class="what">locked profit, whichever team wins${t.arb?'<span class="tag">profits even without the bonus</span>':''}<br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
+    <ol class="steps"><li><i>1</i><span>At <b>BetMGM</b>, bet <b>$${St.toLocaleString()}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${t.H.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
+    <div class="outs"><div><b>If ${esc(t.n)} win</b>BetMGM bet wins ${$$(St*(t.d1-1))}<br>${hn} hedge loses ${$$(-t.H)}<br>No bonus bets; you’re done<span class="tot">${$$(t.winA)} cash</span></div>
+    <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(t.H*(t.d2-1))}<br>BetMGM bet loses ${$$(-St)}<br>Refund: five $${B.toLocaleString()} bonus bets, worth about ${$$(St*RV())} (step 2)<span class="tot">${$$(t.winB)} total</span></div></div>`;
+  }
+  const plan=bbPlan(B);
+  if(!plan.length){$('rpick2').innerHTML=none('No longer-odds games fit right now. Raise the hedge cash or tick another hedge book.');$('rbbplan').innerHTML=''}
+  else{
+    const tot=plan.reduce((a,x)=>a+x.lock,0),k=plan.length;
+    $('rpick2').innerHTML=`<div class="pickrow"><span class="big">${$$(tot*5/k)}</span><span class="what">cash locked from your $${St.toLocaleString()} in bonus bets (${pc(tot/k/B)})${k<5?`<br><span class="note">Only ${k} good option${k>1?'s':''} right now; repeat the best one for the rest.</span>`:''}</span></div>`;
+    $('rbbplan').innerHTML=`<ol class="steps">`+plan.map((x,i)=>`<li><i>${i+1}</i><span>Bonus bet <b>$${B}</b> on <b>${esc(x.n)} ${fa(x.a1)}</b> at BetMGM, hedge <b>$${x.H.toLocaleString()}</b> on <b>${esc(x.other)} ${fa(x.ha)}</b> at <b>${NAMES[x.hb]}</b><br><span class="note">${esc(x.e.s)} · ${esc(x.e.g)} · ${esc(tm(x.e.t))} · locks ${$$(x.lock)} (${esc(x.n)}: ${$$(x.winA)}, ${esc(x.other)}: ${$$(x.winB)})</span></span></li>`).join('')+`</ol>`;
+  }
+  $('rrows').innerHTML=all.slice(1,41).map(x=>`<tr><td>${esc(x.e.g)}<small>${esc(x.e.s)} · ${esc(tm(x.e.t))}</small></td><td><b>${esc(x.n)}</b> ${fa(x.a1)}</td><td><b>${esc(x.other)}</b> ${fa(x.ha)}<small>${NAMES[x.hb]}</small></td><td class="num">$${x.H.toLocaleString()}</td><td class="num">${$$(x.lock)}</td></tr>`).join('')||`<tr><td colspan="5" class="note">Nothing else matches these settings.</td></tr>`;
+  $('rrowsnote').textContent=all.length>41?`Showing the top 40 of ${all.length-1}.`:'';
+  renderMgmTrack();
 }
 
 /* ---------- Fanatics tab ---------- */
@@ -473,12 +513,13 @@ function renderStatus(){
 function render(){renderStatus();if(TAB==='refund')renderRefund();else if(TAB==='fan')renderFan();else renderBonus()}
 let TAB='bonus';
 function setTab(t){
+  if(t==='betmgm')t='refund';
   TAB=['refund','fan'].includes(t)?t:'bonus';
   for(const k of['bonus','refund','fan']){$('p-'+k).hidden=TAB!==k;$('t-'+k).setAttribute('aria-selected',TAB===k)}
   render();
 }
 $('t-bonus').onclick=()=>{history.replaceState(null,'','#bonus');setTab('bonus')};
-$('t-refund').onclick=()=>{history.replaceState(null,'','#refund');setTab('refund')};
+$('t-refund').onclick=()=>{history.replaceState(null,'','#betmgm');setTab('refund')};
 $('t-fan').onclick=()=>{history.replaceState(null,'','#fan');setTab('fan')};
 addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
 
@@ -492,7 +533,8 @@ $('amt').value=S.amt;$('minod').value=S.minod;$('maxod').value=S.maxod;$('hrs').
 $('rstake').value=S.rstake;$('rcash').value=S.rcash;$('rhrs').value=S.rhrs;
 $('fstake').value=S.fstake;$('ffc').value=S.ffc;$('fhcash').value=S.fhcash;$('fhrs').value=S.fhrs;$('fstart').value=S.fstart;$('fmode').value=S.fmode;
 for(const f of['amt','minod','maxod','hrs','rstake','rcash','rhrs','fstake','ffc','fhcash','fhrs'])$(f).addEventListener('input',e=>{S[f]=+e.target.value;save();render()});
-$('rbook').onchange=e=>{S.rbook=e.target.value;save();render()};
+$('rdays').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;const m=S.mgm;const k=b.dataset.m;
+  if(k==='first'){m.first=(m.first+1)%4;m.lostAt=m.first===3?ymd(new Date()):''}else m.bb[+k]=m.bb[+k]?0:1;save();renderMgmTrack()});
 $('fstart').addEventListener('change',e=>{S.fstart=e.target.value;save();render()});
 $('fmode').onchange=e=>{S.fmode=e.target.value;save();render()};
 $('fhbooks').addEventListener('change',e=>{const k=e.target.dataset.fb;if(!k)return;S.fhbooks=e.target.checked?[...S.fhbooks,k]:S.fhbooks.filter(x=>x!==k);save();render()});
