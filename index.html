@@ -104,6 +104,18 @@ tr.hot td:last-child{color:var(--acc);font-weight:600}
 .day.today{outline:2px solid var(--ink);outline-offset:1px}
 .day.missed .st{color:var(--mute)}
 .recbtn{margin-top:4px}
+.best2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-bottom:8px}
+.bcard{border:2px solid var(--acc);background:var(--accs);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.bcard .rank{font-size:13px;font-weight:700;color:var(--acc)}
+.bcard .who{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:30px;line-height:1.05;letter-spacing:-.01em}
+.bcard .where{font-size:16px}
+.bcard .money{font-size:13px;color:var(--mute);margin-top:4px}
+.newbie{font-size:14px;color:var(--mute);margin:6px 0 0;max-width:62ch}
+#p-refund .pick .pickrow .big,#p-fan .pick .pickrow .big{font-size:26px;color:var(--ink)}
+#p-refund .pick .pickrow .what,#p-fan .pick .pickrow .what{font-size:15px}
+.pick .steps,#rbbplan .steps{background:var(--accs);border:2px solid var(--acc);border-radius:12px;padding:12px 14px}
+.pick .steps::before{content:"Bet on these";font-weight:700;color:var(--acc);font-size:14px}
+#rbbplan .steps::before{content:"Bet on these, one for each bonus bet";font-weight:700;color:var(--acc);font-size:14px}
 .recok{font-size:14px;color:var(--good);font-weight:600;margin:6px 0 0}
 .ledsum{display:flex;flex-wrap:wrap;gap:6px 18px;margin:-4px 0 12px;font-size:15px}.ledsum b{font-variant-numeric:tabular-nums}
 .bets{display:grid;gap:8px}
@@ -144,7 +156,7 @@ main>.band:first-child{padding-top:4px}
 
 <main id="p-bonus">
 <div class="band"><div class="wrap">
-  <p class="lede" style="margin:0">Shows which bet keeps the most of a bonus bet, on average, across US sports. Higher "expected keep" is better.</p>
+  <p class="lede" style="margin:0">Got a bonus bet? Here’s what to bet it on.</p>
   <div class="top">
     <details class="panel set"><summary><span class="sum"><b>Your settings</b><span id="sumtxt"></span></span><span class="edit"><span class="edlbl">Edit</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary><div class="set-body">
       <label for="amt">Bonus bet amount ($)</label><input id="amt" type="number" min="1" step="1" inputmode="decimal">
@@ -342,11 +354,14 @@ function renderBonus(){
   $('sumtxt').textContent=`$${S.amt||0} bonus · ${bk} · ${fa(S.minod)} to ${fa(S.maxod)}`;
   $('bonusbooks').innerHTML=LIVE().map(([k,n])=>`<label class="chk"><input type="checkbox" data-bb="${k}"${S.bonus.includes(k)?' checked':''}> ${n}</label>`).join('');
   if(!all.length){$('pick').innerHTML=`<p class="big" style="font-size:40px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${D.at?'Widen the odds range or time window, or tick another book.':'Tap Update odds.'}</p>`;$('bars').innerHTML=''}
-  else{const t=all[0];
-  $('pick').innerHTML=`<div class="pickrow"><span class="big">${$$(t.keep)}</span><span class="what">expected keep on your ${$$(B)} bonus<br><b>Bet ${esc(t.n)} ${fa(t.a)} at ${NAMES[t.k]}</b><br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
-  <div class="facts"><div><b>${pc(t.p)}</b><span>win chance</span></div><div><b>${$$(t.pay)}</b><span>pays if it wins</span></div><div><b>${pc(t.hold)}</b><span>house cut</span></div><div><b>${pc(t.rate)}</b><span>of bonus kept</span></div></div>`;
-  const mx=t.rate;
-  $('bars').innerHTML=all.slice(1,8).map(x=>`<div class="bar"><div class="lbl">${esc(x.n)} ${fa(x.a)} at ${NAMES[x.k]}<small>${esc(x.e.s)} · ${pc(x.p)} win chance</small><div class="track"><div class="fill" style="width:${Math.max(2,x.rate/mx*100)}%"></div></div></div><div class="v">${$$(x.keep)}</div></div>`).join('')}
+  else{const t=all[0],t2=all.find(x=>x.e!==t.e);
+  const who=x=>x.n==='Draw'?'A tie (draw)':`${esc(x.n)} to win`;
+  const odds1=p=>{const n=Math.round(1/p);return n<=1?'wins more often than not':`wins about 1 in ${n} times`};
+  const card=(x,rank)=>`<div class="bcard"><span class="rank">${rank}</span><span class="who">${who(x)}</span><span class="where">Use your bonus bet at <b>${NAMES[x.k]}</b> · odds ${fa(x.a)}</span><span class="note">${esc(x.e.s)} · ${esc(x.e.g)} · ${esc(tm(x.e.t))}</span><span class="money">Pays ${$$(x.pay)} if it wins · ${odds1(x.p)} · worth about ${$$(x.keep)} on average</span></div>`;
+  $('pick').innerHTML=`<h2 class="sub">Bet on these</h2><div class="best2">${card(t,'Best bet')}${t2?card(t2,'Next best'):''}</div>
+  <p class="newbie">A bonus bet is a free bet: if it wins you keep the winnings, and if it loses you’re out nothing. Long shots like these get the most out of it. Have two bonus bets? Use one on each.</p>`;
+  const rest=all.filter(x=>x!==t&&x!==t2),mx=t.rate;
+  $('bars').innerHTML=(rest.length?'<h3 class="sub" style="font-size:18px;margin:22px 0 4px">Other good options</h3>':'')+rest.slice(0,6).map(x=>`<div class="bar"><div class="lbl">${esc(x.n)} ${fa(x.a)} at ${NAMES[x.k]}<small>${esc(x.e.s)} · ${pc(x.p)} win chance</small><div class="track"><div class="fill" style="width:${Math.max(2,x.rate/mx*100)}%"></div></div></div><div class="v">${$$(x.keep)}</div></div>`).join('')}
   $('rows').innerHTML=all.slice(0,100).map((x,i)=>`<tr${i<3?' class="hot"':''}><td><b>${esc(x.n)}</b><small>${esc(x.e.s)} · ${esc(x.e.g)}</small></td><td class="hide-s">${esc(tm(x.e.t))}</td><td>${NAMES[x.k]}</td><td class="num">${fa(x.a)}</td><td class="num">${pc(x.p)}</td><td class="num">${$$(x.pay)}</td><td class="num hide-s">${pc(x.hold)}</td><td class="num">${$$(x.keep)}</td></tr>`).join('')||`<tr><td colspan="8" class="note">No bets match these settings.</td></tr>`;
   $('rowsnote').textContent=all.length>100?`Showing the top 100 of ${all.length}.`:'';
   const sp=[...new Set(D.ev.map(e=>e.s))].sort();
