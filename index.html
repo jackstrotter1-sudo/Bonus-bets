@@ -33,7 +33,7 @@ h1{font-size:clamp(34px,5vw,50px)}h2{font-size:28px;margin-bottom:12px}
 .prog{font-size:14px;margin-top:8px}.prog.err{color:var(--acc)}
 .warn{background:var(--accs);border-radius:8px;padding:10px 14px;margin-top:14px}
 .tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;margin-top:18px;max-width:600px}
-.tabs button{flex:1;font:600 15px "Instrument Sans",sans-serif;border:0;border-radius:7px;padding:9px 10px;min-height:42px;background:transparent;color:var(--mute);cursor:pointer}
+.tabs button{flex:1;font:600 15px "Instrument Sans",sans-serif;border:0;border-radius:7px;padding:9px 6px;white-space:nowrap;min-height:42px;background:transparent;color:var(--mute);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .top{display:grid;gap:28px;margin-top:20px}
 @media(min-width:900px){.top{grid-template-columns:330px minmax(0,1fr)}}
@@ -104,6 +104,26 @@ tr.hot td:last-child{color:var(--acc);font-weight:600}
 .day.today{outline:2px solid var(--ink);outline-offset:1px}
 .day.missed .st{color:var(--mute)}
 .recbtn{margin-top:4px}
+@media(max-width:440px){.tabs button{font-size:14px;padding:9px 4px}}
+.otop{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:14px 0 6px}
+.seg{display:inline-flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px}
+.seg button{font:600 14px "Instrument Sans",system-ui,sans-serif;border:0;border-radius:6px;padding:6px 12px;min-height:34px;background:transparent;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.offers{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-top:12px}
+.offer{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.offer.st1{border:2px solid var(--acc)}
+.offer.st2{background:var(--panel);opacity:.75}
+.offer .oh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.offer .on{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:24px;line-height:1.05}
+.offer .ot{font-size:12px;font-weight:700;border-radius:10px;padding:2px 8px;white-space:nowrap;border:1px solid currentColor}
+.offer .ot.g{color:var(--good)}.offer .ot.c{color:var(--acc)}.offer .ot.b{color:var(--mute)}
+.offer .os{font-size:16px;font-weight:600;line-height:1.35}
+.offer ul{margin:0;padding-left:18px;font-size:14px;color:var(--mute)}
+.offer .ov{font-size:14px}.offer .ov b{font-variant-numeric:tabular-nums}
+.offer .ofoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.ostat{font:600 14px "Instrument Sans",system-ui,sans-serif;border-radius:18px;padding:7px 14px;min-height:38px;cursor:pointer;border:1px solid var(--ink);background:var(--bg);color:var(--ink)}
+.offer.st1 .ostat{background:var(--acc);border-color:var(--acc);color:#fff}
+.offer.st2 .ostat{background:var(--good);border-color:var(--good);color:#fff}
 .best2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-bottom:8px}
 .bcard{border:2px solid var(--acc);background:var(--accs);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
 .bcard .rank{font-size:13px;font-weight:700;color:var(--acc)}
@@ -151,6 +171,7 @@ main>.band:first-child{padding-top:4px}
     <button role="tab" id="t-bonus" aria-selected="true" type="button">Bonus bets</button>
     <button role="tab" id="t-refund" aria-selected="false" type="button">BetMGM</button>
     <button role="tab" id="t-fan" aria-selected="false" type="button">Fanatics</button>
+    <button role="tab" id="t-offers" aria-selected="false" type="button">Offers</button>
   </div>
 </div></div>
 
@@ -237,6 +258,15 @@ main>.band:first-child{padding-top:4px}
   <div class="scroll"><table><thead><tr><th>Game</th><th>BetMGM bet</th><th>Hedge bet</th><th class="num">Hedge $</th><th class="num">Locked profit</th></tr></thead><tbody id="rrows"></tbody></table></div>
   <p class="note" id="rrowsnote"></p>
   <p class="note">Odds move. Check both prices in the apps before you bet, and redo the math if they changed. Bet only what you can afford to lose.</p>
+</div></div>
+</main>
+
+<main id="p-offers" hidden>
+<div class="band"><div class="wrap">
+  <p class="lede" style="margin:0">Every sign-up offer worth grabbing. Tap each one as you go; your checklist is saved on this phone only, so everyone keeps their own.</p>
+  <div class="otop"><div class="seg" role="group" aria-label="Your state"><button type="button" data-st="all">All states</button><button type="button" data-st="IN">Indiana</button><button type="button" data-st="VA">Virginia</button></div><span id="osum" style="font-size:15px"></span></div>
+  <div class="offers" id="olist"></div>
+  <p class="note" style="margin-top:14px">Offers as of December 15, 2026. They change often, so check the offer in each app before you sign up. Values are rough estimates of what you keep if you place bonus bets well (or hedge, for second-chance offers); results vary. You must be 21+ and in the state. Bet only what you can afford to lose.</p>
 </div></div>
 </main>
 
@@ -626,21 +656,80 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-check]'))checkResults(true);
 });
 
+/* ---------- Offers tab ---------- */
+const OFFERS=[
+ {id:'fanatics',name:'Fanatics',type:'g',st:['IN','VA'],v:[550,650],tab:'fan',
+  sum:'Bet up to $100 a day for 10 days and get the same amount back in FanCash each day, win or lose. Up to $1,000.',
+  pts:['First bet each day counts; odds of −200 or longer; turn the promo on in the bet slip.','Miss a day and that day’s FanCash is gone.','FanCash expires 7 days after you get it. Offer ends Jan. 31, 2027.','Alternative (pick one): bet $20, get $350 in FanCash.']},
+ {id:'betmgm',name:'BetMGM',type:'c',st:['IN','VA'],v:[300,400],tab:'refund',
+  sum:'First bet up to $1,500. If it loses, you get the stake back as five bonus bets.',
+  pts:['Bonus bets expire 7 days after you get them.','Indiana: some codes add a $50 bonus bet. Virginia: some codes give $1,000 over 10 days instead.','Value assumes a $1,500 first bet hedged at another app.']},
+ {id:'fanduel',name:'FanDuel',type:'g',st:['IN','VA'],v:[120,140],
+  sum:'Bet $5, get $200 in bonus bets: $20 a day for 10 days.',
+  pts:['Each $20 bonus bet expires 24 hours after it arrives, so use it daily.','Offer runs through Dec. 31, 2026.']},
+ {id:'draftkings',name:'DraftKings',type:'g',st:['IN','VA'],v:[90,110],
+  sum:'Bet $5, get $150 in bonus bets, win or lose: six $25 bets, two at a time.',
+  pts:['Two arrive right away, two a week later, two at day 14. Tap to claim each pair.','Each bonus bet expires 7 days after it arrives.']},
+ {id:'bet365',name:'bet365',type:'g',st:['IN','VA'],v:[130,150],
+  sum:'Bet $10, get $200 in bonus bets.',
+  pts:['Some Indiana links show bet $10, get $365. Check before you sign up.','Bonus bets expire 7 days after you get them.']},
+ {id:'thescore',name:'theScore Bet',type:'c',st:['IN','VA'],v:[200,260],
+  sum:'First bet up to $1,000. If it loses, you get it back as five bonus bets (20% each).',
+  pts:['Works like BetMGM: hedge the first bet at another app.','Value assumes a $1,000 first bet with a hedge.']},
+ {id:'hardrock',name:'Hard Rock Bet',type:'c',st:['IN','VA'],v:[100,150],
+  sum:'Bet $5, get $500 in No Sweat Bets: if a bet made with one loses, you get it back as a bonus bet.',
+  pts:['Comes as tokens over about 10 days of betting.','Tokens expire 7 days after they’re issued. Offer ends Dec. 31, 2026.']},
+ {id:'betrivers',name:'BetRivers',type:'c',st:['IN','VA'],v:[100,130],
+  sum:'Second-chance bet up to $500: if your first bet loses, you get it back in bonus bets.',
+  pts:['Easy 1x playthrough and 30 days to use the bonus, the most forgiving of the bunch.']},
+ {id:'caesars',name:'Caesars',type:'b',st:['IN','VA'],v:[80,120],
+  sum:'Bet $1, then get double winnings on your next 10 bets (up to $25 each).',
+  pts:['Place your first bet within 30 days of signing up; boost tokens last 14 days.','Indiana code ROTOBR250 instead gives up to $250 in bonus bets through five days of $50 bet resets.']},
+ {id:'bally',name:'Bally Bet',type:'g',st:['IN','VA'],v:[30,40],
+  sum:'Bet $10, get $50 in bonus bets.',
+  pts:['Offer ends Dec. 31, 2026.']},
+ {id:'novig',name:'Novig',type:'g',st:['IN','VA'],v:[20,30],
+  sum:'Deposit $10, get $50 in trade credits (five $10 credits). No bet needed to unlock them.',
+  pts:['A prediction exchange, not a sportsbook.','Each credit covers one trade on contracts priced $0.01 to $0.60. Credits expire after 30 days.']},
+ {id:'betr',name:'Betr',type:'c',st:['VA'],v:[50,70],
+  sum:'Second-chance bet up to $250.',
+  pts:['Last confirmed in 2025, so check the app before counting on it.']}
+];
+const OTYPE={g:'Guaranteed',c:'Second chance',b:'Profit boost'},OLAB=['Not started','In progress','Done'];
+function renderOffers(){
+  const st=S.ostate||'all',os=S.offers||(S.offers={});
+  document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===st));
+  const list=OFFERS.filter(o=>st==='all'||o.st.includes(st));
+  const done=list.filter(o=>os[o.id]===2),left=list.filter(o=>os[o.id]!==2);
+  const lo=left.reduce((a,o)=>a+o.v[0],0),hi=left.reduce((a,o)=>a+o.v[1],0);
+  $('osum').innerHTML=`<b>${done.length} of ${list.length}</b> done · about <b>$${lo.toLocaleString()}–${hi.toLocaleString()}</b> still on the table`;
+  $('olist').innerHTML=list.map(o=>{const v=os[o.id]||0;return `<div class="offer st${v}">
+    <div class="oh"><span class="on">${o.name}</span><span class="ot ${o.type}">${OTYPE[o.type]}</span></div>
+    <span class="os">${o.sum}</span>
+    <ul>${o.pts.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <span class="ov">Worth about <b>$${o.v[0]}–${o.v[1]}</b> · ${o.st.join(', ')}</span>
+    <div class="ofoot"><button type="button" class="ostat" data-off="${o.id}">${v===2?'✓ ':''}${OLAB[v]}</button>${o.tab?`<a href="#${o.tab==='refund'?'betmgm':o.tab}" style="color:var(--acc);font-weight:600;font-size:14px">Open the ${o.name} tab</a>`:''}</div>
+  </div>`}).join('');
+}
+$('olist').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;const os=S.offers||(S.offers={});os[b.dataset.off]=((os[b.dataset.off]||0)+1)%3;save();renderOffers()});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;S.ostate=b.dataset.st;save();renderOffers()});
+
 /* ---------- shared ---------- */
 function renderStatus(){
   $('status').innerHTML=(D.at?`Odds updated <b>${esc(tm(D.at))}</b>`:'No odds yet')+(D.left!=null?` · ${esc(D.left)} credits left`:'');
 }
-function render(){renderStatus();if(TAB==='refund')renderRefund();else if(TAB==='fan')renderFan();else renderBonus()}
+function render(){renderStatus();if(TAB==='refund')renderRefund();else if(TAB==='fan')renderFan();else if(TAB==='offers')renderOffers();else renderBonus()}
 let TAB='bonus';
 function setTab(t){
   if(t==='betmgm')t='refund';
-  TAB=['refund','fan'].includes(t)?t:'bonus';
-  for(const k of['bonus','refund','fan']){$('p-'+k).hidden=TAB!==k;$('t-'+k).setAttribute('aria-selected',TAB===k)}
+  TAB=['refund','fan','offers'].includes(t)?t:'bonus';
+  for(const k of['bonus','refund','fan','offers']){$('p-'+k).hidden=TAB!==k;$('t-'+k).setAttribute('aria-selected',TAB===k)}
   render();
 }
 $('t-bonus').onclick=()=>{history.replaceState(null,'','#bonus');setTab('bonus')};
 $('t-refund').onclick=()=>{history.replaceState(null,'','#betmgm');setTab('refund')};
 $('t-fan').onclick=()=>{history.replaceState(null,'','#fan');setTab('fan')};
+$('t-offers').onclick=()=>{history.replaceState(null,'','#offers');setTab('offers')};
 addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
 
 const mq=matchMedia('(min-width:900px)');
