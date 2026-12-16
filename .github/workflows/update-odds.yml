@@ -6,6 +6,7 @@ name: Update odds
 on:
   workflow_dispatch:
   push:
+    branches: [main]  # previews on other branches never touch the live site
 
 permissions:
   contents: read
