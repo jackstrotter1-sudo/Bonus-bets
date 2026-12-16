@@ -39,6 +39,9 @@ jobs:
             python3 fetch_odds.py site/odds.json
           fi
           cp index.html *.png site/
+          # stamp the build so phones holding an older copy load the new one
+          sed -i "s/__BUILD__/${GITHUB_SHA}/" site/index.html
+          printf '%s' "$GITHUB_SHA" > site/version.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

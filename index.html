@@ -415,6 +415,20 @@ main>.band:first-child{padding-top:4px}
 </main>
 
 <script>
+/* Always open the newest version: the site is cached on phones for a while after an update */
+const BUILD='__BUILD__';
+(function(){
+  if(location.search.includes('v=')&&history.replaceState)history.replaceState(null,'',location.pathname+location.hash);
+  if(BUILD.startsWith('__'))return; // local copy or preview
+  let last=0;
+  const check=()=>{const now=Date.now();if(now-last<30000)return;last=now;
+    fetch('version.txt?'+now,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();
+      if(/^[0-9a-f]{7,40}$/.test(v)&&v!==BUILD&&sessionStorage.getItem('bbf_ver')!==v){
+        sessionStorage.setItem('bbf_ver',v);location.replace(location.pathname+'?v='+v.slice(0,10)+location.hash)}}).catch(()=>{})};
+  check();
+  addEventListener('pageshow',e=>{if(e.persisted)check()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+})();
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
