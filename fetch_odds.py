@@ -115,7 +115,7 @@ def main(out_path):
             if books:
                 t = calendar.timegm(time.strptime(g["commence_time"], "%Y-%m-%dT%H:%M:%SZ")) * 1000
                 name = f"{g['away_team']} at {g['home_team']}" if g.get("away_team") and g.get("home_team") else g.get("sport_title", s["title"])
-                events.append({"s": s["title"], "g": name, "t": t, "b": books})
+                events.append({"s": s["title"], "k": s["key"], "id": g.get("id"), "g": name, "t": t, "b": books})
           except Exception as e:  # one odd game shouldn't sink the whole update
             print(f"Skipped a game in {s['title']}: {e}")
         print(f"{s['title']}: {len(games)} games")
