@@ -207,6 +207,9 @@ tr.hot td:last-child{color:var(--acc);font-weight:600}
 .ofoot a{color:var(--acc);font-weight:600;font-size:14px}
 .ofoot .sp{flex:1}
 @media(prefers-reduced-motion:reduce){.ostack i{transition:none}}
+.oreal{border:2px solid var(--good);border-radius:10px;padding:10px 12px 12px}
+.oreal label{margin:0 0 6px;color:var(--ink);font-weight:600;font-size:15px}
+.orr{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.orr input{width:8em;font-weight:600}.orr .note{flex:1 1 12em}
 .oempty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute)}
 .best2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-bottom:8px}
 .bcard{border:2px solid var(--acc);background:var(--accs);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
@@ -811,10 +814,12 @@ const omd=s=>pymd(s).toLocaleDateString([], {month:'short',day:'numeric'});
 function oinit(){
   if(!S.ostep){S.ostep={};const old=S.offers||{};// carry over the old Not started / In progress / Done button
     for(const o of OFFERS){const v=old[o.id]||0;if(v)S.ostep[o.id]=o.steps.map((_,i)=>v===2||i===0)}}
-  S.oskip=S.oskip||{};S.ogot=S.ogot||{};S.otypes=S.otypes||['g','c','b'];
+  S.oskip=S.oskip||{};S.ogot=S.ogot||{};S.oreal=S.oreal||{};S.otypes=S.otypes||['g','c','b'];
 }
 const ochk=o=>o.steps.map((_,i)=>!!(S.ostep[o.id]||[])[i]);
 const ost=o=>{if(S.oskip[o.id])return 3;const a=ochk(o),n=a.filter(Boolean).length;return n===0?0:n===a.length?2:1};
+const oreal=o=>ost(o)===2&&S.oreal[o.id]!=null?S.oreal[o.id]:null; // what you actually got, once done
+const oval=o=>oreal(o)??omid(o);
 const onextStep=o=>ochk(o).indexOf(false);
 function oends(o,cls){if(!o.end)return '';const n=oleft(o.end);
   if(n<0)return '<span>Ended</span>';
@@ -845,6 +850,7 @@ function odetail(o){
   <div class="ofacts"><div><b>${orng(o.v)}</b><span>Worth about</span></div><div><b>${o.cl}</b><span>Cash to start</span></div><div><b>${o.x}</b><span>Bonus lasts</span></div><div class="${o.end&&oleft(o.end)<=21&&s<2?'hot':''}"><b>${o.end?omd(o.end):'No end date'}</b><span>${o.end&&oleft(o.end)>=0?`Offer ends · ${oleft(o.end)} days left`:'Offer ends'}</span></div></div>
   <div class="oh4"><b>Your steps</b><small>${s===3?'Skipped':`${n} of ${a.length} done`}</small></div>
   <ol class="ocheck">${o.steps.map((t,i)=>`<li><label class="${a[i]?'on':i===nx&&s!==3?'nxt':''}"><input type="checkbox" data-ostep="${id}:${i}"${a[i]?' checked':''}><span>${t}</span></label>${i===o.got?gl:''}</li>`).join('')}</ol>
+  ${s===2?`<div class="oreal"><label for="oreal-${id}">What you actually got ($)</label><div class="orr"><input id="oreal-${id}" type="number" inputmode="decimal" step="any" data-oreal="${id}" value="${S.oreal[id]??''}" placeholder="${Math.round(omid(o))}"><span class="note">${S.oreal[id]!=null?`Your totals use this. The estimate was ${orng(o.v)}.`:'Your profit in cash once it’s all used. Until you enter it, totals use the estimate.'}</span></div></div>`:''}
   <ul class="ofine">${o.pts.map(x=>`<li>${x}</li>`).join('')}</ul>
   <div class="ofoot">${link}<span class="sp"></span><button type="button" class="mini" data-oskip="${id}">${s===3?'Bring it back':'Skip this one'}</button>${n||s===3?`<button type="button" class="mini" data-oreset="${id}">Start over</button>`:''}</div>
 </div>`}
@@ -855,14 +861,14 @@ function renderOffers(){
   const mine=OFFERS.filter(o=>stt==='all'||o.st.includes(stt));
   const cnt={all:mine.length,todo:0,go:0,done:0,skip:0};mine.forEach(o=>cnt[OSTAT[ost(o)]]++);
   // summary
-  const live=mine.filter(o=>ost(o)!==3),sum=f=>live.filter(f).reduce((t,o)=>t+omid(o),0);
+  const live=mine.filter(o=>ost(o)!==3),sum=f=>live.filter(f).reduce((t,o)=>t+oval(o),0);
   const lo=live.filter(o=>ost(o)!==2).reduce((t,o)=>t+o.v[0],0),hi=live.filter(o=>ost(o)!==2).reduce((t,o)=>t+o.v[1],0);
-  const dv=sum(o=>ost(o)===2),pv=sum(o=>ost(o)===1),all=sum(()=>true)||1;
+  const dn=live.filter(o=>ost(o)===2),exact=dn.length&&dn.every(o=>oreal(o)!=null),dv=sum(o=>ost(o)===2),pv=sum(o=>ost(o)===1),all=Math.max(1,sum(o=>ost(o)!==2)+Math.max(0,dv));
   const soon=live.filter(o=>ost(o)<2&&o.end&&oleft(o.end)>=0&&oleft(o.end)<=21).sort((a,b)=>oleft(a.end)-oleft(b.end));
   const up=live.filter(o=>ost(o)<2).sort(orank)[0];
   let h=`<div class="otally"><span class="k">STILL ON THE TABLE</span><span class="big">${hi?orng([lo,hi]):'$0'}</span>
-    <span class="sub2">${cnt.done} of ${live.length} offers done${dv?`, about $${Math.round(dv).toLocaleString()} collected`:''}${cnt.go?` · ${cnt.go} under way`:''}.</span>
-    <div class="ostack" role="img" aria-label="Share of the value done, started and left"><i class="d" style="width:${dv/all*100}%"></i><i class="p" style="width:${pv/all*100}%"></i></div>
+    <span class="sub2">${cnt.done} of ${live.length} offers done${dn.length?`, ${exact?'':'about '}${dv<0?'−':''}$${Math.abs(Math.round(dv)).toLocaleString()} collected`:''}${cnt.go?` · ${cnt.go} under way`:''}.</span>
+    <div class="ostack" role="img" aria-label="Share of the value done, started and left"><i class="d" style="width:${Math.max(0,dv)/all*100}%"></i><i class="p" style="width:${pv/all*100}%"></i></div>
     <div class="legend"><span class="d">Done <b>${cnt.done}</b></span><span class="p">Started <b>${cnt.go}</b></span><span>To do <b>${cnt.todo}</b></span>${cnt.skip?`<span>Skipped <b>${cnt.skip}</b></span>`:''}</div>
     ${soon.length?`<div class="soon">Ending soon:${soon.map(o=>`<button type="button" class="soonb" data-ogo="${o.id}">${o.name} · ${oleft(o.end)}d</button>`).join('')}</div>`:''}</div>`;
   if(up){const nx=onextStep(up);
@@ -887,7 +893,7 @@ function renderOffers(){
       ${oring(s,n/a.length)}
       <span class="om"><span class="onm">${o.name}</span><span class="ometa"><i class="dot ${o.type}"></i>${OTYPE[o.type]}<span class="narrow">· ${o.cl} to start</span>${o.end&&s<2?`<span class="narrow">· ${oends(o)}</span>`:''}<span>· ${steps}</span></span></span>
       <span class="oc">${o.cl}</span><span class="oc">${o.end?(s<2?oends(o):`Ends ${omd(o.end)}`):'—'}</span>
-      <span class="ow">${orng(o.v)}<small>${o.st.length<2?o.st[0]+' only':''}</small></span>
+      <span class="ow">${oreal(o)!=null?`${oreal(o)<0?'−':''}$${Math.abs(oreal(o)).toLocaleString(undefined,{minimumFractionDigits:Number.isInteger(oreal(o))?0:2,maximumFractionDigits:2})}<small>you got</small>`:`${orng(o.v)}<small>${o.st.length<2?o.st[0]+' only':''}</small>`}</span>
     </button>${on&&!wide?odetail(o):''}</div>`}).join(''):`<div class="oempty">No offers match. <button type="button" class="linkbtn" data-oclear="1">Show them all</button></div>`;
   $('odet').innerHTML=wide&&sel?odetail(sel):'';
 }
@@ -905,13 +911,14 @@ $('p-offers').addEventListener('click',e=>{
   if(d.oskip)return odo(()=>{S.oskip[d.oskip]=!S.oskip[d.oskip];if(!S.oskip[d.oskip])delete S.oskip[d.oskip]},`[data-oskip="${d.oskip}"]`);
   if(d.oclear)return odo(()=>{S.ofilt='all';S.otypes=['g','c','b']});
   if(d.oreset){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent='Tap again to clear';return}
-    return odo(()=>{delete S.ostep[d.oreset];delete S.ogot[d.oreset];delete S.oskip[d.oreset]},`[data-osel="${d.oreset}"]`)}
+    return odo(()=>{delete S.ostep[d.oreset];delete S.ogot[d.oreset];delete S.oskip[d.oreset];delete S.oreal[d.oreset]},`[data-osel="${d.oreset}"]`)}
 });
 $('p-offers').addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.ostep){const[id,i]=t.dataset.ostep.split(':'),o=OFFERS.find(x=>x.id===id);
     return odo(()=>{const a=ochk(o);a[+i]=t.checked;S.ostep[id]=a;delete S.oskip[id];
       if(+i===o.got){if(t.checked)S.ogot[id]=S.ogot[id]||ymd(new Date());else delete S.ogot[id]}},`[data-ostep="${t.dataset.ostep}"]`)}
+  if(t.dataset.oreal){const id=t.dataset.oreal,v=t.value.trim();return odo(()=>{if(v===''||isNaN(+v))delete S.oreal[id];else S.oreal[id]=Math.round(+v*100)/100},`[data-oreal="${id}"]`)}
   if(t.dataset.ogot){if(t.value)S.ogot[t.dataset.ogot]=t.value;save();renderOffers();return}
   if(t.id==='osort')return odo(()=>{S.osort=t.value},'#osort');
 });
