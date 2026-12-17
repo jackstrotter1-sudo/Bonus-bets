@@ -32,8 +32,9 @@ h1{font-size:clamp(34px,5vw,50px)}h2{font-size:28px;margin-bottom:12px}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .prog{font-size:14px;margin-top:8px}.prog.err{color:var(--acc)}
 .warn{background:var(--accs);border-radius:8px;padding:10px 14px;margin-top:14px}
-.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;margin-top:18px;max-width:600px}
-.tabs button{flex:1;font:600 15px "Instrument Sans",sans-serif;border:0;border-radius:7px;padding:9px 6px;white-space:nowrap;min-height:42px;background:transparent;color:var(--mute);cursor:pointer}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;margin-top:18px;max-width:640px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;font:600 15px "Instrument Sans",sans-serif;border:0;border-radius:7px;padding:9px 6px;white-space:nowrap;min-height:42px;background:transparent;color:var(--mute);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .top{display:grid;gap:28px;margin-top:20px}
 @media(min-width:900px){.top{grid-template-columns:330px minmax(0,1fr)}}
@@ -104,7 +105,15 @@ tr.hot td:last-child{color:var(--acc);font-weight:600}
 .day.today{outline:2px solid var(--ink);outline-offset:1px}
 .day.missed .st{color:var(--mute)}
 .recbtn{margin-top:4px}
-@media(max-width:440px){.tabs button{font-size:14px;padding:9px 4px}}
+@media(max-width:440px){.tabs{gap:2px}.tabs button{font-size:14px;padding:9px 3px}}
+/* ---------- Hedge tab ---------- */
+.hbs{display:grid;gap:22px}
+.hb{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.hb .hbh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.hb .hbn{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:26px;line-height:1.05}
+.hb .hbt{font-size:14px;color:var(--mute);margin:2px 0 0}
+.hb .hstep{font-size:17px;font-weight:700;margin:16px 0 8px}
+.hb .hstep small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 /* ---------- Offers tab ---------- */
 .seg{display:inline-flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
@@ -218,7 +227,7 @@ tr.hot td:last-child{color:var(--acc);font-weight:600}
 .bcard .where{font-size:16px}
 .bcard .money{font-size:13px;color:var(--mute);margin-top:4px}
 .newbie{font-size:14px;color:var(--mute);margin:6px 0 0;max-width:62ch}
-#p-refund .pick .pickrow .big,#p-fan .pick .pickrow .big{font-size:26px;color:var(--ink)}
+#p-refund .pick .pickrow .big,#p-fan .pick .pickrow .big,#p-hedge .pick .pickrow .big{font-size:26px;color:var(--ink)}
 #p-refund .pick .pickrow .what,#p-fan .pick .pickrow .what{font-size:15px}
 .pick .steps,#rbbplan .steps{background:var(--accs);border:2px solid var(--acc);border-radius:12px;padding:12px 14px}
 .pick .steps::before{content:"Bet on these";font-weight:700;color:var(--acc);font-size:14px}
@@ -256,6 +265,7 @@ main>.band:first-child{padding-top:4px}
   <div class="warn" id="banner" hidden></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-bonus" aria-selected="true" type="button">Bonus bets</button>
+    <button role="tab" id="t-hedge" aria-selected="false" type="button">Hedge</button>
     <button role="tab" id="t-refund" aria-selected="false" type="button">BetMGM</button>
     <button role="tab" id="t-fan" aria-selected="false" type="button">Fanatics</button>
     <button role="tab" id="t-offers" aria-selected="false" type="button">Offers</button>
@@ -345,6 +355,43 @@ main>.band:first-child{padding-top:4px}
   <div class="scroll"><table><thead><tr><th>Game</th><th>BetMGM bet</th><th>Hedge bet</th><th class="num">Hedge $</th><th class="num">Locked profit</th></tr></thead><tbody id="rrows"></tbody></table></div>
   <p class="note" id="rrowsnote"></p>
   <p class="note">Odds move. Check both prices in the apps before you bet, and redo the math if they changed. Bet only what you can afford to lose.</p>
+</div></div>
+</main>
+
+<main id="p-hedge" hidden>
+<div class="band"><div class="wrap">
+  <p class="lede" style="margin:0">Got a bonus from a sportsbook? Add it here and the app shows what to bet and how much to hedge at another app, so you keep about the same cash whichever team wins.</p>
+  <div class="top">
+    <details class="panel set"><summary><span class="sum"><b>Your settings</b><span id="hsumtxt"></span></span><span class="edit"><span class="edlbl">Edit</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary><div class="set-body">
+      <label for="hcash">Cash you can put on a hedge ($)</label><input id="hcash" type="number" min="0" step="50" inputmode="decimal">
+      <label>Hedge at</label><div id="hhb"></div>
+      <label for="hhrs">Starts within</label><select id="hhrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
+      <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:14px">
+        <b style="font-size:16px">Add a bonus</b>
+        <label for="nbook">Sportsbook</label><select id="nbook"></select>
+        <label for="ntype">What you got</label><select id="ntype">
+          <option value="bb">Bonus bets (only the winnings pay out)</option>
+          <option value="betget">Bet $X, get a bonus bet</option>
+          <option value="credit">Site credit you bet once (stake pays back if it wins)</option>
+        </select>
+        <div class="two"><div><label for="namt">Bonus amount ($)</label><input id="namt" type="number" min="1" step="5" inputmode="decimal" value="25"></div><div id="nqualw"><label for="nqual">Bet required ($)</label><input id="nqual" type="number" min="1" step="5" inputmode="decimal" value="25"></div></div>
+        <div id="nmore"><label for="nwhen">You get the bonus</label><select id="nwhen"><option value="always">Win or lose</option><option value="lose">Only if your bet loses</option><option value="win">Only if your bet wins</option></select>
+        <label for="nminq">Required bet’s odds must be at least</label><input id="nminq" type="text" value="-200" autocomplete="off"></div>
+        <button class="btn" id="nadd" type="button" style="margin-top:14px">Add bonus</button>
+      </div>
+    </div></details>
+    <div><div class="hbs" id="hbs"></div></div>
+  </div>
+</div></div>
+<div class="band"><div class="wrap">
+  <h2>How this works</h2>
+  <div class="gloss">
+    <div><b>Bonus bets</b><p>Pay only the winnings. Put them on longer odds at the book that gave them, and hedge the other team with cash elsewhere. You keep roughly 65–75% of the bonus as cash.</p></div>
+    <div><b>Bet $X, get a bonus</b><p>First place the required bet and hedge it, so it costs you only a few dollars either way. Then use the bonus bet the same way as above.</p></div>
+    <div><b>Site credit</b><p>If you bet it once and the stake pays back when it wins, it’s close to cash. Bet it near even odds and hedge; you keep about 90–95%.</p></div>
+    <div><b>Not sure which you have?</b><p>Check how the app words it. “Bonus bets” means only the winnings pay. “Site credit”, “bonus cash” or “1x playthrough” usually means the stake comes back.</p></div>
+  </div>
+  <p class="note" style="margin-top:14px">Books not in the odds feed (like bet365) get estimated prices: type the real odds into the box under each pick and the hedge updates. Odds move, so check both prices before you bet.</p>
 </div></div>
 </main>
 
@@ -439,7 +486,8 @@ const NAMES={fanduel:'FanDuel',draftkings:'DraftKings',betmgm:'BetMGM',williamhi
 const S=Object.assign({amt:100,minod:200,maxod:1000,hrs:72,sport:'',bonus:['fanduel','draftkings'],
   rbook:'betmgm',rstake:1500,rcash:2500,rval:70,rhrs:72,hbooks:['fanduel','draftkings'],
   fstart:'',fstake:100,fmode:'both',ffc:100,frval:70,fhcash:1000,fhrs:72,fhbooks:['fanduel','draftkings','betmgm'],fdays:[],
-  mgm:{first:0,lostAt:'',bb:[0,0,0,0,0]}},get('bbf_site',{}));
+  mgm:{first:0,lostAt:'',bb:[0,0,0,0,0]},
+  hcash:1000,hhrs:24,hhb:['fanduel','draftkings','betmgm']},get('bbf_site',{}));
 const save=()=>put('bbf_site',S);
 let D={at:null,ev:[]};
 const LIVE=()=>{const s=new Set();D.ev.forEach(e=>Object.keys(e.b).forEach(k=>s.add(k)));const l=Object.entries(NAMES).filter(([k])=>s.has(k));return l.length?l:Object.entries(NAMES)};
@@ -764,6 +812,95 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-check]'))checkResults(true);
 });
 
+/* ---------- Hedge tab ---------- */
+const BOOKN=Object.assign({},NAMES,{bet365:'bet365',hardrock:'Hard Rock Bet',thescore:'theScore Bet',bally:'Bally Bet'});
+const HOV={};const hkey=(b,e,n)=>b+'|'+e.g+'|'+e.t+'|'+n;
+const hNum=v=>{const x=Number(String(v??'').trim().replace(/^\+/,'').replace('−','-'));return isFinite(x)&&x!==0?x:-200};
+function gPrice(e,n,book){ // the book's own price, or the middle price of the other apps
+  const ov=HOV[hkey(book,e,n)];if(ov!=null)return{a:ov,est:false,typed:true};
+  const f=e.b[book]?.[n];if(f!=null)return{a:f,est:false};
+  const v=Object.entries(e.b).filter(([k])=>k!=='pinnacle').map(([,o])=>o[n]).filter(x=>x!=null).map(dec).sort((x,y)=>x-y);
+  if(!v.length)return null;return{a:Number(amer(v[Math.floor((v.length-1)/2)])),est:true};
+}
+function gHedge(e,side,skip){let hb=null,ha=null,d2=0;for(const k of S.hhb){if(k===skip)continue;const v=e.b[k]?.[side];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}return hb?{hb,ha,d2}:null}
+const hRate=book=>convRate((e,n)=>gPrice(e,n,book)?.a,S.hhb,book,168);
+function hCalc(kind,bn,a1,d2,r){
+  const d1=dec(a1),B=+bn.amt||0,Q=+bn.qual||0;let H,winA,winB;
+  if(kind==='conv'){H=Math.round(B*(d1-1)/d2);winA=B*(d1-1)-H;winB=H*(d2-1)}
+  else if(kind==='credit'){H=Math.round(B*d1/d2);winA=B*d1-H;winB=H*(d2-1)}
+  else{const bA=bn.when==='win'?r*B:0,bB=bn.when==='lose'?r*B:0;H=Math.round((Q*d1+bA-bB)/d2);winA=Q*(d1-1)-H+bA;winB=H*(d2-1)-Q+bB}
+  return{d1,H,winA,winB,res:Math.min(winA,winB)};
+}
+function hList(kind,bn,r){
+  const cash=+S.hcash||0,minq=hNum(bn.minq),out=[];
+  for(const e of upcoming(+S.hhrs)){
+    const sd=sidesOf(e);if(sd.length!==2)continue;
+    for(const n of sd){
+      const p=gPrice(e,n,bn.book);if(!p)continue;
+      if(kind==='conv'&&p.a<100)continue;if(kind==='qual'&&p.a<minq)continue;
+      const other=sd.find(x=>x!==n),h=gHedge(e,other,bn.book);if(!h)continue;
+      const c=hCalc(kind,bn,p.a,h.d2,r);if(c.H<=0||c.H>cash)continue;
+      out.push({e,n,other,a1:p.a,est:p.est,typed:p.typed,...h,...c});
+    }
+  }
+  return out.sort((x,y)=>y.res-x.res);
+}
+const HP={};
+function hBlock(cid,t,kind,bn,r){
+  HP[cid]={t,kind,bn,r};const box=$(cid);if(!box)return;
+  if(!t){box.innerHTML=`<p class="note">${D.at?'Nothing fits right now. Raise the hedge cash, widen the time window or tick another hedge book.':'Tap Update odds.'}</p>`;return}
+  const bk=BOOKN[bn.book]||bn.book;
+  box.innerHTML=`<div class="pickrow"><span class="big" id="${cid}-b"></span><span class="what"><span id="${cid}-w"></span><br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
+  <div class="fprice"><label for="${cid}-o">${esc(bk)} odds for ${esc(t.n)}</label><input id="${cid}-o" type="text" autocomplete="off" value="${fa(t.a1)}"><p class="note" id="${cid}-n"></p></div>
+  <div id="${cid}-r"></div>`;
+  $(cid+'-o').addEventListener('input',ev=>{const v=Number(ev.target.value.trim().replace(/^\+/,'').replace('−','-'));if(v>=100||v<=-100){t.a1=v;t.est=false;t.typed=true;HOV[hkey(bn.book,t.e,t.n)]=v}hFill(cid)});
+  hFill(cid);
+}
+function hFill(cid){
+  const{t,kind,bn,r}=HP[cid],bk=BOOKN[bn.book]||bn.book,hn=NAMES[t.hb],c=hCalc(kind,bn,t.a1,t.d2,r),B=+bn.amt||0,Q=+bn.qual||0;
+  const neg=v=>v<0?' neg':'',minq=hNum(bn.minq),tot=kind==='qual'&&bn.when!=='always'?' total':' cash';
+  $(cid+'-b').textContent=$$(c.res);
+  $(cid+'-w').textContent=kind==='qual'?(bn.when==='always'?`cash result either way, plus your $${B} bonus bet`:`locked either way, counting the bonus at ${pc(r)}`):`cash locked from your $${B} ${kind==='credit'?'credit':'bonus bet'} (${pc(c.res/B)})`;
+  $(cid+'-n').textContent=kind==='qual'&&t.a1<minq?`The required bet needs odds of ${fa(minq)} or longer.`:t.typed?'Using the price you typed.':t.est?`Estimated from the other apps. Type the price you see in ${bk}.`:`From ${bk}.`;
+  const what=kind==='conv'?`your <b>$${B} bonus bet</b>`:kind==='credit'?`your <b>$${B} credit</b>`:`<b>$${Q}</b> cash`;
+  const winTxt=kind==='qual'?`${esc(bk)} bet wins ${$$(Q*(c.d1-1))}`:kind==='credit'?`${esc(bk)} pays back ${$$(B*c.d1)}`:`Bonus bet wins ${$$(B*(c.d1-1))}`;
+  const loseTxt=kind==='qual'?`${esc(bk)} bet loses ${$$(-Q)}`:`${kind==='credit'?'Credit':'Bonus bet'} loses, which costs you nothing`;
+  const plus=w=>kind!=='qual'?'':bn.when==='always'?`<br>Plus your $${B} bonus bet`:bn.when===w?`<br>Plus your $${B} bonus bet, worth about ${$$(B*r)}`:'';
+  $(cid+'-r').innerHTML=`<ol class="steps"><li><i>1</i><span>At <b>${esc(bk)}</b>, bet ${what} on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${c.H.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
+  <div class="outs"><div><b>If ${esc(t.n)} win</b>${winTxt}<br>${hn} hedge loses ${$$(-c.H)}${plus('win')}<span class="tot${neg(c.winA)}">${$$(c.winA)}${tot}</span></div>
+  <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(c.H*(t.d2-1))}<br>${loseTxt}${plus('lose')}<span class="tot${neg(c.winB)}">${$$(c.winB)}${tot}</span></div></div>`;
+}
+function renderHedge(){
+  if(!Array.isArray(S.hbs))S.hbs=[{id:'h1',book:'fanduel',type:'bb',amt:100},{id:'h2',book:'bet365',type:'betget',qual:25,amt:25,when:'always',minq:'-200'}];
+  $('hhb').innerHTML=LIVE().map(([k,n])=>`<label class="chk"><input type="checkbox" data-hh="${k}"${S.hhb.includes(k)?' checked':''}> ${n}</label>`).join('');
+  $('hsumtxt').textContent=`Hedge up to $${(+S.hcash||0).toLocaleString()} at ${S.hhb.map(k=>NAMES[k]).filter(Boolean).join(', ')||'no books'}`;
+  if(!$('nbook').options.length)$('nbook').innerHTML=Object.entries(BOOKN).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+  $('hbs').innerHTML=S.hbs.length?S.hbs.map(bn=>{const bk=BOOKN[bn.book]||bn.book;
+    const title=bn.type==='betget'?`Bet $${bn.qual}, get a $${bn.amt} bonus bet`:bn.type==='credit'?`$${bn.amt} site credit`:`$${bn.amt} in bonus bets`;
+    const sub=bn.type==='betget'?`Bonus comes ${bn.when==='always'?'win or lose':bn.when==='lose'?'only if your bet loses':'only if your bet wins'}; bet at ${esc(fa(hNum(bn.minq)))} or longer`:bn.type==='credit'?'Stake pays back if it wins':'Only the winnings pay out';
+    return `<div class="hb"><div class="hbh"><div><div class="hbn">${esc(bk)}</div><p class="hbt">${title} · ${sub}</p></div><button class="mini" type="button" data-hdel="${bn.id}">Remove</button></div>
+    ${bn.type==='betget'?`<p class="hstep">Step 1: the required bet<small>Place this first. The bonus arrives after it settles.</small></p><div class="pick" id="hq-${bn.id}"></div><p class="hstep">Step 2: your $${bn.amt} bonus bet<small>Once it arrives. Based on today’s odds, so tap Update odds first.</small></p>`:''}
+    <div class="pick" id="hc-${bn.id}"></div></div>`}).join(''):'<p class="note">No bonuses yet. Add one under Edit.</p>';
+  for(const bn of S.hbs){
+    const r=hRate(bn.book);
+    if(bn.type==='betget')hBlock('hq-'+bn.id,hList('qual',bn,r)[0],'qual',bn,r);
+    const k=bn.type==='credit'?'credit':'conv';hBlock('hc-'+bn.id,hList(k,bn,r)[0],k,bn,r);
+  }
+}
+const hSyncForm=()=>{const t=$('ntype').value;$('nqualw').hidden=t!=='betget';$('nmore').hidden=t!=='betget'};
+$('ntype').addEventListener('change',hSyncForm);hSyncForm();
+$('nadd').onclick=()=>{const amt=+$('namt').value||0;if(amt<=0)return;
+  const bn={id:'h'+Date.now().toString(36),book:$('nbook').value,type:$('ntype').value,amt};
+  if(bn.type==='betget'){bn.qual=+$('nqual').value||0;bn.when=$('nwhen').value;bn.minq=$('nminq').value.trim()||'-200'}
+  S.hbs.push(bn);save();renderHedge();$('hbs').lastElementChild?.scrollIntoView({behavior:'smooth',block:'start'})};
+$('hbs').addEventListener('click',e=>{const b=e.target.closest('[data-hdel]');if(!b)return;
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to remove';return}
+  S.hbs=S.hbs.filter(x=>x.id!==b.dataset.hdel);save();renderHedge()});
+$('hhb').addEventListener('change',e=>{const k=e.target.dataset.hh;if(!k)return;S.hhb=e.target.checked?[...S.hhb,k]:S.hhb.filter(x=>x!==k);save();renderHedge()});
+$('hcash').value=S.hcash;$('hhrs').value=S.hhrs;
+$('hcash').addEventListener('input',e=>{S.hcash=+e.target.value;save();renderHedge()});
+$('hhrs').addEventListener('change',e=>{S.hhrs=+e.target.value;save();renderHedge()});
+
 /* ---------- Offers tab ---------- */
 // c: cash needed to start (for sorting); cl: how that reads; end: last day of the offer, if known;
 // x: how long the bonus lasts; got: the step where the bonus arrives; exp: days it lasts from then.
@@ -942,18 +1079,19 @@ OWIDE.addEventListener('change',()=>{if(TAB==='offers')renderOffers()});
 function renderStatus(){
   $('status').innerHTML=(D.at?`Odds updated <b>${esc(tm(D.at))}</b>`:'No odds yet')+(D.left!=null?` · ${esc(D.left)} credits left`:'');
 }
-function render(){renderStatus();if(TAB==='refund')renderRefund();else if(TAB==='fan')renderFan();else if(TAB==='offers')renderOffers();else renderBonus()}
+function render(){renderStatus();if(TAB==='refund')renderRefund();else if(TAB==='fan')renderFan();else if(TAB==='offers')renderOffers();else if(TAB==='hedge')renderHedge();else renderBonus()}
 let TAB='bonus';
 function setTab(t){
   if(t==='betmgm')t='refund';
-  TAB=['refund','fan','offers'].includes(t)?t:'bonus';
-  for(const k of['bonus','refund','fan','offers']){$('p-'+k).hidden=TAB!==k;$('t-'+k).setAttribute('aria-selected',TAB===k)}
+  TAB=['refund','fan','offers','hedge'].includes(t)?t:'bonus';
+  for(const k of['bonus','refund','fan','offers','hedge']){$('p-'+k).hidden=TAB!==k;$('t-'+k).setAttribute('aria-selected',TAB===k)}
   render();
 }
 $('t-bonus').onclick=()=>{history.replaceState(null,'','#bonus');setTab('bonus')};
 $('t-refund').onclick=()=>{history.replaceState(null,'','#betmgm');setTab('refund')};
 $('t-fan').onclick=()=>{history.replaceState(null,'','#fan');setTab('fan')};
 $('t-offers').onclick=()=>{history.replaceState(null,'','#offers');setTab('offers')};
+$('t-hedge').onclick=()=>{history.replaceState(null,'','#hedge');setTab('hedge')};
 addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
 
 const mq=matchMedia('(min-width:900px)');
