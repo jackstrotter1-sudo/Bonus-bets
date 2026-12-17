@@ -261,6 +261,7 @@ main>.band:first-child{padding-top:4px}
 body.beta-on>*:not(#beta):not(script){display:none!important}
 #beta{min-height:100vh;padding:max(14px,env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 48px max(5vw,16px,env(safe-area-inset-left,0px))}
 .bwrap{max-width:720px;margin:0 auto}
+#bupd{margin:-10px 0 18px}#bupd .status{margin-top:0;font-size:15px}#bupd .upbtn{font-size:15px;min-height:40px;padding:8px 16px}
 .btop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
 .btag{font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:10px;padding:3px 9px;letter-spacing:.05em}
 .bexit{font:600 14px "Instrument Sans",system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:8px 14px;min-height:40px;cursor:pointer}
@@ -371,6 +372,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 <div id="beta" hidden></div>
 <div class="band"><div class="wrap">
   <h1>Bonus bet finder</h1>
+  <i id="updhome" hidden></i><div id="updock">
   <div class="status"><span id="status">Loading odds…</span><button class="upbtn" id="upbtn" type="button">Update odds</button><a href="#" id="keyslink" style="color:var(--mute);font-size:13px">Update settings</a></div>
   <div class="upbox" id="upbox" hidden>
     <div id="upsetup">
@@ -383,7 +385,8 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
     </div>
     <div class="prog" id="prog" aria-live="polite"></div>
   </div>
-  <button type="button" class="betago" id="betago"><span class="bgt">BETA</span><span><b>Try simple mode</b>Pick your sportsbook and see exactly what to do.</span><span class="arr" aria-hidden="true">→</span></button>
+  </div>
+  <button type="button" class="betago" id="betago"><span class="bgt">SIMPLE</span><span><b>Back to simple mode</b>Pick your sportsbook and see exactly what to do.</span><span class="arr" aria-hidden="true">→</span></button>
   <div class="warn" id="banner" hidden></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-bonus" aria-selected="true" type="button">Bonus bets</button>
@@ -1356,7 +1359,7 @@ const BUNSURE=[['bb','“Bonus bet” or “free bet”'],['betget','“Bet $10,
 let BETA_LAST='bonus';
 function betaGo(h){location.hash=h}
 function betaHtml(parts){
-  const top=`<div class="btop"><span class="btag">BETA · SIMPLE MODE</span><button type="button" class="bexit" data-bexit="1">Back to the full app</button></div>`;
+  const top=`<div class="btop"><span class="btag">SIMPLE MODE</span><button type="button" class="bexit" data-bexit="1">Full app</button></div><div id="bupd"></div>`;
   const [id,sub,kind]=parts,o=id&&OFFERS.find(x=>x.id===id);
   if(!o){ // start screen
     const all=bOffers(),xs=all.filter(o=>bXn(o.id)),open=all.filter(o=>!bUsed(o)&&!bXn(o.id)),done=all.filter(o=>bUsed(o)&&!bXn(o.id));
@@ -1409,20 +1412,21 @@ function bSaveHtml(o,kind){
   ${x?`<p>Saved. ${esc(o.name)} stays at the top of your list until you tap Done with it.</p><button type="button" class="bbig alt" data-bdrop="${o.id}-${kind}">Done with it<small>Take it off your list</small></button>`
     :`<button type="button" class="bbig" data-bsave="${o.id}-${kind}">Save this offer<small>Puts ${esc(o.name)} back at the top of your list</small></button>`}</div>`}
 function betaUnsure(o){
-  return `<div class="btop"><span class="btag">BETA · SIMPLE MODE</span><button type="button" class="bexit" data-bexit="1">Back to the full app</button></div>
+  return `<div class="btop"><span class="btag">SIMPLE MODE</span><button type="button" class="bexit" data-bexit="1">Full app</button></div><div id="bupd"></div>
   <button type="button" class="bback" data-bnav="#beta-${o.id}-other">← Kinds of bonus</button>
   <h2 class="bq" tabindex="-1">Which one is it?</h2><p class="bsub">Look at how ${esc(o.name)} words it, then tap the match.</p>
   <div class="bmap">${BUNSURE.map(([k,w])=>`<button type="button" class="bkind" data-bnav="#beta-${o.id}-other-${k}"><span>If it says ${w}</span><b>${BK[k].t}</b></button>`).join('')}</div>
   <p class="bsub" style="margin-top:18px">Still not sure? Check the promo’s terms in the app. The words “bonus bet” almost always mean you keep only the winnings.</p>`;
 }
+const updHome=()=>{const k=$('updock');if($('beta').contains(k))$('updhome').after(k)};
 function betaShow(h){
   const parts=h.split('-').slice(1).filter(Boolean),o=parts[0]&&OFFERS.find(x=>x.id===parts[0]);
-  BCFG=null;document.body.classList.add('beta-on');$('beta').hidden=false;
+  BCFG=null;document.body.classList.add('beta-on');$('beta').hidden=false;updHome();
   $('beta').innerHTML=`<div class="bwrap">${o&&parts[1]==='other'&&parts[2]==='unsure'?betaUnsure(o):betaHtml(parts)}</div>`;
-  bFillAll();
+  $('bupd')?.append($('updock'));bFillAll();
 }
 function betaFocus(){scrollTo(0,0);$('beta').querySelector('.bq')?.focus({preventScroll:true})}
-function betaHide(){document.body.classList.remove('beta-on');$('beta').hidden=true;$('beta').innerHTML=''}
+function betaHide(){updHome();document.body.classList.remove('beta-on');$('beta').hidden=true;$('beta').innerHTML=''}
 $('betago').onclick=()=>{BETA_LAST=TAB==='play'?(S.play||'betmgm'):TAB;betaGo('#beta')};
 $('beta').addEventListener('click',e=>{
   const t=e.target.closest('[data-bexit],[data-bnav],[data-bbook],[data-bused],[data-bmode],[data-bnext],[data-bsave],[data-bdrop],[data-bhb]');if(!t)return;const d=t.dataset;
@@ -1461,6 +1465,7 @@ function renderStatus(){
 function render(){renderStatus();if(TAB==='play'){renderPbSw();if(PBX(S.play)?.kind==='daily')renderFan();else renderRefund()}else if(TAB==='offers')renderOffers();else if(TAB==='hedge')renderHedge();else renderBonus();if(document.body.classList.contains('beta-on'))bFillAll()}
 let TAB='bonus';
 function setTab(t){
+  if(!t)t='beta';
   if(t==='beta'||t.startsWith('beta-')){betaShow(t);betaFocus();return}
   if(document.body.classList.contains('beta-on'))betaHide();
   if(t==='betmgm')t='refund';
