@@ -253,9 +253,107 @@ tr.hot td:last-child{color:var(--acc);font-weight:600}
 .linkbtn{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--acc);font-weight:600;cursor:pointer;text-decoration:underline}
 main>.band:first-child{padding-top:4px}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}}
+/* ---------- Simple mode (beta) ---------- */
+.betago{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;margin-top:16px;text-align:left;font:inherit;color:var(--ink);background:var(--accs);border:2px solid var(--acc);border-radius:14px;padding:12px 16px;cursor:pointer;min-height:64px}
+.betago b{display:block;font-size:17px}.betago span{flex:1;font-size:14px;color:var(--mute);line-height:1.35}
+.betago .bgt{flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:10px;padding:2px 8px;letter-spacing:.04em}
+.betago .arr{flex:none;font-size:24px;color:var(--acc);font-weight:700}
+body.beta-on>*:not(#beta):not(script){display:none!important}
+#beta{min-height:100vh;padding:max(14px,env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 48px max(5vw,16px,env(safe-area-inset-left,0px))}
+.bwrap{max-width:720px;margin:0 auto}
+.btop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
+.btag{font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:10px;padding:3px 9px;letter-spacing:.05em}
+.bexit{font:600 14px "Instrument Sans",system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:8px 14px;min-height:40px;cursor:pointer}
+.bback{display:inline-flex;align-items:center;gap:6px;font:600 17px "Instrument Sans",system-ui,sans-serif;border:0;background:none;color:var(--acc);padding:8px 0;min-height:44px;cursor:pointer;margin-bottom:6px}
+.bq{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:clamp(38px,8vw,60px);line-height:1;letter-spacing:-.02em;margin:0}
+.bq:focus{outline:none}
+.bsub{font-size:17px;color:var(--mute);margin:10px 0 20px;line-height:1.4}
+.bgrid{display:grid;gap:12px}
+@media(min-width:620px){.bgrid{grid-template-columns:1fr 1fr}}
+.btile{display:flex;align-items:stretch;border:2px solid var(--ink);border-radius:16px;background:var(--bg);overflow:hidden}
+.btile .bgo{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:left;font:inherit;color:var(--ink);background:transparent;border:0;padding:16px 18px;cursor:pointer;min-height:96px}
+.btile .bgo b{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:32px;line-height:1;letter-spacing:-.01em}
+.btile .bgo span{font-size:15px;color:var(--mute);line-height:1.3}
+.btile .bus{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 13px "Instrument Sans",system-ui,sans-serif;color:var(--mute);background:var(--panel);border:0;border-left:1px solid var(--line);cursor:pointer;padding:8px}
+.bus i{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--mute);display:grid;place-items:center}
+.bus[aria-pressed=true]{color:var(--good)}
+.bus[aria-pressed=true] i{background:var(--good);border-color:var(--good)}
+.bus[aria-pressed=true] i::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translate(0,-2px) rotate(45deg)}
+.btile.used{border-color:var(--line)}
+.btile.used .bgo b{color:var(--mute)}
+.btile:has(.bgo:hover){border-color:var(--acc)}
+.bgo:focus-visible,.bus:focus-visible,.bbig:focus-visible,.bkind:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.bhd{font-size:15px;font-weight:700;color:var(--mute);margin:26px 0 10px;letter-spacing:.01em}
+.bcount{font-size:15px;color:var(--mute);margin:14px 0 0}
+.blabel{display:inline-block;font-size:14px;font-weight:700;color:var(--acc);margin-top:14px}
+.boffer{font-size:clamp(22px,4.4vw,28px);font-weight:600;line-height:1.3;margin:6px 0 12px}
+.bfacts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.bfacts span{font-size:15px;border:1px solid var(--line);border-radius:20px;padding:5px 12px;background:var(--panel)}
+.bfacts .hot{border-color:var(--acc);color:var(--acc);font-weight:600}
+.bh{font-size:20px;font-weight:700;margin:24px 0 10px}
+.bsteps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:12px}
+.bsteps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;font-size:18px;line-height:1.4}
+.bsteps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:16px}
+.bfine{margin:18px 0 0;padding:14px 16px 14px 34px;background:var(--panel);border-radius:12px;font-size:15px;color:var(--mute);display:grid;gap:6px}
+.bbig{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;font:700 19px "Instrument Sans",system-ui,sans-serif;border-radius:16px;padding:16px 20px;min-height:68px;cursor:pointer;margin-top:14px;border:2px solid var(--acc);background:var(--acc);color:#fff}
+.bbig small{display:block;font-weight:500;font-size:14px;opacity:.85;margin-top:2px}
+.bbig.alt{background:var(--bg);color:var(--ink);border-color:var(--ink)}
+.bbig.alt small{color:var(--mute);opacity:1}
+.bbig::after{content:"→";font-size:24px;flex:none}
+.bnote{background:var(--accs);border-radius:12px;padding:12px 16px;font-size:16px;margin:0 0 6px}
+.bkinds{display:grid;gap:10px}
+.bkind{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:14px 18px;min-height:76px;cursor:pointer}
+.bkind:hover{border-color:var(--acc)}
+.bkind b{display:block;font-size:21px;line-height:1.2}
+.bkind span{display:block;font-size:15px;color:var(--mute);margin-top:3px;line-height:1.35}
+.bkind.soft{border-style:dashed;border-color:var(--line)}
+.bform{margin-top:22px;border:2px solid var(--ink);border-radius:16px;padding:16px 18px 18px}
+.bform>b{font-size:19px;display:block}
+.bform label{font-size:16px;color:var(--ink);margin:14px 0 6px}
+.bform input,.bform select{font-size:20px;padding:12px;max-width:14em}
+.bform .bbig{margin-top:18px}
+.bform .note{margin:10px 0 0;font-size:14px}
+.bwhen{display:grid;gap:8px}
+.bwhen label{display:flex;align-items:center;gap:10px;margin:0;font-size:17px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.bwhen input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--acc)}
+.bmap{display:grid;gap:10px;margin-top:4px}
+.bmap .bkind span{color:var(--ink)}
+.bmap .bkind q{color:var(--mute)}
+.bstep{margin-top:24px;border-top:2px solid var(--ink);padding-top:16px}
+.bsh{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.bsh i{font-style:normal;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
+.bsh b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:28px;line-height:1.1}
+.bsh span{display:block;font-size:16px;color:var(--mute);line-height:1.4;margin-top:4px}
+.bins{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 0}
+.bin{display:flex;flex-direction:column;gap:6px;margin:0;color:var(--ink);font-size:16px}
+.bin input{font-size:22px;font-weight:700;padding:10px 12px;width:9em}
+.bcashin{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}.bcashin span{color:var(--mute);font-size:15px}
+.bw2{flex:1 1 100%}
+.bseg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.bseg button{text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:72px;cursor:pointer}
+.bseg button b{display:block;font-size:18px}.bseg button span{display:block;font-size:14px;color:var(--mute);line-height:1.3;margin-top:2px}
+.bseg button[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
+.bseg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bplan{margin-top:14px;border:2px solid var(--acc);border-radius:16px;padding:16px 18px 18px;background:var(--bg)}
+.bres{font-size:19px;margin:0 0 14px;line-height:1.35}.bres b{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:34px;color:var(--acc);vertical-align:-3px}
+.bplan .bsteps li{font-size:19px}
+.bgame{font-size:15px;color:var(--mute);margin:10px 0 0 48px}
+.bouts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.bouts div{border-radius:12px;background:var(--panel);padding:10px 12px}
+.bouts span{display:block;font-size:14px;color:var(--mute)}
+.bouts b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:30px;line-height:1.1}
+.bouts small{display:block;font-size:13px;color:var(--mute)}
+.bouts .up b{color:var(--good)}.bouts .dn b{color:var(--acc)}
+.bwhy{font-size:15px;color:var(--mute);margin:10px 0 0}
+.bodds{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:14px 0 0;color:var(--ink);font-size:15px}
+.bodds input{width:6.5em;font-weight:700}.bodds small{flex:1 1 100%;font-size:13px;color:var(--mute)}
+.bnext{margin-top:14px;font:600 16px "Instrument Sans",system-ui,sans-serif;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:24px;padding:10px 18px;min-height:46px;cursor:pointer}
+.bempty{font-size:17px;margin:0}
+@media(max-width:420px){.bseg,.bouts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<div id="beta" hidden></div>
 <div class="band"><div class="wrap">
   <h1>Bonus bet finder</h1>
   <div class="status"><span id="status">Loading odds…</span><button class="upbtn" id="upbtn" type="button">Update odds</button><a href="#" id="keyslink" style="color:var(--mute);font-size:13px">Update settings</a></div>
@@ -270,6 +368,7 @@ main>.band:first-child{padding-top:4px}
     </div>
     <div class="prog" id="prog" aria-live="polite"></div>
   </div>
+  <button type="button" class="betago" id="betago"><span class="bgt">BETA</span><span><b>Try simple mode</b>Pick your sportsbook and see exactly what to do.</span><span class="arr" aria-hidden="true">→</span></button>
   <div class="warn" id="banner" hidden></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-bonus" aria-selected="true" type="button">Bonus bets</button>
@@ -1122,13 +1221,205 @@ $('p-offers').addEventListener('change',e=>{
 });
 OWIDE.addEventListener('change',()=>{if(TAB==='offers')renderOffers()});
 
+/* ---------- Simple mode (beta) ---------- */
+// Opens from the button under the title, or at #beta. Start screen: pick your sportsbook and tick the ones you've used.
+// A book shows its welcome offer and how to do it; "I got a different bonus" explains other kinds of bonus.
+const BORDER=['fanduel','draftkings','bet365','betmgm','fanatics','caesars','thescore','hardrock','betrivers','bally','novig','betr'];
+const BHEAD={fanduel:'Bet $5, get $200 in bonus bets',draftkings:'Bet $5, get $150 in bonus bets',bet365:'Bet $10, get $200 in bonus bets',
+  betmgm:'First bet back, up to $1,500, if it loses',fanatics:'Up to $1,000 in FanCash over 10 days',caesars:'Bet $1, get 10 bets with double winnings',
+  thescore:'First bet back, up to $1,000, if it loses',hardrock:'Bet $5, get $500 in No Sweat Bets',betrivers:'First bet back, up to $500, if it loses',
+  bally:'Bet $10, get $50 in bonus bets',novig:'Deposit $10, get $50 in trade credits',betr:'First bet back, up to $250, if it loses'};
+const BHB={caesars:'williamhill_us',thescore:'espnbet'}; // offer id → book key the Hedge tab uses
+const bOffers=()=>{const l=BORDER.map(id=>OFFERS.find(o=>o.id===id)).filter(Boolean);return l.concat(OFFERS.filter(o=>!l.includes(o)))};
+const bUsed=o=>{S.bused=S.bused||{};return o.id in S.bused?!!S.bused[o.id]:(oinit(),ost(o)===2)};
+const BK={
+ bb:{t:'Bonus bet',s:'Also called a free bet. Money to bet with; if it wins, you keep only the winnings.',hedge:'bb',
+  tips:['Bet it on longer odds, around +200 to +1000. You only keep the winnings, so a bigger payout keeps more of its value.',
+    'To lock in cash whichever team wins, bet the other side with your own money at another app. You keep about 65–75% of the bonus.',
+    'Use it before it expires. Most last 7 days; some last only 24 hours.']},
+ betget:{t:'Bet $X, get a bonus',s:'Place a bet first, then bonus bets show up.',hedge:'betget',
+  tips:['Read the fine print: how much you have to bet, the lowest odds it allows (often −200), and whether the bonus comes win or lose.',
+    'Place the bet they ask for. To risk almost nothing, bet the other side with cash at another app.',
+    'When the bonus bets arrive, use them like any bonus bet: longer odds, and hedge if you want cash locked in.']},
+ nosweat:{t:'No sweat or second chance',s:'If your bet loses, you get it back as a bonus bet.',hedge:'nosweat',
+  tips:['Bet the most they allow. The bigger the bet, the bigger the refund if it loses.',
+    'Bet one side here and the other side with cash at another app. You lose a little either way, but if the bet here loses, the refund comes on top.',
+    'When the refund arrives, use it like any bonus bet.']},
+ pboost:{t:'Profit boost',s:'Your winnings on one bet get bigger, like 25% or 50% more.',
+  tips:['Bet the most the boost allows. A 50% boost on a $25 bet is worth five times one on a $5 bet.',
+    'Use it on longer odds, around +200 to +400. The boost is a share of the winnings, so bigger winnings mean a bigger boost.',
+    'Use it before it expires, and check the minimum odds. Some boosts only work on parlays.']},
+ oboost:{t:'Odds boost',s:'One special bet at better odds than normal.',
+  tips:['Look up the same bet at your other apps. Only take the boost if its odds beat the best price you can find.',
+    'Bet up to the most it allows. Boosts usually cap the bet at $25 or $50.',
+    'A boost on a long parlay can look huge and still be a poor deal. Single-game boosts are usually the better pick.']},
+ credit:{t:'Site credit or bonus cash',s:'You bet it once, and the whole amount comes back if it wins.',hedge:'credit',
+  tips:['Check that it really is credit: words like “bonus cash”, “site credit” or “1x playthrough” usually mean the stake comes back if it wins.',
+    'Bet it on close to even odds and hedge the other side with cash at another app. You keep about 90–95%.',
+    'If it has to be bet more than once, each round costs a little. Bet it the same way each time.']}
+};
+// Where-to-bet screens, drawn in simple mode's own style. Same math as the Hedge tab (hList / hCalc).
+const BPLAN={fanduel:{pre:5,noHedge:1,b:20,bl:'Each day’s bonus bet ($)'},draftkings:{pre:5,noHedge:1,b:25,bl:'Each bonus bet ($)'},bet365:{pre:10,noHedge:1,b:50,bl:'Bonus bet you’re using ($)'},
+  bally:{pre:10,noHedge:1,b:50,bl:'Bonus bet you’re using ($)'},betmgm:{q:1500,when:'lose',pieces:5},thescore:{q:1000,when:'lose',pieces:5},
+  betrivers:{q:500,when:'lose',pieces:1},betr:{q:250,when:'lose',pieces:1},fanatics:{q:100,when:'always',pieces:1,daily:10,cur:'FanCash'},
+  hardrock:{q:50,when:'lose',pieces:1,daily:10}};
+const BKPLAN={bb:{b:25},betget:{q:10,b:25,when:'always',askWhen:1,ql:'Bet they ask for ($)'},nosweat:{q:50,when:'lose',pieces:1,ql:'The most you can bet with it ($)'},credit:{b:25,kind:'credit',bl:'How much credit ($)'}};
+const bkey=o=>{const k=BHB[o.id]||o.id;if(!BOOKN[k])BOOKN[k]=o.name;return k};
+const BC={};let BCFG=null;
+const bmoney=x=>(x<0?'−':'+')+'$'+Math.abs(Math.round(x)).toLocaleString();
+const bcash=x=>'$'+Math.round(Math.abs(x)).toLocaleString();
+function bSet(k){S.bset=S.bset||{};return S.bset[k]=S.bset[k]||{}}
+function bVals(c){const s=bSet(c.key),q=+(s.q??c.q)||0,when=s.when||c.when||'always';
+  const b=+(s.b??c.b??Math.round(q/(c.pieces||1)))||0;return{q,b,when,mode:c.kind==='credit'?'hedge':c.noHedge?'straight':s.mode||c.mode||'hedge'}}
+function bStepsHtml(o,c){ // c: plan config plus key
+  BCFG={o,c};const v=bVals(c),bk=esc(o.name),cur=c.cur||'bonus bets',n=c.pre||c.q?2:1;
+  const num=(i,t,sub)=>`<div class="bsh"><i>${i}</i><div><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div></div>`;
+  const inp=(f,l,val)=>`<label class="bin"><span>${l}</span><input type="number" min="1" step="5" inputmode="decimal" data-bf="${f}" value="${val}"></label>`;
+  let h='';
+  if(c.pre)h+=`<section class="bstep">${num(1,'Unlock it',`Bet $${c.pre} on any game at ${bk}. Win or lose, that unlocks the bonus.`)}</section>`;
+  if(c.q){const sub=c.when==='lose'||v.when==='lose'?`If it loses, you get it back as ${cur}.`:v.when==='win'?'If it wins, you get the bonus.':`Win or lose, you get the same amount in ${cur}.`;
+    h+=`<section class="bstep">${num(1,c.daily?'Today’s bet':c.ql?'The bet they ask for':'Your first bet',c.daily?`${sub} Do this once a day for ${c.daily} days; only your first bet each day counts.`:sub)}
+    <div class="bins">${inp('q',c.ql||`How much ($)`,v.q)}${c.askWhen?`<div class="bwhen bw2">${[['always','Bonus comes win or lose'],['lose','Only if my bet loses'],['win','Only if my bet wins']].map(([k,l])=>`<label><input type="radio" name="bwhen" data-bf="when" value="${k}"${v.when===k?' checked':''}>${l}</label>`).join('')}</div>`:''}</div>
+    <div class="bplan" id="bp-q"></div></section>`}
+  const conv=c.kind!=='credit';
+  h+=`<section class="bstep">${num(n,conv?`Use your ${c.cur||'bonus bet'}`:'Use your credit',c.pieces>1?`You get ${c.pieces} bonus bets of about $${v.b.toLocaleString()} each. Use one per game.`:conv?'Only the winnings pay out, so longer odds keep more of it.':'The whole amount comes back if it wins, so bet near even odds.')}
+    <div class="bins">${inp('b',c.bl||(c.pieces>1?'Each bonus bet ($)':'Bonus amount ($)'),v.b)}</div>
+    ${conv&&!c.noHedge?`<div class="bseg" role="group" aria-label="How to use it"><button type="button" data-bmode="hedge" aria-pressed="${v.mode==='hedge'}"><b>Lock in cash</b><span>Bet the other side too. Same cash whoever wins.</span></button><button type="button" data-bmode="straight" aria-pressed="${v.mode==='straight'}"><b>Just bet it</b><span>One long shot. Bigger payout, usually nothing.</span></button></div>`:''}
+    <div class="bplan" id="bp-b"></div></section>
+  ${c.noHedge?'':`<label class="bin bcashin"><span>Cash you can put on the other side ($)</span><input type="number" min="0" step="50" inputmode="decimal" data-bf="cash" value="${+S.hcash||0}"></label>`}`;
+  return `<div id="bsteps">${h}</div>`;
+}
+function bStraight(book,B){
+  const out=[];
+  for(const e of upcoming(+S.hrs||72)){const sd=sidesOf(e);if(sd.length<2)continue;const p=fair(e);
+    for(const n of sd){const g=gPrice(e,n,book);if(!g||p[n]==null||g.a<S.minod||g.a>S.maxod)continue;
+      const d=dec(g.a);out.push({e,n,a1:g.a,est:g.est,typed:g.typed,p:p[n],pay:B*(d-1),keep:p[n]*(d-1)*B})}}
+  return out.sort((x,y)=>y.keep-x.keep);
+}
+function bFillAll(){if(!BCFG||!$('bsteps'))return;const{o,c}=BCFG,v=bVals(c),book=bkey(o);
+  const bn={book,qual:v.q,amt:c.q?(c.pieces>1?v.q:v.b):v.b,when:v.when,minq:'-200'},r=hRate(book);
+  const bonusBn={book,amt:v.b};
+  if(c.q){BC.q={kind:'qual',bn,r,book,idx:0,list:hList('qual',bn,r)};bFill('q')}
+  BC.b={kind:v.mode==='straight'?'straight':c.kind==='credit'?'credit':'conv',bn:bonusBn,r,book,idx:0};
+  BC.b.list=BC.b.kind==='straight'?bStraight(book,v.b):hList(BC.b.kind,bonusBn,r);bFill('b')}
+function bFill(sid){
+  const box=$('bp-'+sid),c=BC[sid];if(!box||!c)return;const bk=esc(BOOKN[c.book]||c.book),B=+c.bn.amt||0,Q=+c.bn.qual||0;
+  if(!c.list.length){box.innerHTML=`<p class="bempty">${!D.at?'Odds haven’t loaded yet. Try again in a minute.':c.kind==='straight'?'No game fits right now. Check back after the odds update.':'No game fits right now. Try a smaller amount, or more cash for the other side below.'}</p>`;return}
+  const t=c.list[c.idx%c.list.length],more=c.list.length>1?`<button type="button" class="bnext" data-bnext="${sid}">Show a different game</button>`:'';
+  const game=`<p class="bgame">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</p>`;
+  const odds=`<label class="bodds"><span>${bk}’s odds for ${esc(t.n)}</span><input type="text" inputmode="numeric" autocomplete="off" data-bodds="${sid}" value="${fa(t.a1)}"><small>${t.typed?'Using the price you typed.':t.est?`Estimated from other apps. Type the price you see in ${bk}.`:`From ${bk}. Check it before you bet.`}</small></label>`;
+  if(c.kind==='straight'){const n1=Math.round(1/t.p);
+    box.innerHTML=`<p class="bres">Best bet for your <b>$${B.toLocaleString()}</b> bonus bet</p>
+    <ol class="bsteps"><li><span>At <b>${bk}</b>, bet your $${B.toLocaleString()} bonus bet on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li></ol>${game}
+    <div class="bouts"><div class="up"><span>If ${esc(t.n)} win</span><b>${bmoney(t.pay)}</b><small>cash</small></div><div><span>If they lose</span><b>$0</b><small>costs you nothing</small></div></div>
+    <p class="bwhy">Wins about ${n1<=1?'more often than not':`1 in ${n1} times`}. Worth about ${bcash(t.keep)} on average.</p>${odds}${more}`;return}
+  const x=hCalc(c.kind,c.bn,t.a1,t.d2,c.r),hn=NAMES[t.hb]||t.hb;
+  let what,head,A,Bt,aSub='cash',bSub='cash';
+  if(c.kind==='qual'){const bA=c.bn.when==='win'?c.r*B:0,bB=c.bn.when==='lose'?c.r*B:0,ca=x.winA-bA,cb=x.winB-bB,plus=`plus $${B.toLocaleString()} in ${BCFG.c.cur||'bonus bets'}`;
+    what=`<b>$${Q.toLocaleString()}</b>`;A=ca;Bt=cb;
+    if(c.bn.when==='always'){aSub=bSub='cash, '+plus;head=`Costs you about <b>${bcash(-Math.min(ca,cb))}</b>, and you get the $${B.toLocaleString()} ${BCFG.c.cur||'bonus'}`;if(Math.min(ca,cb)>=0)head=`You keep about <b>${bcash(Math.min(ca,cb))}</b>, plus the $${B.toLocaleString()} ${BCFG.c.cur||'bonus'}`}
+    else{if(c.bn.when==='lose')bSub='cash, '+plus;else aSub='cash, '+plus;head=`Worth about <b>${bcash(x.res)}</b> whichever team wins`}}
+  else{what=c.kind==='credit'?`your <b>$${B.toLocaleString()} credit</b>`:`your <b>$${B.toLocaleString()} bonus bet</b>`;A=x.winA;Bt=x.winB;head=`You keep about <b>${bcash(x.res)}</b> whichever team wins`}
+  box.innerHTML=`<p class="bres">${head}</p>
+  <ol class="bsteps"><li><span>At <b>${bk}</b>, bet ${what} on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><span>At <b>${hn}</b>, bet <b>$${x.H.toLocaleString()}</b> of your cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>${game}
+  <div class="bouts"><div class="${A>=0?'up':'dn'}"><span>If ${esc(t.n)} win</span><b>${bmoney(A)}</b><small>${aSub}</small></div><div class="${Bt>=0?'up':'dn'}"><span>If ${esc(t.other)} win</span><b>${bmoney(Bt)}</b><small>${bSub}</small></div></div>
+  ${c.kind==='qual'&&c.bn.when!=='always'?`<p class="bwhy">Counts the bonus bets at about ${pc(c.r)} of their face value, what they usually turn into.</p>`:''}${odds}${more}`;
+}
+const BUNSURE=[['bb','“Bonus bet” or “free bet”'],['betget','“Bet $10, get $100”'],['nosweat','“No sweat”, “second chance”, “bet back” or “refund”'],
+  ['pboost','“Profit boost” or “+50%”'],['oboost','“Odds boost”, or a crossed-out price next to a better one'],['credit','“Bonus cash”, “site credit” or “1x playthrough”']];
+let BETA_LAST='bonus';
+function betaGo(h){location.hash=h}
+function betaHtml(parts){
+  const top=`<div class="btop"><span class="btag">BETA · SIMPLE MODE</span><button type="button" class="bexit" data-bexit="1">Back to the full app</button></div>`;
+  const [id,sub,kind]=parts,o=id&&OFFERS.find(x=>x.id===id);
+  if(!o){ // start screen
+    const all=bOffers(),open=all.filter(o=>!bUsed(o)),done=all.filter(bUsed);
+    const tile=o=>{const u=bUsed(o),va=o.st.length===1?` (${o.st[0]==='VA'?'Virginia':o.st[0]} only)`:'';
+      return `<div class="btile${u?' used':''}"><button type="button" class="bgo" data-bbook="${o.id}"><b>${esc(o.name)}</b><span>${esc(BHEAD[o.id]||o.sum)}${va}</span></button>
+      <button type="button" class="bus" data-bused="${o.id}" aria-pressed="${u}" aria-label="I’ve used ${esc(o.name)}"><i></i>${u?'Used':'Used it?'}</button></div>`};
+    return top+`<h2 class="bq" tabindex="-1">What service are you on?</h2>
+    <p class="bsub">Tap your sportsbook to see what to do. Tick the circle on any you’ve already used.</p>
+    <div class="bgrid">${open.map(tile).join('')}</div>
+    ${done.length?`<p class="bhd">ALREADY USED · ${done.length} of ${all.length}</p><div class="bgrid">${done.map(tile).join('')}</div>`:''}`}
+  const back=(h,l)=>`<button type="button" class="bback" data-bnav="${h}">← ${l}</button>`;
+  if(sub==='other'&&BK[kind]){ // one kind of bonus
+    const k=BK[kind],hk=k.hedge;
+    let f='';
+    if(BKPLAN[kind])f=`<p class="bh">What to bet</p>`+bStepsHtml(o,{...BKPLAN[kind],key:o.id+'-'+kind});
+    else f=`<button type="button" class="bbig alt" data-bnav="#beta-${o.id}-other">Pick a different kind of bonus<small>Back to the list</small></button>`;
+    return top+back(`#beta-${o.id}-other`,'Kinds of bonus')+`<p class="blabel">${esc(o.name).toUpperCase()} · OTHER BONUS</p>
+    <h2 class="bq" tabindex="-1">${k.t}</h2><p class="bsub" style="margin-bottom:6px">${k.s}</p>
+    <p class="bh">How to get the most out of it</p><ol class="bsteps">${k.tips.map(t=>`<li><span>${t}</span></li>`).join('')}</ol>${f}
+`}
+  if(sub==='bets'&&BPLAN[o.id]){BPLAN[o.id].mode='straight';
+    return top+back(`#beta-${o.id}`,esc(o.name))+`<p class="blabel">${esc(o.name).toUpperCase()} · WELCOME OFFER</p>
+    <h2 class="bq" tabindex="-1">Here’s what to bet</h2><p class="bsub">${o.sum}</p>`+bStepsHtml(o,{...BPLAN[o.id],key:o.id})}
+  if(sub==='other'){ // which kind of bonus
+    return top+back(`#beta-${o.id}`,esc(o.name))+`<h2 class="bq" tabindex="-1">What did ${esc(o.name)} give you?</h2>
+    <p class="bsub">Pick the one that sounds like your bonus.</p>
+    <div class="bkinds">${Object.entries(BK).map(([k,v])=>`<button type="button" class="bkind" data-bnav="#beta-${o.id}-other-${k}"><b>${v.t}</b><span>${v.s}</span></button>`).join('')}
+    <button type="button" class="bkind soft" data-bnav="#beta-${o.id}-other-unsure"><b>Not sure</b><span>Help me figure out which one I have.</span></button></div>`}
+  // book screen: the welcome offer
+  const u=bUsed(o),end=o.end?oleft(o.end):null;
+  const facts=[`Worth about ${orng(o.v)}`,`${o.cl} to start`,o.x!=='Check the app'?`Bonus lasts ${o.x}`:'',o.st.length===1?`${o.st[0]==='VA'?'Virginia':o.st[0]} only`:''].filter(Boolean).map(t=>`<span>${t}</span>`);
+  if(end!=null)facts.push(end<0?`<span class="hot">Was set to end ${omd(o.end)}. Check the app</span>`:`<span class="${end<=21?'hot':''}">${end===0?'Ends today':end<=21?`Ends ${omd(o.end)} · ${end} day${end===1?'':'s'} left`:`Ends ${omd(o.end)}`}</span>`);
+  const tool=BPLAN[o.id]?`<button type="button" class="bbig" data-bnav="#beta-${o.id}-bets">Show me what to bet<small>The exact bets for today’s games</small></button>`
+    :o.id==='caesars'?`<button type="button" class="bbig" data-bnav="#beta-caesars-other-pboost">How to use the boosts<small>Where to put your double-winnings bets</small></button>`:'';
+  const other=`<button type="button" class="bbig alt" data-bnav="#beta-${o.id}-other">I got a different bonus<small>Not the welcome offer? Tap here and I’ll show you how to use it.</small></button>`;
+  return top+back('#beta','All sportsbooks')+(u?`<p class="bnote">You’ve marked ${esc(o.name)} as used. Got a new bonus from them?</p>${other}`:'')+
+  `<p class="blabel">WELCOME OFFER</p><h2 class="bq" tabindex="-1">${esc(o.name)}</h2>
+  <p class="boffer">${o.sum}</p><div class="bfacts">${facts.join('')}</div>
+  <p class="bh">How to do it</p><ol class="bsteps">${o.steps.map(t=>`<li><span>${t}</span></li>`).join('')}</ol>
+  ${tool}<ul class="bfine">${o.pts.map(x=>`<li>${x}</li>`).join('')}</ul>${u?'':other}`;
+}
+function betaUnsure(o){
+  return `<div class="btop"><span class="btag">BETA · SIMPLE MODE</span><button type="button" class="bexit" data-bexit="1">Back to the full app</button></div>
+  <button type="button" class="bback" data-bnav="#beta-${o.id}-other">← Kinds of bonus</button>
+  <h2 class="bq" tabindex="-1">Which one is it?</h2><p class="bsub">Look at how ${esc(o.name)} words it, then tap the match.</p>
+  <div class="bmap">${BUNSURE.map(([k,w])=>`<button type="button" class="bkind" data-bnav="#beta-${o.id}-other-${k}"><span>If it says ${w}</span><b>${BK[k].t}</b></button>`).join('')}</div>
+  <p class="bsub" style="margin-top:18px">Still not sure? Check the promo’s terms in the app. The words “bonus bet” almost always mean you keep only the winnings.</p>`;
+}
+function betaShow(h){
+  const parts=h.split('-').slice(1).filter(Boolean),o=parts[0]&&OFFERS.find(x=>x.id===parts[0]);
+  BCFG=null;document.body.classList.add('beta-on');$('beta').hidden=false;
+  $('beta').innerHTML=`<div class="bwrap">${o&&parts[1]==='other'&&parts[2]==='unsure'?betaUnsure(o):betaHtml(parts)}</div>`;
+  bFillAll();
+}
+function betaFocus(){scrollTo(0,0);$('beta').querySelector('.bq')?.focus({preventScroll:true})}
+function betaHide(){document.body.classList.remove('beta-on');$('beta').hidden=true;$('beta').innerHTML=''}
+$('betago').onclick=()=>{BETA_LAST=TAB==='play'?(S.play||'betmgm'):TAB;betaGo('#beta')};
+$('beta').addEventListener('click',e=>{
+  const t=e.target.closest('[data-bexit],[data-bnav],[data-bbook],[data-bused],[data-bmode],[data-bnext]');if(!t)return;const d=t.dataset;
+  if(d.bexit)return betaGo('#'+BETA_LAST);
+  if(d.bnav)return betaGo(d.bnav);
+  if(d.bbook)return betaGo('#beta-'+d.bbook);
+  if(d.bused){const o=OFFERS.find(x=>x.id===d.bused);S.bused=S.bused||{};S.bused[o.id]=!bUsed(o);save();betaShow('beta');
+    $('beta').querySelector(`[data-bused="${o.id}"]`)?.focus({preventScroll:true});return}
+  if(d.bmode){bSet(BCFG.c.key).mode=d.bmode;save();$('beta').querySelectorAll('[data-bmode]').forEach(b=>b.setAttribute('aria-pressed',b===t));bFillAll();return}
+  if(d.bnext){BC[d.bnext].idx++;bFill(d.bnext);$('beta').querySelector(`[data-bnext="${d.bnext}"]`)?.focus({preventScroll:true})}
+});
+
+const bInput=e=>{const t=e.target,f=t.dataset.bf;
+  if(f){if(f==='cash'){S.hcash=+t.value||0;$('hcash').value=S.hcash}
+    else{const st=bSet(BCFG.c.key),v=f==='when'?t.value:t.value===''?undefined:+t.value;if(v===undefined)delete st[f];else st[f]=v;if(f==='q'&&BCFG.c.b==null)delete st.b;
+      if(f==='q'&&BCFG.c.b==null)$('beta').querySelector('[data-bf="b"]').value=bVals(BCFG.c).b}
+    save();bFillAll();return}
+  if(t.dataset.bodds){const c=BC[t.dataset.bodds],x=c.list[c.idx%c.list.length],v=Number(t.value.trim().replace(/^\+/,'').replace('−','-'));
+    if(v>=100||v<=-100){x.a1=v;x.est=false;x.typed=true;HOV[hkey(c.book,x.e,x.n)]=v;
+      if(c.kind==='straight'){const d=dec(v),B=+c.bn.amt||0;x.pay=B*(d-1);x.keep=x.p*(d-1)*B}
+      const sid=t.dataset.bodds;bFill(sid);const i=$('beta').querySelector(`[data-bodds="${sid}"]`);if(i){i.focus({preventScroll:true});i.setSelectionRange?.(i.value.length,i.value.length)}}}};
+$('beta').addEventListener('change',e=>{if(e.target.dataset.bodds)bInput(e)});
+$('beta').addEventListener('input',e=>{if(e.target.dataset.bf)bInput(e)});
+
 /* ---------- shared ---------- */
 function renderStatus(){
   $('status').innerHTML=(D.at?`Odds updated <b>${esc(tm(D.at))}</b>`:'No odds yet')+(D.left!=null?` · ${esc(D.left)} credits left`:'');
 }
-function render(){renderStatus();if(TAB==='play'){renderPbSw();if(PBX(S.play)?.kind==='daily')renderFan();else renderRefund()}else if(TAB==='offers')renderOffers();else if(TAB==='hedge')renderHedge();else renderBonus()}
+function render(){renderStatus();if(TAB==='play'){renderPbSw();if(PBX(S.play)?.kind==='daily')renderFan();else renderRefund()}else if(TAB==='offers')renderOffers();else if(TAB==='hedge')renderHedge();else renderBonus();if(document.body.classList.contains('beta-on'))bFillAll()}
 let TAB='bonus';
 function setTab(t){
+  if(t==='beta'||t.startsWith('beta-')){betaShow(t);betaFocus();return}
+  if(document.body.classList.contains('beta-on'))betaHide();
   if(t==='betmgm')t='refund';
   const alias={refund:'betmgm',fan:'fanatics',play:S.play||'betmgm'};const pid=alias[t]||t;
   if(PBX(pid)){S.play=pid;pbLoad(PBX(pid));t='play'}
