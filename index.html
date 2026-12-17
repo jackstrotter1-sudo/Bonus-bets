@@ -106,6 +106,13 @@ tr.hot td:last-child{color:var(--acc);font-weight:600}
 .day.missed .st{color:var(--mute)}
 .recbtn{margin-top:4px}
 @media(max-width:440px){.tabs{gap:2px}.tabs button{font-size:14px;padding:9px 3px}}
+/* ---------- Playbook switcher ---------- */
+.pbsw{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding:2px 0 4px;scrollbar-width:none;max-width:100%}
+.pbsw::-webkit-scrollbar{display:none}
+.pbsw button{flex:none;text-align:left;font:600 15px "Instrument Sans",system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--bg);color:var(--ink);cursor:pointer;line-height:1.2}
+.pbsw button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.pbsw button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.pbsw button[aria-selected=true] small{color:#fff;opacity:.85}
 /* ---------- Hedge tab ---------- */
 .hbs{display:grid;gap:22px}
 .hb{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
@@ -266,10 +273,10 @@ main>.band:first-child{padding-top:4px}
   <div class="tabs" role="tablist">
     <button role="tab" id="t-bonus" aria-selected="true" type="button">Bonus bets</button>
     <button role="tab" id="t-hedge" aria-selected="false" type="button">Hedge</button>
-    <button role="tab" id="t-refund" aria-selected="false" type="button">BetMGM</button>
-    <button role="tab" id="t-fan" aria-selected="false" type="button">Fanatics</button>
+    <button role="tab" id="t-play" aria-selected="false" type="button">Playbook</button>
     <button role="tab" id="t-offers" aria-selected="false" type="button">Offers</button>
   </div>
+  <div class="pbsw" id="pbsw" role="tablist" aria-label="Offer" hidden></div>
 </div></div>
 
 <main id="p-bonus">
@@ -313,10 +320,11 @@ main>.band:first-child{padding-top:4px}
 
 <main id="p-refund" hidden>
 <div class="band"><div class="wrap">
-  <p class="lede" style="margin:0">If your first BetMGM bet loses, BetMGM gives the stake back as five bonus bets. Hedge the first bet so you come out ahead whichever team wins, then hedge each bonus bet to turn it into cash.</p>
+  <p class="lede" style="margin:0" id="rlede"></p>
+  <p class="warn" id="rest" hidden></p>
   <div class="top">
     <details class="panel set"><summary><span class="sum"><b>Your settings</b><span id="rsumtxt"></span></span><span class="edit"><span class="edlbl">Edit</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary><div class="set-body">
-      <label for="rstake">Your first bet at BetMGM ($)</label><input id="rstake" type="number" min="10" step="10" inputmode="decimal">
+      <label for="rstake">Your first bet at <span class="nsc"></span> ($)</label><input id="rstake" type="number" min="10" step="10" inputmode="decimal">
       <p class="note" style="margin:6px 0 0" id="rbbnote"></p>
       <label for="rcash">Cash you can put on a hedge ($)</label><input id="rcash" type="number" min="0" step="100" inputmode="decimal">
       <p class="note" style="margin:14px 0 0" id="rvalnote"></p>
@@ -325,7 +333,7 @@ main>.band:first-child{padding-top:4px}
     </div></details>
     <div>
       <div class="fanstep"><h2 class="sub">1. Your first bet</h2><div class="pick" id="rpick"></div></div>
-      <div class="fanstep"><h2 class="sub">2. If it loses: your five bonus bets</h2><p class="note" style="margin:-4px 0 10px">Based on today’s odds. Tap Update odds when your bonus bets arrive, since the best games will have changed.</p><div class="pick" id="rpick2"></div><div id="rbbplan"></div></div>
+      <div class="fanstep"><h2 class="sub" id="rstep2"></h2><p class="note" style="margin:-4px 0 10px">Based on today’s odds. Tap Update odds when your bonus bets arrive, since the best games will have changed.</p><div class="pick" id="rpick2"></div><div id="rbbplan"></div></div>
     </div>
   </div>
 </div></div>
@@ -344,15 +352,15 @@ main>.band:first-child{padding-top:4px}
 <div class="band"><div class="wrap">
   <h2>How this works</h2>
   <div class="gloss">
-    <div><b>The offer</b><p>New users get their first bet back, up to $1,500, if it loses. The refund comes as five equal bonus bets that expire 7 days after you get them. If the bet wins, you just keep the winnings.</p></div>
-    <div><b>The first bet</b><p>Bet one team at BetMGM and the other team at another app, sized so you come out ahead either way. If BetMGM’s side loses, part of your profit arrives as bonus bets.</p></div>
-    <div><b>The bonus bets</b><p>Bonus bets pay only the winnings. Bet each one on longer odds at BetMGM and hedge the other team with cash, locking in the same amount whichever team wins.</p></div>
+    <div><b>The offer</b><p id="rgoffer"></p></div>
+    <div><b>The first bet</b><p>Bet one team at <span class="nsc"></span> and the other team at another app, sized so you come out ahead either way. If the <span class="nsc"></span> side loses, part of your profit arrives as bonus bets.</p></div>
+    <div><b>The bonus bets</b><p>Bonus bets pay only the winnings. Bet each one on longer odds at <span class="nsc"></span> and hedge the other team with cash, locking in the same amount whichever team wins.</p></div>
     <div><b>Bonus bet value</b><p>Step 1 counts your bonus bets at what hedging them locks in on today’s odds, usually around 65–75% of face. It updates with the odds.</p></div>
   </div>
 </div></div>
 <div class="band"><div class="wrap">
   <h2>More first-bet options</h2>
-  <div class="scroll"><table><thead><tr><th>Game</th><th>BetMGM bet</th><th>Hedge bet</th><th class="num">Hedge $</th><th class="num">Locked profit</th></tr></thead><tbody id="rrows"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Game</th><th><span class="nsc"></span> bet</th><th>Hedge bet</th><th class="num">Hedge $</th><th class="num">Locked profit</th></tr></thead><tbody id="rrows"></tbody></table></div>
   <p class="note" id="rrowsnote"></p>
   <p class="note">Odds move. Check both prices in the apps before you bet, and redo the math if they changed. Bet only what you can afford to lose.</p>
 </div></div>
@@ -413,30 +421,30 @@ main>.band:first-child{padding-top:4px}
 
 <main id="p-fan" hidden>
 <div class="band"><div class="wrap">
-  <p class="lede" style="margin:0">Each of your first 10 days, Fanatics gives FanCash equal to your first bet (up to $100). Bet both sides so you barely lose, then turn the FanCash into cash the same way.</p>
+  <p class="lede" style="margin:0" id="flede"></p>
   <div class="top">
     <details class="panel set"><summary><span class="sum"><b>Your settings</b><span id="fsumtxt"></span></span><span class="edit"><span class="edlbl">Edit</span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary><div class="set-body">
-      <label for="fstart">Day 1 (the day you signed up)</label><input id="fstart" type="date">
-      <label for="fstake">Daily bet at Fanatics ($)</label><input id="fstake" type="number" min="1" max="100" step="5" inputmode="decimal">
-      <label for="fmode">Fanatics pays the match</label><select id="fmode"><option value="both">Win or lose</option><option value="lose">Only if the bet loses</option></select>
-      <p class="note" style="margin:6px 0 0">Check your offer in the Fanatics app. Some versions only pay when the bet loses.</p>
-      <label for="ffc">FanCash per bet ($)</label><input id="ffc" type="number" min="1" step="5" inputmode="decimal">
+      <label for="fstart">Day 1 (the day you started)</label><input id="fstart" type="date">
+      <label for="fstake">Daily bet at <span class="nd"></span> ($)</label><input id="fstake" type="number" min="1" max="100" step="5" inputmode="decimal">
+      <label for="fmode">You get the <span class="cd"></span></label><select id="fmode"><option value="both">Win or lose</option><option value="lose">Only if the bet loses</option></select>
+      <p class="note" style="margin:6px 0 0">Check your offer in the <span class="nd"></span> app.</p>
+      <label for="ffc">Size of each <span class="cdb"></span> ($)</label><input id="ffc" type="number" min="1" step="5" inputmode="decimal">
       <label for="fhcash">Cash you can put on a hedge ($)</label><input id="fhcash" type="number" min="0" step="50" inputmode="decimal">
       <label>Hedge at</label><div id="fhbooks"></div>
-      <label for="fhrs">FanCash bet starts within</label><select id="fhrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
+      <label for="fhrs"><span class="cdbC"></span> starts within</label><select id="fhrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
     </div></details>
     <div>
-      <p class="warn" id="fnote" hidden style="margin:0 0 18px">The free odds plan doesn’t include Fanatics, so its prices here are estimates from the other apps. Before you bet, type the real Fanatics odds into the box and the hedge updates.</p>
-      <div class="fanstep"><h2 class="sub">1. Today’s qualifying bet</h2><p class="note" style="margin:-4px 0 10px">Only games starting today, so the FanCash arrives soon. Place this before any FanCash bet today: only your first bet of the day counts.</p><div class="pick" id="fpick1"></div></div>
-      <div class="fanstep"><h2 class="sub">2. Turn FanCash into cash</h2><div class="pick" id="fpick2"></div></div>
+      <p class="warn" id="fnote" hidden style="margin:0 0 18px">The free odds plan doesn’t include <span class="nd"></span>, so its prices here are estimates from the other apps. Before you bet, type the real <span class="nd"></span> odds into the box and the hedge updates.</p>
+      <div class="fanstep"><h2 class="sub">1. Today’s qualifying bet</h2><p class="note" style="margin:-4px 0 10px">Only games starting today, so the <span class="cd"></span> arrives soon. Place this before any other bet there today: only your first bet of the day counts.</p><div class="pick" id="fpick1"></div></div>
+      <div class="fanstep"><h2 class="sub">2. Turn <span class="cd"></span> into cash</h2><div class="pick" id="fpick2"></div></div>
     </div>
   </div>
 </div></div>
 <div class="band"><div class="wrap">
-  <h2>Your 10 days</h2>
+  <h2>Your <span class="ndays"></span> days</h2>
   <p class="note" id="fsum" style="margin:-6px 0 0"></p>
   <div class="days" id="fdays"></div>
-  <p class="note">Tap a day once when you’ve placed that day’s bet, again when you’ve used its FanCash, and a third time to clear it. Saved on this device only.</p>
+  <p class="note">Tap a day once when you’ve placed that day’s bet, again when you’ve used its <span class="cd"></span>, and a third time to clear it. Saved on this device only.</p>
 </div></div>
 <div class="band"><div class="wrap">
   <h2>Your bets</h2>
@@ -448,15 +456,15 @@ main>.band:first-child{padding-top:4px}
 <div class="band"><div class="wrap">
   <h2>How this works</h2>
   <div class="gloss">
-    <div><b>The offer</b><p>Your first bet each day for 10 days (up to $100, odds of −200 or longer, with the promo turned on in the bet slip) earns the same amount in FanCash. FanCash expires 7 days after you get it.</p></div>
-    <div><b>The daily bet</b><p>Bet one team at Fanatics and the other team at another app. One side always wins, so you only lose a few dollars, and you still get the FanCash.</p></div>
-    <div><b>The FanCash bet</b><p>FanCash pays only the winnings, like a bonus bet. Bet it on longer odds at Fanatics and hedge the other team with cash. You lock in the same amount whichever team wins.</p></div>
-    <div><b>The total</b><p>Ten days of FanCash locked in at roughly $65–75 each, minus a few dollars a day for the daily bets, comes to about $550–650.</p></div>
+    <div><b>The offer</b><p id="fgoffer"></p></div>
+    <div><b>The daily bet</b><p>Bet one team at <span class="nd"></span> and the other team at another app. One side always wins, so you only lose a few dollars either way.</p></div>
+    <div><b>The <span class="cdb"></span></b><p>It pays only the winnings. Bet it on longer odds at <span class="nd"></span> and hedge the other team with cash. You lock in the same amount whichever team wins.</p></div>
+    <div><b>The total</b><p id="fgtotal"></p></div>
   </div>
 </div></div>
 <div class="band"><div class="wrap">
-  <h2>More FanCash options</h2>
-  <div class="scroll"><table><thead><tr><th>Game</th><th>FanCash bet at Fanatics <span class="note">(≈ estimate)</span></th><th>Hedge bet</th><th class="num">Hedge $</th><th class="num">Locked</th></tr></thead><tbody id="frows"></tbody></table></div>
+  <h2>More <span class="cdb"></span> options</h2>
+  <div class="scroll"><table><thead><tr><th>Game</th><th><span class="cdbC"></span> at <span class="nd"></span> <span class="note">(≈ estimate)</span></th><th>Hedge bet</th><th class="num">Hedge $</th><th class="num">Locked</th></tr></thead><tbody id="frows"></tbody></table></div>
   <p class="note">Odds move. Check both prices in the apps before you bet, and redo the math if they changed. Bet only what you can afford to lose.</p>
 </div></div>
 </main>
@@ -482,7 +490,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const NAMES={fanduel:'FanDuel',draftkings:'DraftKings',betmgm:'BetMGM',williamhill_us:'Caesars',espnbet:'ESPN BET',fanatics:'Fanatics',betrivers:'BetRivers'};
+const NAMES={fanduel:'FanDuel',draftkings:'DraftKings',betmgm:'BetMGM',williamhill_us:'Caesars',espnbet:'theScore Bet',fanatics:'Fanatics',betrivers:'BetRivers'};
 const S=Object.assign({amt:100,minod:200,maxod:1000,hrs:72,sport:'',bonus:['fanduel','draftkings'],
   rbook:'betmgm',rstake:1500,rcash:2500,rval:70,rhrs:72,hbooks:['fanduel','draftkings'],
   fstart:'',fstake:100,fmode:'both',ffc:100,frval:70,fhcash:1000,fhrs:72,fhbooks:['fanduel','draftkings','betmgm'],fdays:[],
@@ -500,8 +508,8 @@ function convRate(price,books,skip,hrs){ // average of today's 5 best hedged con
       if(d2)out.push((dec(a)-1)*(d2-1)/d2)}}
   out.sort((a,b)=>b-a);const t=out.slice(0,5);return t.length?t.reduce((a,b)=>a+b,0)/t.length:.7;
 }
-const RV=()=>convRate((e,n)=>e.b[S.rbook]?.[n],S.hbooks,S.rbook,168);
-const RVF=()=>convRate((e,n)=>fanPrice(e,n)?.a,S.fhbooks,'fanatics',168);
+const RV=()=>convRate((e,n)=>scPrice(e,n),S.hbooks,MGM,168);
+const RVF=()=>convRate((e,n)=>fanPrice(e,n)?.a,S.fhbooks,FB,168);
 const dec=a=>a>0?1+a/100:1+100/-a;
 const fa=a=>a>0?'+'+a:String(a);
 const amer=d=>d>=2?'+'+Math.round((d-1)*100):String(Math.round(-100/(d-1)));
@@ -566,14 +574,38 @@ function renderCheck(){
   $('cres').innerHTML=`Expected keep: <b>${$$(p[n]*(dec(a)-1)*B)}</b> on ${$$(B)} <span class="note">· ${pc(p[n])} win chance · pays ${$$(B*(dec(a)-1))}</span>`;
 }
 
-/* ---------- BetMGM tab ---------- */
-const MGM='betmgm';
+/* ---------- Playbook offers ---------- */
+const PB=[
+ {id:'betmgm',kind:'sc',name:'BetMGM',book:'betmgm',max:1500,pieces:5,exp:7,led:'mgm',offer:'New users get their first bet back, up to $1,500, if it loses. The refund comes as five equal bonus bets that expire 7 days after you get them. If the bet wins, you just keep the winnings.'},
+ {id:'fanatics',kind:'daily',name:'Fanatics',book:'fanatics',max:100,days:10,cur:'FanCash',curB:'FanCash bet',mode:'both',led:'fan',minq:-200,offer:'Your first bet each day for 10 days (up to $100, odds of −200 or longer, with the promo turned on in the bet slip) earns the same amount in FanCash, win or lose. FanCash expires 7 days after you get it.'},
+ {id:'thescore',kind:'sc',name:'theScore Bet',book:'espnbet',max:1000,pieces:5,exp:7,offer:'New users get their first bet back, up to $1,000, if it loses, as five bonus bets worth 20% each. If it wins, you keep the winnings. Check the app for when the bonus bets expire.'},
+ {id:'betrivers',kind:'sc',name:'BetRivers',book:'betrivers',max:500,pieces:1,exp:30,offer:'If your first bet loses, you get it back in bonus bets, up to $500. You have 30 days to use them, and winnings from them must be bet once more before you can cash out.'},
+ {id:'caesars',kind:'daily',name:'Caesars',book:'williamhill_us',max:50,days:5,cur:'bonus bets',curB:'bonus bet',mode:'lose',minq:-200,offer:'With Indiana code ROTOBR250: for five days, if your first bet of the day (up to $50) loses, you get it back as a bonus bet. Check the app for the exact rules and minimum odds.'},
+ {id:'hardrock',kind:'daily',name:'Hard Rock Bet',book:'hardrock',max:50,days:10,cur:'bonus bets',curB:'bonus bet',mode:'lose',minq:-200,offer:'Bet $5 to unlock up to $500 in No Sweat Bets: each one refunds a losing bet as a bonus bet. This plans on about $50 a day for 10 days; check the app for your exact amounts. Tokens expire 7 days after they’re issued. Offer ends Dec. 31, 2026.'},
+ {id:'betr',kind:'sc',name:'Betr',book:'betr',max:250,pieces:1,exp:7,offer:'Virginia only. If your first bet loses, you get it back as a bonus bet, up to $250. Last confirmed in 2025, so check the app first.'}
+];
+const PBX=id=>PB.find(o=>o.id===id);
+let CSC=PBX(S.actSc)||PB[0],CD=PBX(S.actD)||PB[1],MGM=CSC.book,FB=CD.book;
+const LSC=()=>CSC.led||CSC.id,LD=()=>CD.led||CD.id;
+const NW=['','one','two','three','four','five','six','seven','eight','nine','ten'];
+const SCF=['rstake','mgm'],DF=['fstake','ffc','fmode','fstart','fdays'];
+function pbLoad(o){ // swap this offer's saved settings into the active slot for its kind
+  S.ps=S.ps||{};const sc=o.kind==='sc',F=sc?SCF:DF,slot=sc?'actSc':'actD',cur=S[slot]||(sc?'betmgm':'fanatics');
+  if(cur!==o.id){S.ps[cur]=JSON.parse(JSON.stringify(Object.fromEntries(F.map(f=>[f,S[f]]))));
+    const v=S.ps[o.id]||(sc?{rstake:o.max,mgm:{first:0,lostAt:'',bb:Array(o.pieces).fill(0)}}:{fstake:o.max,ffc:o.max,fmode:o.mode,fstart:'',fdays:[]});
+    F.forEach(f=>S[f]=v[f]);}
+  S[slot]=o.id;
+  if(sc){CSC=o;MGM=o.book;$('rstake').value=S.rstake}else{CD=o;FB=o.book;$('fstake').value=S.fstake;$('ffc').value=S.ffc;$('fmode').value=S.fmode;$('fstart').value=S.fstart||''}
+}
+const scLive=()=>D.ev.some(e=>e.b[MGM]);
+function scPrice(e,n){if(scLive())return e.b[MGM]?.[n];const p=gPrice(e,n,MGM);return p?p.a:undefined}
+function scOdds(e){const sd=sidesOf(e);if(sd.length!==2)return null;const o={};for(const n of sd){const a=scPrice(e,n);if(a==null)return null;o[n]=a}return o}
 function mgmHedge(e,side){let hb=null,ha=null,d2=0;for(const k of S.hbooks){if(k===MGM)continue;const v=e.b[k]?.[side];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}return hb?{hb,ha,d2}:null}
 function hedges(){
   const St=+S.rstake||0,r=RV(),cash=+S.rcash||0,out=[];
   if(St<10)return out;
   for(const e of upcoming(+S.rhrs)){
-    const o=e.b[MGM];if(!o)continue;const sd=Object.keys(o);if(sd.length!==2)continue;
+    const o=scOdds(e);if(!o)continue;const sd=Object.keys(o);
     for(const n of sd){
       const other=sd.find(x=>x!==n),h=mgmHedge(e,other);if(!h)continue;
       const d1=dec(o[n]),H=Math.round(St*(d1-r)/h.d2);
@@ -584,10 +616,10 @@ function hedges(){
   }
   return out.sort((x,y)=>y.lock-x.lock);
 }
-function bbOptions(B){ // a bonus bet of $B at BetMGM, hedged with cash elsewhere
+function bbOptions(B){ // a bonus bet of $B at the refund book, hedged with cash elsewhere
   const cash=+S.rcash||0,out=[];
   for(const e of upcoming(+S.rhrs)){
-    const o=e.b[MGM];if(!o)continue;const sd=Object.keys(o);if(sd.length!==2)continue;
+    const o=scOdds(e);if(!o)continue;const sd=Object.keys(o);
     for(const n of sd){
       if(o[n]<100)continue;
       const other=sd.find(x=>x!==n),h=mgmHedge(e,other);if(!h)continue;
@@ -598,65 +630,71 @@ function bbOptions(B){ // a bonus bet of $B at BetMGM, hedged with cash elsewher
   }
   return out.sort((x,y)=>y.lock-x.lock);
 }
-function bbPlan(B){ // five bets, a different game each where possible
-  const all=bbOptions(B),plan=[],used=new Set();
-  for(const x of all){if(plan.length===5)break;const k=x.e.g+x.e.t;if(used.has(k))continue;used.add(k);plan.push(x)}
-  for(const x of all){if(plan.length===5)break;if(!plan.includes(x))plan.push(x)}
+function bbPlan(B){ // one bet per bonus bet, a different game each where possible
+  const P=CSC.pieces,all=bbOptions(B),plan=[],used=new Set();
+  for(const x of all){if(plan.length===P)break;const k=x.e.g+x.e.t;if(used.has(k))continue;used.add(k);plan.push(x)}
+  for(const x of all){if(plan.length===P)break;if(!plan.includes(x))plan.push(x)}
   return plan;
 }
 function renderMgmTrack(){
-  const m=S.mgm||(S.mgm={first:0,lostAt:'',bb:[0,0,0,0,0]}),today=ymd(new Date());
-  const fl=['Not yet','Placed','Won','Lost'],B=Math.round((+S.rstake||0)/5);
-  const by=m.lostAt?addDays(pymd(m.lostAt),7):null;
-  let html=`<button type="button" class="day s${m.first===0?0:m.first===3?1:2}" data-m="first"><b>First bet</b><small>$${(+S.rstake||0).toLocaleString()} at BetMGM</small><span class="st">${fl[m.first]}</span>${m.first===3&&by?`<small>Bonus bets: use by ${esc(sdt(by))}</small>`:''}</button>`;
-  html+=m.bb.map((v,i)=>{const na=m.first===2;return `<button type="button" class="day ${v?'s2':na?'missed':'s0'}" data-m="${i}"${na?' disabled':''}><b>Bonus bet ${i+1}</b><small>$${B} at BetMGM</small><span class="st">${na?'Not needed':v?'Used':'Not yet'}</span></button>`}).join('');
+  const P=CSC.pieces,m=S.mgm||(S.mgm={first:0,lostAt:'',bb:Array(P).fill(0)}),today=ymd(new Date());
+  m.bb=Array.from({length:P},(_,i)=>m.bb[i]||0);
+  const fl=['Not yet','Placed','Won','Lost'],B=Math.round((+S.rstake||0)/P);
+  const by=m.lostAt?addDays(pymd(m.lostAt),CSC.exp):null;
+  let html=`<button type="button" class="day s${m.first===0?0:m.first===3?1:2}" data-m="first"><b>First bet</b><small>$${(+S.rstake||0).toLocaleString()} at ${esc(CSC.name)}</small><span class="st">${fl[m.first]}</span>${m.first===3&&by?`<small>Bonus bets: use by ${esc(sdt(by))}</small>`:''}</button>`;
+  html+=m.bb.map((v,i)=>{const na=m.first===2;return `<button type="button" class="day ${v?'s2':na?'missed':'s0'}" data-m="${i}"${na?' disabled':''}><b>Bonus bet${P>1?' '+(i+1):''}</b><small>$${B} at ${esc(CSC.name)}</small><span class="st">${na?'Not needed':v?'Used':'Not yet'}</span></button>`}).join('');
   $('rdays').innerHTML=html;
   const usedN=m.bb.filter(Boolean).length;
-  $('rsum').textContent=m.first===0?'Start with step 1.':m.first===1?'First bet placed. Mark it won or lost once the game ends.':m.first===2?'Your first bet won, so there are no bonus bets. You’re done.':`First bet lost · ${usedN} of 5 bonus bets used`+(by&&usedN<5?` · use the rest by ${sdt(by)}`:'');
+  $('rsum').textContent=m.first===0?'Start with step 1.':m.first===1?'First bet placed. Mark it won or lost once the game ends.':m.first===2?'Your first bet won, so there are no bonus bets. You’re done.':`First bet lost · ${usedN} of ${P} bonus bet${P>1?'s':''} used`+(by&&usedN<P?` · use the rest by ${sdt(by)}`:'');
 }
 function renderRefund(){
-  S.rbook=MGM;
-  const St=+S.rstake||0,B=Math.round(St/5),all=hedges();
+  S.rbook=MGM;const P=CSC.pieces,NM=esc(CSC.name),LK=LSC();
+  const St=+S.rstake||0,B=Math.round(St/P),all=hedges(),bbw=P>1?`${NW[P]} $${B.toLocaleString()} bonus bets`:`a $${B.toLocaleString()} bonus bet`;
+  document.querySelectorAll('.nsc').forEach(x=>x.textContent=CSC.name);
+  $('rlede').textContent=`If your first bet at ${CSC.name} loses, it gives the stake back as ${P>1?NW[P]+' bonus bets':'a bonus bet'}. Hedge the first bet so you come out ahead whichever team wins, then hedge ${P>1?'each bonus bet':'the bonus bet'} to turn it into cash.`;
+  $('rgoffer').textContent=CSC.offer;
+  $('rstep2').textContent=`2. If it loses: your ${P>1?NW[P]+' bonus bets':'bonus bet'}`;
+  $('rest').hidden=scLive();$('rest').textContent=`The free odds plan doesn’t include ${CSC.name}, so its prices here are estimates from the other apps. Check the real odds in the app before you bet; if they differ, the hedge amounts change.`;
   $('hbooks').innerHTML=LIVE().filter(([k])=>k!==MGM).map(([k,n])=>`<label class="chk"><input type="checkbox" data-hb="${k}"${S.hbooks.includes(k)?' checked':''}> ${n}</label>`).join('');
-  $('rvalnote').textContent=`Bonus bets counted at ${pc(RV())} of face in step 1: what hedging them at BetMGM locks in on today’s best games.`;
-  $('rbbnote').textContent=`Up to $1,500. A loss comes back as five $${B.toLocaleString()} bonus bets.`;
+  $('rvalnote').textContent=`Bonus bets counted at ${pc(RV())} of face in step 1: what hedging them at ${CSC.name} locks in on today’s best games.`;
+  $('rbbnote').textContent=`Up to $${CSC.max.toLocaleString()}. A loss comes back as ${bbw}.`;
   const hs=S.hbooks.filter(k=>k!==MGM).map(k=>NAMES[k]).join(', ')||'no hedge books';
   $('rsumtxt').textContent=`$${St.toLocaleString()} first bet · hedge up to $${(+S.rcash||0).toLocaleString()} at ${hs}`;
   const none=msg=>`<p class="big" style="font-size:34px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${D.at?msg:'Tap Update odds.'}</p>`;
   if(!all.length)$('rpick').innerHTML=none(St<10?'The first bet needs to be at least $10.':'Raise the hedge cash, widen the time window or tick another hedge book.');
   else{const t=all[0],hn=NAMES[t.hb];
     $('rpick').innerHTML=`<div class="pickrow"><span class="big">${$$(t.lock)}</span><span class="what">locked profit, whichever team wins${t.arb?'<span class="tag">profits even without the bonus</span>':''}<br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
-    <ol class="steps"><li><i>1</i><span>At <b>BetMGM</b>, bet <b>$${St.toLocaleString()}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${t.H.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
-    <div class="outs"><div><b>If ${esc(t.n)} win</b>BetMGM bet wins ${$$(St*(t.d1-1))}<br>${hn} hedge loses ${$$(-t.H)}<br>No bonus bets; you’re done<span class="tot">${$$(t.winA)} cash</span></div>
-    <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(t.H*(t.d2-1))}<br>BetMGM bet loses ${$$(-St)}<br>Refund: five $${B.toLocaleString()} bonus bets, worth about ${$$(St*RV())} (step 2)<span class="tot">${$$(t.winB)} total</span></div></div>`+(BETS.some(b=>b.promo==='mgm'&&b.kind==='first')?'<p class="recok">✓ First bet recorded. See Your bets below.</p>':'<button class="btn recbtn" type="button" data-rec="mgmFirst">I placed these bets</button>');
+    <ol class="steps"><li><i>1</i><span>At <b>${NM}</b>, bet <b>$${St.toLocaleString()}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${t.H.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
+    <div class="outs"><div><b>If ${esc(t.n)} win</b>${NM} bet wins ${$$(St*(t.d1-1))}<br>${hn} hedge loses ${$$(-t.H)}<br>No bonus bets; you’re done<span class="tot">${$$(t.winA)} cash</span></div>
+    <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(t.H*(t.d2-1))}<br>${NM} bet loses ${$$(-St)}<br>Refund: ${bbw}, worth about ${$$(St*RV())} (step 2)<span class="tot">${$$(t.winB)} total</span></div></div>`+(BETS.some(b=>b.promo===LK&&b.kind==='first')?'<p class="recok">✓ First bet recorded. See Your bets below.</p>':'<button class="btn recbtn" type="button" data-rec="mgmFirst">I placed these bets</button>');
     LP.mgmFirst=t;
   }
   const plan=bbPlan(B);LP.mgmPlan=plan;
-  const nbb=BETS.filter(b=>b.promo==='mgm'&&b.kind==='bonus').length;
+  const nbb=BETS.filter(b=>b.promo===LK&&b.kind==='bonus').length;
   if(!plan.length){$('rpick2').innerHTML=none('No longer-odds games fit right now. Raise the hedge cash or tick another hedge book.');$('rbbplan').innerHTML=''}
   else{
     const tot=plan.reduce((a,x)=>a+x.lock,0),k=plan.length;
-    $('rpick2').innerHTML=`<div class="pickrow"><span class="big">${$$(tot*5/k)}</span><span class="what">cash locked from your $${St.toLocaleString()} in bonus bets (${pc(tot/k/B)})${k<5?`<br><span class="note">Only ${k} good option${k>1?'s':''} right now; repeat the best one for the rest.</span>`:''}</span></div>`;
-    $('rbbplan').innerHTML=`<ol class="steps">`+plan.map((x,i)=>`<li><i>${i+1}</i><span>Bonus bet <b>$${B}</b> on <b>${esc(x.n)} ${fa(x.a1)}</b> at BetMGM, hedge <b>$${x.H.toLocaleString()}</b> on <b>${esc(x.other)} ${fa(x.ha)}</b> at <b>${NAMES[x.hb]}</b><br><span class="note">${esc(x.e.s)} · ${esc(x.e.g)} · ${esc(tm(x.e.t))} · locks ${$$(x.lock)} (${esc(x.n)}: ${$$(x.winA)}, ${esc(x.other)}: ${$$(x.winB)})</span>${nbb<5?`<br><button class="mini" type="button" data-rec="mgmBonus:${i}" style="margin-top:6px">I placed this one</button>`:''}</span></li>`).join('')+`</ol>`+(nbb?`<p class="recok">✓ ${nbb} of 5 bonus bets recorded.</p>`:'');
+    $('rpick2').innerHTML=`<div class="pickrow"><span class="big">${$$(tot*P/k)}</span><span class="what">cash locked from your $${St.toLocaleString()} in bonus bets (${pc(tot/k/B)})${k<P?`<br><span class="note">Only ${k} good option${k>1?'s':''} right now; repeat the best one for the rest.</span>`:''}</span></div>`;
+    $('rbbplan').innerHTML=`<ol class="steps">`+plan.map((x,i)=>`<li><i>${i+1}</i><span>Bonus bet <b>$${B}</b> on <b>${esc(x.n)} ${fa(x.a1)}</b> at ${NM}, hedge <b>$${x.H.toLocaleString()}</b> on <b>${esc(x.other)} ${fa(x.ha)}</b> at <b>${NAMES[x.hb]}</b><br><span class="note">${esc(x.e.s)} · ${esc(x.e.g)} · ${esc(tm(x.e.t))} · locks ${$$(x.lock)} (${esc(x.n)}: ${$$(x.winA)}, ${esc(x.other)}: ${$$(x.winB)})</span>${nbb<P?`<br><button class="mini" type="button" data-rec="mgmBonus:${i}" style="margin-top:6px">I placed this one</button>`:''}</span></li>`).join('')+`</ol>`+(nbb?`<p class="recok">✓ ${nbb} of ${P} recorded.</p>`:'');
   }
   $('rrows').innerHTML=all.slice(1,41).map(x=>`<tr><td>${esc(x.e.g)}<small>${esc(x.e.s)} · ${esc(tm(x.e.t))}</small></td><td><b>${esc(x.n)}</b> ${fa(x.a1)}</td><td><b>${esc(x.other)}</b> ${fa(x.ha)}<small>${NAMES[x.hb]}</small></td><td class="num">$${x.H.toLocaleString()}</td><td class="num">${$$(x.lock)}</td></tr>`).join('')||`<tr><td colspan="5" class="note">Nothing else matches these settings.</td></tr>`;
   $('rrowsnote').textContent=all.length>41?`Showing the top 40 of ${all.length-1}.`:'';
-  renderMgmTrack();renderLedger('mgm');
+  renderMgmTrack();renderLedger(LK,'mgm');
 }
 
 /* ---------- Fanatics tab ---------- */
-const OV={}; // Fanatics prices typed in by hand, by game and side
-const okey=(e,n)=>e.g+'|'+e.t+'|'+n;
+const OV={}; // daily-offer prices typed in by hand, by book, game and side
+const okey=(e,n)=>FB+'|'+e.g+'|'+e.t+'|'+n;
 function fanPrice(e,n){
   if(OV[okey(e,n)]!=null)return{a:OV[okey(e,n)],est:false,typed:true};
-  const f=e.b.fanatics?.[n];if(f!=null)return{a:f,est:false};
+  const f=e.b[FB]?.[n];if(f!=null)return{a:f,est:false};
   const v=Object.entries(e.b).filter(([k])=>k!=='pinnacle').map(([,o])=>o[n]).filter(x=>x!=null).map(dec).sort((x,y)=>x-y);
   if(!v.length)return null;
   return{a:Number(amer(v[Math.floor((v.length-1)/2)])),est:true};
 }
 function bestHedge(e,side,books){
   let hb=null,ha=null,d2=0;
-  for(const k of books){if(k==='fanatics')continue;const v=e.b[k]?.[side];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}
+  for(const k of books){if(k===FB)continue;const v=e.b[k]?.[side];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}
   return hb?{hb,ha,d2}:null;
 }
 const dailyCalc=(St,a1,d2,lose,r)=>{const d1=dec(a1),H=Math.round(lose?St*(d1-r)/d2:St*d1/d2),winA=St*(d1-1)-H,winB=H*(d2-1)-St+(lose?St*r:0);return{d1,H,winA,winB,res:Math.min(winA,winB)}};
@@ -671,7 +709,7 @@ function fanList(kind){
     const sd=sidesOf(e);if(sd.length!==2)continue;
     for(const n of sd){
       const p=fanPrice(e,n);if(!p)continue;
-      if(kind===1&&p.a<-200)continue;if(kind===2&&p.a<100)continue;
+      if(kind===1&&p.a<CD.minq)continue;if(kind===2&&p.a<100)continue;
       const other=sd.find(x=>x!==n),h=bestHedge(e,other,S.fhbooks);if(!h)continue;
       const c=kind===1?dailyCalc(amt,p.a,h.d2,lose,r):cashCalc(amt,p.a,h.d2);
       if(c.H<=0||c.H>cash)continue;
@@ -685,7 +723,7 @@ function fanCard(kind,t){
   FP[kind]=t;const box=$('fpick'+kind);
   if(!t){box.innerHTML=`<p class="big" style="font-size:34px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${!D.at?'Tap Update odds.':kind===1?'No games left today that fit. Raise the hedge cash or tick another hedge book, or tap Update odds for fresh games.':'Raise the hedge cash, widen the time window or tick another hedge book.'}</p>`;return}
   box.innerHTML=`<div class="pickrow"><span class="big" id="fb${kind}"></span><span class="what"><span id="fw${kind}"></span><br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
-  <div class="fprice"><label for="fo${kind}">Fanatics odds for ${esc(t.n)}</label><input id="fo${kind}" type="text" autocomplete="off" value="${fa(t.a1)}"><p class="note" id="fn${kind}"></p></div>
+  <div class="fprice"><label for="fo${kind}">${esc(CD.name)} odds for ${esc(t.n)}</label><input id="fo${kind}" type="text" autocomplete="off" value="${fa(t.a1)}"><p class="note" id="fn${kind}"></p></div>
   <div id="fr${kind}"></div><div id="frec${kind}"></div>`;
   $('fo'+kind).addEventListener('input',e=>{const v=Number(e.target.value.trim().replace(/^\+/,'').replace('−','-'));if(v>=100||v<=-100){t.a1=v;t.est=false;t.typed=true;OV[okey(t.e,t.n)]=v}fanFill(kind)});
   fanFill(kind);
@@ -693,47 +731,55 @@ function fanCard(kind,t){
 function fanFill(kind){
   const t=FP[kind],lose=S.fmode==='lose',St=+S.fstake||0,B=+S.ffc||0,hn=NAMES[t.hb],r=RVF();
   const c=kind===1?dailyCalc(St,t.a1,t.d2,lose,r):cashCalc(B,t.a1,t.d2);t.c=c;
-  const today=ymd(new Date()),doneToday=kind===1&&BETS.some(b=>b.promo==='fan'&&b.kind==='daily'&&ymd(new Date(b.at))===today);
+  const today=ymd(new Date()),doneToday=kind===1&&BETS.some(b=>b.promo===LD()&&b.kind==='daily'&&ymd(new Date(b.at))===today);
   $('frec'+kind).innerHTML=doneToday?'<p class="recok">✓ Today’s bet recorded. See Your bets below.</p>':`<button class="btn recbtn" type="button" data-rec="fan${kind}">I placed these bets</button>`;
   const neg=v=>v<0?' neg':'';
   $('fb'+kind).textContent=$$(c.res);
-  $('fw'+kind).textContent=kind===1?(lose?`locked whichever team wins, counting FanCash at ${pc(r)}`:`cash result whichever team wins, plus $${St} in FanCash`):`cash locked from $${B} FanCash (${pc(c.res/B)})`;
-  $('fn'+kind).textContent=kind===1&&t.a1<-200?'Fanatics needs odds of −200 or longer for this to count.':t.typed?'Using the price you typed.':t.est?'Estimated from the other apps. Type the price you see in Fanatics.':'From Fanatics.';
-  const amt=kind===1?`$${St}`:`$${B} FanCash`;
-  $('fr'+kind).innerHTML=`<ol class="steps"><li><i>1</i><span>At <b>Fanatics</b>, bet <b>${amt}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.${kind===1?' Turn the promo on in the bet slip.':''}</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${c.H.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
-  <div class="outs"><div><b>If ${esc(t.n)} win</b>${kind===1?'Fanatics':'FanCash'} bet wins ${$$((kind===1?St:B)*(c.d1-1))}<br>${hn} hedge loses ${$$(-c.H)}${kind===1&&!lose?`<br>Plus $${St} FanCash`:''}<span class="tot${neg(c.winA)}">${$$(c.winA)} cash</span></div>
-  <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(c.H*(t.d2-1))}<br>${kind===1?`Fanatics bet loses ${$$(-St)}`:'FanCash bet loses, which costs you nothing'}${kind===1?(lose?`<br>Refund: $${St} FanCash, worth about ${$$(St*r)}`:`<br>Plus $${St} FanCash`):''}<span class="tot${neg(c.winB)}">${$$(c.winB)} ${kind===1&&lose?'total':'cash'}</span></div></div>`;
+  const CN=esc(CD.name),CU=CD.cur;
+  $('fw'+kind).textContent=kind===1?(lose?`locked whichever team wins, counting the ${CD.curB} at ${pc(r)}`:`cash result whichever team wins, plus $${St} in ${CU}`):`cash locked from your $${B} ${CD.curB} (${pc(c.res/B)})`;
+  $('fn'+kind).textContent=kind===1&&t.a1<CD.minq?`${CD.name} needs odds of ${fa(CD.minq)} or longer for this to count.`:t.typed?'Using the price you typed.':t.est?`Estimated from the other apps. Type the price you see in ${CD.name}.`:`From ${CD.name}.`;
+  const amt=kind===1?`$${St}`:`your $${B} ${CD.curB}`;
+  $('fr'+kind).innerHTML=`<ol class="steps"><li><i>1</i><span>At <b>${CN}</b>, bet <b>${amt}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.${kind===1?' Turn the promo on in the bet slip.':''}</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${c.H.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>
+  <div class="outs"><div><b>If ${esc(t.n)} win</b>${kind===1?CN+' bet':'Bonus'} wins ${$$((kind===1?St:B)*(c.d1-1))}<br>${hn} hedge loses ${$$(-c.H)}${kind===1&&!lose?`<br>Plus $${St} in ${CU}`:''}<span class="tot${neg(c.winA)}">${$$(c.winA)} cash</span></div>
+  <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(c.H*(t.d2-1))}<br>${kind===1?`${CN} bet loses ${$$(-St)}`:'Bonus loses, which costs you nothing'}${kind===1?(lose?`<br>Refund: $${St} ${CD.curB}, worth about ${$$(St*r)}`:`<br>Plus $${St} in ${CU}`):''}<span class="tot${neg(c.winB)}">${$$(c.winB)} ${kind===1&&lose?'total':'cash'}</span></div></div>`;
 }
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const pymd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const sdt=d=>d.toLocaleDateString([], {weekday:'short',month:'numeric',day:'numeric'});
 function renderDays(){
-  if(!S.fstart){$('fdays').innerHTML='';$('fsum').textContent='Set Day 1 under Edit to track your 10 days.';return}
-  const st=pymd(S.fstart),today=ymd(new Date()),lab=['Not yet','Bet placed','FanCash used'];
+  const N=CD.days;
+  if(!S.fstart){$('fdays').innerHTML='';$('fsum').textContent=`Set Day 1 under Edit to track your ${N} days.`;return}
+  const st=pymd(S.fstart),today=ymd(new Date()),lab=['Not yet','Bet placed',CD.cur==='FanCash'?'FanCash used':'Bonus used'];
   let placed=0,unused=[],todayN=0;
-  $('fdays').innerHTML=Array.from({length:10},(_,i)=>{
+  $('fdays').innerHTML=Array.from({length:N},(_,i)=>{
     const d=addDays(st,i),k=ymd(d),s=S.fdays[i]||0,isT=k===today,past=k<today;
     if(isT)todayN=i+1;if(s>=1)placed++;
     let extra='';
-    if(s===1){const by=addDays(d,7);unused.push(by);extra=`<small>Use FanCash by ${esc(sdt(by))}</small>`}
+    if(s===1){const by=addDays(d,7);unused.push(by);extra=`<small>Use ${CD.cur==='FanCash'?'FanCash':'the bonus'} by ${esc(sdt(by))}</small>`}
     const cls=['day','s'+s,isT?'today':'',past&&!s?'missed':''].join(' ');
     return `<button type="button" class="${cls}" data-d="${i}"><b>Day ${i+1}${isT?' · today':''}</b><small>${esc(sdt(d))}</small><span class="st">${past&&!s?'Missed':lab[s]}</span>${extra}</button>`;
   }).join('');
   unused.sort((a,b)=>a-b);
-  const when=todayN?`Day ${todayN} of 10`:(ymd(st)>today?`Starts ${sdt(st)}`:'Offer days are over');
-  $('fsum').textContent=`${when} · ${placed} of 10 bets placed · ${unused.length} FanCash unused`+(unused.length?` · next one to use by ${sdt(unused[0])}`:'');
+  const when=todayN?`Day ${todayN} of ${N}`:(ymd(st)>today?`Starts ${sdt(st)}`:'Offer days are over');
+  $('fsum').textContent=`${when} · ${placed} of ${N} bets placed · ${unused.length} ${CD.cur==='FanCash'?'FanCash':'bonus'} unused`+(unused.length?` · next one to use by ${sdt(unused[0])}`:'');
 }
 function renderFan(){
-  $('fhbooks').innerHTML=LIVE().filter(([k])=>k!=='fanatics').map(([k,n])=>`<label class="chk"><input type="checkbox" data-fb="${k}"${S.fhbooks.includes(k)?' checked':''}> ${n}</label>`).join('');
-  const hs=S.fhbooks.filter(k=>k!=='fanatics').map(k=>NAMES[k]).join(', ')||'no hedge books';
+  const cap=x=>x[0].toUpperCase()+x.slice(1);
+  document.querySelectorAll('.nd').forEach(x=>x.textContent=CD.name);document.querySelectorAll('.cd').forEach(x=>x.textContent=CD.cur);
+  document.querySelectorAll('.cdb').forEach(x=>x.textContent=CD.curB);document.querySelectorAll('.cdbC').forEach(x=>x.textContent=cap(CD.curB));document.querySelectorAll('.ndays').forEach(x=>x.textContent=CD.days);
+  $('flede').textContent=CD.mode==='both'?`Each of your first ${CD.days} days, ${CD.name} gives ${CD.cur} equal to your first bet (up to $${CD.max}). Bet both sides so you barely lose, then turn the ${CD.cur} into cash the same way.`:`For ${CD.days} days, if your first bet of the day at ${CD.name} (up to $${CD.max}) loses, you get it back as a bonus bet. Hedge each daily bet so you come out ahead either way, then hedge the bonus bets to turn them into cash.`;
+  $('fgoffer').textContent=CD.offer;
+  $('fgtotal').textContent=`${CD.days} days at $${CD.max} a day: roughly $${Math.round(CD.max*CD.days*(CD.mode==='both'?.6:.25)).toLocaleString()}–${Math.round(CD.max*CD.days*(CD.mode==='both'?.7:.35)).toLocaleString()} if you hedge every step. Estimates; results vary.`;
+  $('fhbooks').innerHTML=LIVE().filter(([k])=>k!==FB).map(([k,n])=>`<label class="chk"><input type="checkbox" data-fb="${k}"${S.fhbooks.includes(k)?' checked':''}> ${n}</label>`).join('');
+  const hs=S.fhbooks.filter(k=>k!==FB).map(k=>NAMES[k]).join(', ')||'no hedge books';
   $('fsumtxt').textContent=`$${S.fstake||0} a day · hedge up to $${(+S.fhcash||0).toLocaleString()} at ${hs}`;
-  const live=D.ev.some(e=>e.b.fanatics);
+  const live=D.ev.some(e=>e.b[FB]);
   $('fnote').hidden=live;
   fanCard(1,fanList(1)[0]);
   const c=fanList(2);fanCard(2,c[0]);
   $('frows').innerHTML=c.slice(1,31).map(x=>`<tr><td>${esc(x.e.g)}<small>${esc(x.e.s)} · ${esc(tm(x.e.t))}</small></td><td><b>${esc(x.n)}</b> ${x.est?'≈':''}${fa(x.a1)}</td><td><b>${esc(x.other)}</b> ${fa(x.ha)}<small>${NAMES[x.hb]}</small></td><td class="num">$${x.H.toLocaleString()}</td><td class="num">${$$(x.res)}</td></tr>`).join('')||`<tr><td colspan="5" class="note">Nothing else matches these settings.</td></tr>`;
-  renderDays();renderLedger('fan');
+  renderDays();renderLedger(LD(),'fan');
 }
 
 /* ---------- bets you placed ---------- */
@@ -747,29 +793,29 @@ function betCash(b){if(!b.res)return null;if(b.res==='push')return 0;
   return b.res==='A'?b.amt*(dec(b.a1)-1)-b.H:(b.bonus?0:-b.amt)+b.H*(dec(b.ha)-1)}
 function betCredit(b){if(!b.credit||!b.res||b.res==='push')return 0;return b.credit.when==='always'||b.res==='B'?b.credit.amt:0}
 function syncTrackers(){
-  const m=S.mgm||(S.mgm={first:0,lostAt:'',bb:[0,0,0,0,0]});
-  const f=BETS.find(b=>b.promo==='mgm'&&b.kind==='first');
+  const P=CSC.pieces,m=S.mgm||(S.mgm={first:0,lostAt:'',bb:Array(P).fill(0)});
+  const f=BETS.find(b=>b.promo===LSC()&&b.kind==='first');
   if(f){if(!f.res)m.first=Math.max(m.first,1);else if(f.res==='A')m.first=2;else if(f.res==='B'){m.first=3;m.lostAt=m.lostAt||ymd(new Date(f.t))}}
-  const nb=BETS.filter(b=>b.promo==='mgm'&&b.kind==='bonus').length;for(let i=0;i<Math.min(5,nb);i++)m.bb[i]=1;
-  const daily=BETS.filter(b=>b.promo==='fan'&&b.kind==='daily');
+  const nb=BETS.filter(b=>b.promo===LSC()&&b.kind==='bonus').length;for(let i=0;i<Math.min(P,nb);i++)m.bb[i]=1;
+  const N=CD.days,daily=BETS.filter(b=>b.promo===LD()&&b.kind==='daily');
   if(daily.length&&!S.fstart)S.fstart=ymd(new Date(Math.min(...daily.map(b=>b.at))));
   if(S.fstart){
-    S.fdays=Array.from({length:10},(_,j)=>S.fdays[j]||0);const st=pymd(S.fstart);
-    for(const b of daily){const i=Math.round((pymd(ymd(new Date(b.at)))-st)/864e5);if(i>=0&&i<10&&S.fdays[i]<1)S.fdays[i]=1}
-    let nfc=BETS.filter(b=>b.promo==='fan'&&b.kind==='fancash').length-S.fdays.filter(v=>v===2).length;
-    for(let i=0;i<10&&nfc>0;i++)if(S.fdays[i]===1){S.fdays[i]=2;nfc--}
+    S.fdays=Array.from({length:N},(_,j)=>(S.fdays||[])[j]||0);const st=pymd(S.fstart);
+    for(const b of daily){const i=Math.round((pymd(ymd(new Date(b.at)))-st)/864e5);if(i>=0&&i<N&&S.fdays[i]<1)S.fdays[i]=1}
+    let nfc=BETS.filter(b=>b.promo===LD()&&b.kind==='fancash').length-S.fdays.filter(v=>v===2).length;
+    for(let i=0;i<N&&nfc>0;i++)if(S.fdays[i]===1){S.fdays[i]=2;nfc--}
   }
   save();
 }
 let LASTCHECK=get('bbf_lastcheck',0),checking=false;
-function renderLedger(promo){
-  const list=BETS.filter(b=>b.promo===promo).sort((x,y)=>x.at-y.at),book=promo==='mgm'?'BetMGM':'Fanatics',cr=promo==='mgm'?'bonus bets':'FanCash';
+function renderLedger(promo,slot){
+  const list=BETS.filter(b=>b.promo===promo).sort((x,y)=>x.at-y.at),book=slot==='mgm'?CSC.name:CD.name,cr=slot==='mgm'?'bonus bets':CD.cur;
   const done=list.filter(b=>b.res),cash=done.reduce((a,b)=>a+betCash(b),0),earned=done.reduce((a,b)=>a+betCredit(b),0);
   const used=list.filter(b=>b.bonus).reduce((a,b)=>a+b.amt,0),left=Math.max(0,earned-used),wait=list.length-done.length;
   const chk=wait&&OKEYS.length?` · <button class="linkbtn" type="button" data-check="1">${checking?'Checking…':'Check results now'}</button>`:'';
-  $('lsum-'+promo).innerHTML=list.length?`<span>Cash so far: <b class="${cash<0?'neg':''}">${$$(cash)}</b></span><span>${cr[0].toUpperCase()+cr.slice(1)} to use: <b>$${left.toLocaleString()}</b></span><span>${wait} waiting for results${chk}</span>`:'<span class="note">No bets recorded yet.</span>';
-  const kl={first:'First bet',bonus:'Bonus bet',daily:'Daily bet',fancash:'FanCash bet'};
-  $('led-'+promo).innerHTML=list.map(b=>{
+  $('lsum-'+slot).innerHTML=list.length?`<span>Cash so far: <b class="${cash<0?'neg':''}">${$$(cash)}</b></span><span>${cr[0].toUpperCase()+cr.slice(1)} to use: <b>$${left.toLocaleString()}</b></span><span>${wait} waiting for results${chk}</span>`:'<span class="note">No bets recorded yet.</span>';
+  const kl={first:'First bet',bonus:'Bonus bet',daily:'Daily bet',fancash:slot==='fan'&&CD.cur==='FanCash'?'FanCash bet':'Bonus bet'};
+  $('led-'+slot).innerHTML=list.map(b=>{
     const c=betCash(b),win=b.res==='A'?b.A:b.res==='B'?b.B:'',crd=betCredit(b);
     const res=b.res?`<div class="res ${c>0?'pos':c<0?'neg':''}">${$$(c)}<small>${b.res==='push'?'Tie':esc(win)+' won'}${crd?` · +$${crd.toLocaleString()} ${cr}`:''}</small></div>`:`<div class="res wait">Waiting<small>${b.t>Date.now()?'Starts '+esc(tm(b.t)):'Game over? Results soon'}</small></div>`;
     const acts=b.res?`<button class="mini" type="button" data-set="${b.id}:">Undo result</button>`:`<button class="mini" type="button" data-set="${b.id}:A">${esc(b.A)} won</button><button class="mini" type="button" data-set="${b.id}:B">${esc(b.B)} won</button>`;
@@ -799,10 +845,10 @@ async function checkResults(force){
 document.addEventListener('click',e=>{
   const rb=e.target.closest('[data-rec]');
   if(rb){const k=rb.dataset.rec,St=+S.fstake||0,Sm=+S.rstake||0;
-    if(k==='mgmFirst'&&LP.mgmFirst)recBet('mgm','first',LP.mgmFirst,Sm,false,{when:'lose',amt:Sm});
-    else if(k.startsWith('mgmBonus:')){const x=LP.mgmPlan?.[+k.split(':')[1]];if(x)recBet('mgm','bonus',x,Math.round(Sm/5),true,null)}
-    else if(k==='fan1'&&FP[1])recBet('fan','daily',FP[1],St,false,{when:S.fmode==='lose'?'lose':'always',amt:St},FP[1].c.H,FP[1].a1);
-    else if(k==='fan2'&&FP[2])recBet('fan','fancash',FP[2],+S.ffc||0,true,null,FP[2].c.H,FP[2].a1);
+    if(k==='mgmFirst'&&LP.mgmFirst)recBet(LSC(),'first',LP.mgmFirst,Sm,false,{when:'lose',amt:Sm});
+    else if(k.startsWith('mgmBonus:')){const x=LP.mgmPlan?.[+k.split(':')[1]];if(x)recBet(LSC(),'bonus',x,Math.round(Sm/CSC.pieces),true,null)}
+    else if(k==='fan1'&&FP[1])recBet(LD(),'daily',FP[1],St,false,{when:S.fmode==='lose'?'lose':'always',amt:St},FP[1].c.H,FP[1].a1);
+    else if(k==='fan2'&&FP[2])recBet(LD(),'fancash',FP[2],+S.ffc||0,true,null,FP[2].c.H,FP[2].a1);
     return}
   const sb=e.target.closest('[data-set]');
   if(sb){const[id,v]=sb.dataset.set.split(':');const b=BETS.find(x=>x.id===id);if(b){b.res=v||null;saveBets();syncTrackers();render()}return}
@@ -994,7 +1040,7 @@ function odetail(o){
     if(o.exp){const e=addDays(pymd(S.ogot[id]),o.exp),k=oleft(ymd(e));
       gl+=a[o.got+1]?'':` <span>Expires ${omd(ymd(e))}</span> <span class="left${k<=2?' hot':''}">${k<0?'Expired':k===0?'Last day':k+(k===1?' day left':' days left')}</span>`}
     gl+='</div>'}
-  const link=o.tab?`<a href="#${o.tab==='refund'?'betmgm':o.tab}">Plan it on the ${o.name} tab</a>`:(o.type==='b'?'':`<a href="#bonus">Find bets for your bonus</a>`);
+  const link=PBX(o.id)?`<a href="#${o.id}">Plan it in the Playbook</a>`:(o.type==='b'?'':`<a href="#bonus">Find bets for your bonus</a>`);
   return `<div class="odcard">
   <div class="odh"><div><span class="otype"><i class="dot ${o.type}"></i>${OTYPE[o.type]}</span><h3>${o.name}</h3></div><span class="ostates">${o.st.join(' · ')}</span></div>
   <p class="os">${o.sum}</p>
@@ -1079,17 +1125,26 @@ OWIDE.addEventListener('change',()=>{if(TAB==='offers')renderOffers()});
 function renderStatus(){
   $('status').innerHTML=(D.at?`Odds updated <b>${esc(tm(D.at))}</b>`:'No odds yet')+(D.left!=null?` · ${esc(D.left)} credits left`:'');
 }
-function render(){renderStatus();if(TAB==='refund')renderRefund();else if(TAB==='fan')renderFan();else if(TAB==='offers')renderOffers();else if(TAB==='hedge')renderHedge();else renderBonus()}
+function render(){renderStatus();if(TAB==='play'){renderPbSw();if(PBX(S.play)?.kind==='daily')renderFan();else renderRefund()}else if(TAB==='offers')renderOffers();else if(TAB==='hedge')renderHedge();else renderBonus()}
 let TAB='bonus';
 function setTab(t){
   if(t==='betmgm')t='refund';
-  TAB=['refund','fan','offers','hedge'].includes(t)?t:'bonus';
-  for(const k of['bonus','refund','fan','offers','hedge']){$('p-'+k).hidden=TAB!==k;$('t-'+k).setAttribute('aria-selected',TAB===k)}
+  const alias={refund:'betmgm',fan:'fanatics',play:S.play||'betmgm'};const pid=alias[t]||t;
+  if(PBX(pid)){S.play=pid;pbLoad(PBX(pid));t='play'}
+  TAB=['play','offers','hedge'].includes(t)?t:'bonus';
+  for(const k of['bonus','play','offers','hedge'])$('t-'+k).setAttribute('aria-selected',TAB===k);
+  const pk=TAB==='play'?PBX(S.play||'betmgm').kind:'';
+  for(const k of['bonus','offers','hedge'])$('p-'+k).hidden=TAB!==k;
+  $('p-refund').hidden=pk!=='sc';$('p-fan').hidden=pk!=='daily';$('pbsw').hidden=TAB!=='play';
   render();
 }
 $('t-bonus').onclick=()=>{history.replaceState(null,'','#bonus');setTab('bonus')};
-$('t-refund').onclick=()=>{history.replaceState(null,'','#betmgm');setTab('refund')};
-$('t-fan').onclick=()=>{history.replaceState(null,'','#fan');setTab('fan')};
+$('t-play').onclick=()=>{const id=S.play||'betmgm';history.replaceState(null,'','#'+id);setTab(id)};
+function renderPbSw(){
+  const cur=S.play||'betmgm';
+  $('pbsw').innerHTML=PB.map(o=>`<button type="button" role="tab" data-pb="${o.id}" aria-selected="${o.id===cur}">${esc(o.name)}<small>${o.kind==='sc'?'Refund up to $'+o.max.toLocaleString():o.mode==='both'?'Daily match':'Daily refunds'}</small></button>`).join('');
+}
+$('pbsw').addEventListener('click',e=>{const b=e.target.closest('[data-pb]');if(!b)return;history.replaceState(null,'','#'+b.dataset.pb);setTab(b.dataset.pb);syncTrackers();render();b.scrollIntoView?.({block:'nearest',inline:'nearest'})});
 $('t-offers').onclick=()=>{history.replaceState(null,'','#offers');setTab('offers')};
 $('t-hedge').onclick=()=>{history.replaceState(null,'','#hedge');setTab('hedge')};
 addEventListener('hashchange',()=>setTab(location.hash.slice(1)));
