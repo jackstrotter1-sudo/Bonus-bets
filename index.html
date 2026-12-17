@@ -284,6 +284,15 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 .btile:has(.bgo:hover){border-color:var(--acc)}
 .bgo:focus-visible,.bus:focus-visible,.bbig:focus-visible,.bkind:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .bhd{font-size:15px;font-weight:700;color:var(--mute);margin:26px 0 10px;letter-spacing:.01em}
+.bhd.x{color:var(--acc);margin-top:6px}
+.btile.xtra{border-color:var(--acc);box-shadow:0 0 0 2px var(--accs)}
+.btile.xtra .bgo b{color:var(--ink)}
+.bxb{display:inline-block;align-self:flex-start;background:var(--acc);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:4px}
+.bsave{border:2px solid var(--acc);border-radius:16px;padding:14px 16px;margin:22px 0 4px;background:var(--accs)}
+.bsave label{display:block;font-weight:700;font-size:17px;margin-bottom:8px}
+.bsave input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.bsave .bbig{margin-top:10px}
+.bsave p{margin:8px 0 0;font-size:15px;color:var(--mute)}
 .bcount{font-size:15px;color:var(--mute);margin:14px 0 0}
 .blabel{display:inline-block;font-size:14px;font-weight:700;color:var(--acc);margin-top:14px}
 .boffer{font-size:clamp(22px,4.4vw,28px);font-weight:600;line-height:1.3;margin:6px 0 12px}
@@ -1232,6 +1241,9 @@ const BHEAD={fanduel:'Bet $5, get $200 in bonus bets',draftkings:'Bet $5, get $1
   bally:'Bet $10, get $50 in bonus bets',novig:'Deposit $10, get $50 in trade credits',betr:'First bet back, up to $250, if it loses'};
 const BHB={caesars:'williamhill_us',thescore:'espnbet'}; // offer id → book key the Hedge tab uses
 const bOffers=()=>{const l=BORDER.map(id=>OFFERS.find(o=>o.id===id)).filter(Boolean);return l.concat(OFFERS.filter(o=>!l.includes(o)))};
+const bX=id=>{S.bextra=S.bextra||{};return S.bextra[id]||{}}; // saved extra offers: {offer id: {kind: {n: note, t: saved at}}}
+const bXn=id=>Object.keys(bX(id)).filter(k=>BK[k]).length;
+const bXline=id=>{const x=bX(id),k=Object.keys(x).filter(k=>BK[k]);return k.map(k=>x[k].n||BK[k].t).join(' · ')};
 const bUsed=o=>{S.bused=S.bused||{};return o.id in S.bused?!!S.bused[o.id]:(oinit(),ost(o)===2)};
 const BK={
  bb:{t:'Bonus bet',s:'Also called a free bet. Money to bet with; if it wins, you keep only the winnings.',hedge:'bb',
@@ -1338,12 +1350,13 @@ function betaHtml(parts){
   const top=`<div class="btop"><span class="btag">BETA · SIMPLE MODE</span><button type="button" class="bexit" data-bexit="1">Back to the full app</button></div>`;
   const [id,sub,kind]=parts,o=id&&OFFERS.find(x=>x.id===id);
   if(!o){ // start screen
-    const all=bOffers(),open=all.filter(o=>!bUsed(o)),done=all.filter(bUsed);
-    const tile=o=>{const u=bUsed(o),va=o.st.length===1?` (${o.st[0]==='VA'?'Virginia':o.st[0]} only)`:'';
-      return `<div class="btile${u?' used':''}"><button type="button" class="bgo" data-bbook="${o.id}"><b>${esc(o.name)}</b><span>${esc(BHEAD[o.id]||o.sum)}${va}</span></button>
+    const all=bOffers(),xs=all.filter(o=>bXn(o.id)),open=all.filter(o=>!bUsed(o)&&!bXn(o.id)),done=all.filter(o=>bUsed(o)&&!bXn(o.id));
+    const tile=o=>{const u=bUsed(o),n=bXn(o.id),va=o.st.length===1?` (${o.st[0]==='VA'?'Virginia':o.st[0]} only)`:'';
+      return `<div class="btile${n?' xtra':u?' used':''}"><button type="button" class="bgo" data-bbook="${o.id}">${n?`<em class="bxb">${n===1?'Extra offer saved':n+' extra offers saved'}</em>`:''}<b>${esc(o.name)}</b><span>${n?esc(bXline(o.id)):esc(BHEAD[o.id]||o.sum)+va}</span></button>
       <button type="button" class="bus" data-bused="${o.id}" aria-pressed="${u}" aria-label="I’ve used ${esc(o.name)}"><i></i>${u?'Used':'Used it?'}</button></div>`};
     return top+`<h2 class="bq" tabindex="-1">What service are you on?</h2>
-    <p class="bsub">Tap your sportsbook to see what to do. Tick the circle on any you’ve already used.</p>
+    <p class="bsub">Tap your sportsbook to see what to do. Tick the circle on any you’ve already used. Got an extra offer? Save it from “I got a different bonus”.</p>
+    ${xs.length?`<p class="bhd x">EXTRA OFFERS WAITING</p><div class="bgrid">${xs.map(tile).join('')}</div>${open.length?'<p class="bhd">NOT USED YET</p>':''}`:''}
     <div class="bgrid">${open.map(tile).join('')}</div>
     ${done.length?`<p class="bhd">ALREADY USED · ${done.length} of ${all.length}</p><div class="bgrid">${done.map(tile).join('')}</div>`:''}`}
   const back=(h,l)=>`<button type="button" class="bback" data-bnav="${h}">← ${l}</button>`;
@@ -1354,7 +1367,7 @@ function betaHtml(parts){
     else f=`<button type="button" class="bbig alt" data-bnav="#beta-${o.id}-other">Pick a different kind of bonus<small>Back to the list</small></button>`;
     return top+back(`#beta-${o.id}-other`,'Kinds of bonus')+`<p class="blabel">${esc(o.name).toUpperCase()} · OTHER BONUS</p>
     <h2 class="bq" tabindex="-1">${k.t}</h2><p class="bsub" style="margin-bottom:6px">${k.s}</p>
-    <p class="bh">How to get the most out of it</p><ol class="bsteps">${k.tips.map(t=>`<li><span>${t}</span></li>`).join('')}</ol>${f}
+    ${bSaveHtml(o,kind)}<p class="bh">How to get the most out of it</p><ol class="bsteps">${k.tips.map(t=>`<li><span>${t}</span></li>`).join('')}</ol>${f}
 `}
   if(sub==='bets'&&BPLAN[o.id]){BPLAN[o.id].mode='straight';
     return top+back(`#beta-${o.id}`,esc(o.name))+`<p class="blabel">${esc(o.name).toUpperCase()} · WELCOME OFFER</p>
@@ -1371,12 +1384,21 @@ function betaHtml(parts){
   const tool=BPLAN[o.id]?`<button type="button" class="bbig" data-bnav="#beta-${o.id}-bets">Show me what to bet<small>The exact bets for today’s games</small></button>`
     :o.id==='caesars'?`<button type="button" class="bbig" data-bnav="#beta-caesars-other-pboost">How to use the boosts<small>Where to put your double-winnings bets</small></button>`:'';
   const other=`<button type="button" class="bbig alt" data-bnav="#beta-${o.id}-other">I got a different bonus<small>Not the welcome offer? Tap here and I’ll show you how to use it.</small></button>`;
-  return top+back('#beta','All sportsbooks')+(u?`<p class="bnote">You’ve marked ${esc(o.name)} as used. Got a new bonus from them?</p>${other}`:'')+
+  const xk=Object.keys(bX(o.id)).filter(k=>BK[k]);
+  const saved=xk.length?`<p class="bhd x">YOUR SAVED EXTRA OFFER${xk.length>1?'S':''}</p><div class="bgrid">${xk.map(k=>`<div class="btile xtra"><button type="button" class="bgo" data-bnav="#beta-${o.id}-other-${k}"><b>${BK[k].t}</b><span>${esc(bX(o.id)[k].n||'Tap to see how to use it')}</span></button>
+    <button type="button" class="bus" data-bdrop="${o.id}-${k}" aria-label="I’m done with this ${esc(o.name)} offer"><i></i>Done?</button></div>`).join('')}</div>`:'';
+  return top+back('#beta','All sportsbooks')+saved+(u?`<p class="bnote">You’ve marked ${esc(o.name)} as used. Got a new bonus from them?</p>${other}`:'')+
   `<p class="blabel">WELCOME OFFER</p><h2 class="bq" tabindex="-1">${esc(o.name)}</h2>
   <p class="boffer">${o.sum}</p><div class="bfacts">${facts.join('')}</div>
   <p class="bh">How to do it</p><ol class="bsteps">${o.steps.map(t=>`<li><span>${t}</span></li>`).join('')}</ol>
   ${tool}<ul class="bfine">${o.pts.map(x=>`<li>${x}</li>`).join('')}</ul>${u?'':other}`;
 }
+function bSaveHtml(o,kind){
+  const x=bX(o.id)[kind];
+  return `<div class="bsave"><label for="bxnote">${x?'Saved for '+esc(o.name):'Save this offer for later?'}</label>
+  <input id="bxnote" data-bxnote="${o.id}-${kind}" maxlength="80" value="${x?esc(x.n||''):''}" placeholder="What it says, like “$25 bonus bet, ends Sunday”">
+  ${x?`<p>Saved. ${esc(o.name)} stays at the top of your list until you tap Done with it.</p><button type="button" class="bbig alt" data-bdrop="${o.id}-${kind}">Done with it<small>Take it off your list</small></button>`
+    :`<button type="button" class="bbig" data-bsave="${o.id}-${kind}">Save this offer<small>Puts ${esc(o.name)} back at the top of your list</small></button>`}</div>`}
 function betaUnsure(o){
   return `<div class="btop"><span class="btag">BETA · SIMPLE MODE</span><button type="button" class="bexit" data-bexit="1">Back to the full app</button></div>
   <button type="button" class="bback" data-bnav="#beta-${o.id}-other">← Kinds of bonus</button>
@@ -1394,12 +1416,17 @@ function betaFocus(){scrollTo(0,0);$('beta').querySelector('.bq')?.focus({preven
 function betaHide(){document.body.classList.remove('beta-on');$('beta').hidden=true;$('beta').innerHTML=''}
 $('betago').onclick=()=>{BETA_LAST=TAB==='play'?(S.play||'betmgm'):TAB;betaGo('#beta')};
 $('beta').addEventListener('click',e=>{
-  const t=e.target.closest('[data-bexit],[data-bnav],[data-bbook],[data-bused],[data-bmode],[data-bnext]');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('[data-bexit],[data-bnav],[data-bbook],[data-bused],[data-bmode],[data-bnext],[data-bsave],[data-bdrop]');if(!t)return;const d=t.dataset;
   if(d.bexit)return betaGo('#'+BETA_LAST);
   if(d.bnav)return betaGo(d.bnav);
   if(d.bbook)return betaGo('#beta-'+d.bbook);
   if(d.bused){const o=OFFERS.find(x=>x.id===d.bused);S.bused=S.bused||{};S.bused[o.id]=!bUsed(o);save();betaShow('beta');
     $('beta').querySelector(`[data-bused="${o.id}"]`)?.focus({preventScroll:true});return}
+  if(d.bsave||d.bdrop){const v=d.bsave||d.bdrop,i=v.indexOf('-'),id=v.slice(0,i),k=v.slice(i+1);S.bextra=S.bextra||{};
+    if(d.bsave){const n=($('beta').querySelector('[data-bxnote]')?.value||'').trim();(S.bextra[id]=S.bextra[id]||{})[k]={n,t:Date.now()}}
+    else if(S.bextra[id]){delete S.bextra[id][k];if(!Object.keys(S.bextra[id]).length)delete S.bextra[id]}
+    save();const y=scrollY;betaShow(location.hash.slice(1));scrollTo(0,y);
+    $('beta').querySelector(d.bsave?`[data-bdrop="${v}"]`:d.bdrop&&$('beta').querySelector(`[data-bsave="${v}"]`)?`[data-bsave="${v}"]`:'.bq')?.focus({preventScroll:true});return}
   if(d.bmode){bSet(BCFG.c.key).mode=d.bmode;save();$('beta').querySelectorAll('[data-bmode]').forEach(b=>b.setAttribute('aria-pressed',b===t));bFillAll();return}
   if(d.bnext){BC[d.bnext].idx++;bFill(d.bnext);$('beta').querySelector(`[data-bnext="${d.bnext}"]`)?.focus({preventScroll:true})}
 });
@@ -1414,7 +1441,8 @@ const bInput=e=>{const t=e.target,f=t.dataset.bf;
       if(c.kind==='straight'){const d=dec(v),B=+c.bn.amt||0;x.pay=B*(d-1);x.keep=x.p*(d-1)*B}
       const sid=t.dataset.bodds;bFill(sid);const i=$('beta').querySelector(`[data-bodds="${sid}"]`);if(i){i.focus({preventScroll:true});i.setSelectionRange?.(i.value.length,i.value.length)}}}};
 $('beta').addEventListener('change',e=>{if(e.target.dataset.bodds)bInput(e)});
-$('beta').addEventListener('input',e=>{if(e.target.dataset.bf)bInput(e)});
+$('beta').addEventListener('input',e=>{if(e.target.dataset.bf)bInput(e);
+  const v=e.target.dataset.bxnote;if(v){const i=v.indexOf('-'),x=bX(v.slice(0,i))[v.slice(i+1)];if(x){x.n=e.target.value.trim();save()}}});
 
 /* ---------- shared ---------- */
 function renderStatus(){
