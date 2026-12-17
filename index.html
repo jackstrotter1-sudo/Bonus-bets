@@ -349,6 +349,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 .bodds input{width:6.5em;font-weight:700}.bodds small{flex:1 1 100%;font-size:13px;color:var(--mute)}
 .bnext{margin-top:14px;font:600 16px "Instrument Sans",system-ui,sans-serif;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:24px;padding:10px 18px;min-height:46px;cursor:pointer}
 .bempty{font-size:17px;margin:0}
+.bwarn{background:var(--accs);border:2px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600;margin:12px 0 0}
 @media(max-width:420px){.bseg,.bouts{grid-template-columns:1fr}}
 </style>
 </head>
@@ -1314,6 +1315,10 @@ function bFill(sid){
     <div class="bouts"><div class="up"><span>If ${esc(t.n)} win</span><b>${bmoney(t.pay)}</b><small>cash</small></div><div><span>If they lose</span><b>$0</b><small>costs you nothing</small></div></div>
     <p class="bwhy">Wins about ${n1<=1?'more often than not':`1 in ${n1} times`}. Worth about ${bcash(t.keep)} on average.</p>${odds}${more}`;return}
   const x=hCalc(c.kind,c.bn,t.a1,t.d2,c.r),hn=NAMES[t.hb]||t.hb;
+  if(x.H<=0){box.innerHTML=`<p class="bempty">At ${fa(t.a1)} this game doesn’t work for a hedge.</p>${odds}${more}`;return}
+  const cash=+S.hcash||0,minq=hNum(c.bn.minq);
+  const warn=x.H>cash?`<p class="bwarn">That other-side bet is more than the $${cash.toLocaleString()} cash you set below. Raise it, or tap Show a different game.</p>`
+    :c.kind==='qual'&&t.a1<minq?`<p class="bwarn">This bet usually needs odds of ${fa(minq)} or longer to count. Tap Show a different game.</p>`:'';
   let what,head,A,Bt,aSub='cash',bSub='cash';
   if(c.kind==='qual'){const bA=c.bn.when==='win'?c.r*B:0,bB=c.bn.when==='lose'?c.r*B:0,ca=x.winA-bA,cb=x.winB-bB,plus=`plus $${B.toLocaleString()} in ${BCFG.c.cur||'bonus bets'}`;
     what=`<b>$${Q.toLocaleString()}</b>`;A=ca;Bt=cb;
@@ -1323,7 +1328,7 @@ function bFill(sid){
   box.innerHTML=`<p class="bres">${head}</p>
   <ol class="bsteps"><li><span>At <b>${bk}</b>, bet ${what} on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><span>At <b>${hn}</b>, bet <b>$${x.H.toLocaleString()}</b> of your cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>${game}
   <div class="bouts"><div class="${A>=0?'up':'dn'}"><span>If ${esc(t.n)} win</span><b>${bmoney(A)}</b><small>${aSub}</small></div><div class="${Bt>=0?'up':'dn'}"><span>If ${esc(t.other)} win</span><b>${bmoney(Bt)}</b><small>${bSub}</small></div></div>
-  ${c.kind==='qual'&&c.bn.when!=='always'?`<p class="bwhy">Counts the bonus bets at about ${pc(c.r)} of their face value, what they usually turn into.</p>`:''}${odds}${more}`;
+  ${warn}${c.kind==='qual'&&c.bn.when!=='always'?`<p class="bwhy">Counts the bonus bets at about ${pc(c.r)} of their face value, what they usually turn into.</p>`:''}${odds}${more}`;
 }
 const BUNSURE=[['bb','“Bonus bet” or “free bet”'],['betget','“Bet $10, get $100”'],['nosweat','“No sweat”, “second chance”, “bet back” or “refund”'],
   ['pboost','“Profit boost” or “+50%”'],['oboost','“Odds boost”, or a crossed-out price next to a better one'],['credit','“Bonus cash”, “site credit” or “1x playthrough”']];
