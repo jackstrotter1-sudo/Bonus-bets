@@ -338,6 +338,11 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 .bin input{font-size:22px;font-weight:700;padding:10px 12px;width:9em}
 .bcashin{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}.bcashin span{color:var(--mute);font-size:15px}
 .bw2{flex:1 1 100%}
+.bhbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.bhbs span{flex-basis:100%;font-size:15px;font-weight:700;color:var(--mute)}
+.bhbs button{font:600 15px "Instrument Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.bhbs button[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
+.bhbs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .bseg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .bseg button{text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:72px;cursor:pointer}
 .bseg button b{display:block;font-size:18px}.bseg button span{display:block;font-size:14px;color:var(--mute);line-height:1.3;margin-top:2px}
@@ -978,7 +983,7 @@ function gPrice(e,n,book){ // the book's own price, or the middle price of the o
   const v=Object.entries(e.b).filter(([k])=>k!=='pinnacle').map(([,o])=>o[n]).filter(x=>x!=null).map(dec).sort((x,y)=>x-y);
   if(!v.length)return null;return{a:Number(amer(v[Math.floor((v.length-1)/2)])),est:true};
 }
-function gHedge(e,side,skip){let hb=null,ha=null,d2=0;for(const k of S.hhb){if(k===skip)continue;const v=e.b[k]?.[side];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}return hb?{hb,ha,d2}:null}
+function gHedge(e,side,skip,only){let hb=null,ha=null,d2=0;for(const k of only?[only]:S.hhb){if(k===skip)continue;const v=e.b[k]?.[side];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}return hb?{hb,ha,d2}:null}
 const hRate=book=>convRate((e,n)=>gPrice(e,n,book)?.a,S.hhb,book,168);
 function hCalc(kind,bn,a1,d2,r){
   const d1=dec(a1),B=+bn.amt||0,Q=+bn.qual||0;let H,winA,winB;
@@ -987,14 +992,14 @@ function hCalc(kind,bn,a1,d2,r){
   else{const bA=bn.when==='win'?r*B:0,bB=bn.when==='lose'?r*B:0;H=Math.round((Q*d1+bA-bB)/d2);winA=Q*(d1-1)-H+bA;winB=H*(d2-1)-Q+bB}
   return{d1,H,winA,winB,res:Math.min(winA,winB)};
 }
-function hList(kind,bn,r){
+function hList(kind,bn,r,only){
   const cash=+S.hcash||0,minq=hNum(bn.minq),out=[];
   for(const e of upcoming(+S.hhrs)){
     const sd=sidesOf(e);if(sd.length!==2)continue;
     for(const n of sd){
       const p=gPrice(e,n,bn.book);if(!p)continue;
       if(kind==='conv'&&p.a<100)continue;if(kind==='qual'&&p.a<minq)continue;
-      const other=sd.find(x=>x!==n),h=gHedge(e,other,bn.book);if(!h)continue;
+      const other=sd.find(x=>x!==n),h=gHedge(e,other,bn.book,only);if(!h)continue;
       const c=hCalc(kind,bn,p.a,h.d2,r);if(c.H<=0||c.H>cash)continue;
       out.push({e,n,other,a1:p.a,est:p.est,typed:p.typed,...h,...c});
     }
@@ -1312,11 +1317,15 @@ function bStraight(book,B){
 function bFillAll(){if(!BCFG||!$('bsteps'))return;const{o,c}=BCFG,v=bVals(c),book=bkey(o);
   const bn={book,qual:v.q,amt:c.q?(c.pieces>1?v.q:v.b):v.b,when:v.when,minq:'-200'},r=hRate(book);
   const bonusBn={book,amt:v.b};
-  if(c.q){BC.q={kind:'qual',bn,r,book,idx:0,list:hList('qual',bn,r)};bFill('q')}
+  const hb=S.bhb&&S.bhb!==book?S.bhb:undefined;
+  if(c.q){BC.q={kind:'qual',bn,r,book,idx:0,list:hList('qual',bn,r,hb)};bFill('q')}
   BC.b={kind:v.mode==='straight'?'straight':c.kind==='credit'?'credit':'conv',bn:bonusBn,r,book,idx:0};
-  BC.b.list=BC.b.kind==='straight'?bStraight(book,v.b):hList(BC.b.kind,bonusBn,r);bFill('b')}
+  BC.b.list=BC.b.kind==='straight'?bStraight(book,v.b):hList(BC.b.kind,bonusBn,r,hb);bFill('b')}
 function bFill(sid){
   const box=$('bp-'+sid),c=BC[sid];if(!box||!c)return;const bk=esc(BOOKN[c.book]||c.book),B=+c.bn.amt||0,Q=+c.bn.qual||0;
+  const pick=S.bhb&&S.bhb!==c.book?S.bhb:'',hbs=c.kind==='straight'?'':`<div class="bhbs" role="group" aria-label="Where to place the other-side bet"><span>Place the other-side bet at</span>
+    <button type="button" data-bhb="" aria-pressed="${!pick}">Best price</button>${LIVE().filter(([k])=>k!=='pinnacle'&&k!==c.book).map(([k,n])=>`<button type="button" data-bhb="${k}" aria-pressed="${pick===k}">${esc(n)}</button>`).join('')}</div>`;
+  if(!c.list.length&&pick&&D.at){box.innerHTML=`<p class="bempty">No game works with ${esc(NAMES[pick]||pick)} for the other side right now. Pick another sportsbook, or more cash below.</p>${hbs}`;return}
   if(!c.list.length){box.innerHTML=`<p class="bempty">${!D.at?'Odds haven’t loaded yet. Try again in a minute.':c.kind==='straight'?'No game fits right now. Check back after the odds update.':'No game fits right now. Try a smaller amount, or more cash for the other side below.'}</p>`;return}
   const t=c.list[c.idx%c.list.length],more=c.list.length>1?`<button type="button" class="bnext" data-bnext="${sid}">Show a different game</button>`:'';
   const game=`<p class="bgame">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</p>`;
@@ -1327,7 +1336,7 @@ function bFill(sid){
     <div class="bouts"><div class="up"><span>If ${esc(t.n)} win</span><b>${bmoney(t.pay)}</b><small>cash</small></div><div><span>If they lose</span><b>$0</b><small>costs you nothing</small></div></div>
     <p class="bwhy">Wins about ${n1<=1?'more often than not':`1 in ${n1} times`}. Worth about ${bcash(t.keep)} on average.</p>${odds}${more}`;return}
   const x=hCalc(c.kind,c.bn,t.a1,t.d2,c.r),hn=NAMES[t.hb]||t.hb;
-  if(x.H<=0){box.innerHTML=`<p class="bempty">At ${fa(t.a1)} this game doesn’t work for a hedge.</p>${odds}${more}`;return}
+  if(x.H<=0){box.innerHTML=`<p class="bempty">At ${fa(t.a1)} this game doesn’t work for a hedge.</p>${odds}${hbs}${more}`;return}
   const cash=+S.hcash||0,minq=hNum(c.bn.minq);
   const warn=x.H>cash?`<p class="bwarn">That other-side bet is more than the $${cash.toLocaleString()} cash you set below. Raise it, or tap Show a different game.</p>`
     :c.kind==='qual'&&t.a1<minq?`<p class="bwarn">This bet usually needs odds of ${fa(minq)} or longer to count. Tap Show a different game.</p>`:'';
@@ -1340,7 +1349,7 @@ function bFill(sid){
   box.innerHTML=`<p class="bres">${head}</p>
   <ol class="bsteps"><li><span>At <b>${bk}</b>, bet ${what} on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><span>At <b>${hn}</b>, bet <b>$${x.H.toLocaleString()}</b> of your cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li></ol>${game}
   <div class="bouts"><div class="${A>=0?'up':'dn'}"><span>If ${esc(t.n)} win</span><b>${bmoney(A)}</b><small>${aSub}</small></div><div class="${Bt>=0?'up':'dn'}"><span>If ${esc(t.other)} win</span><b>${bmoney(Bt)}</b><small>${bSub}</small></div></div>
-  ${warn}${c.kind==='qual'&&c.bn.when!=='always'?`<p class="bwhy">Counts the bonus bets at about ${pc(c.r)} of their face value, what they usually turn into.</p>`:''}${odds}${more}`;
+  ${warn}${c.kind==='qual'&&c.bn.when!=='always'?`<p class="bwhy">Counts the bonus bets at about ${pc(c.r)} of their face value, what they usually turn into.</p>`:''}${odds}${hbs}${more}`;
 }
 const BUNSURE=[['bb','“Bonus bet” or “free bet”'],['betget','“Bet $10, get $100”'],['nosweat','“No sweat”, “second chance”, “bet back” or “refund”'],
   ['pboost','“Profit boost” or “+50%”'],['oboost','“Odds boost”, or a crossed-out price next to a better one'],['credit','“Bonus cash”, “site credit” or “1x playthrough”']];
@@ -1416,7 +1425,7 @@ function betaFocus(){scrollTo(0,0);$('beta').querySelector('.bq')?.focus({preven
 function betaHide(){document.body.classList.remove('beta-on');$('beta').hidden=true;$('beta').innerHTML=''}
 $('betago').onclick=()=>{BETA_LAST=TAB==='play'?(S.play||'betmgm'):TAB;betaGo('#beta')};
 $('beta').addEventListener('click',e=>{
-  const t=e.target.closest('[data-bexit],[data-bnav],[data-bbook],[data-bused],[data-bmode],[data-bnext],[data-bsave],[data-bdrop]');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('[data-bexit],[data-bnav],[data-bbook],[data-bused],[data-bmode],[data-bnext],[data-bsave],[data-bdrop],[data-bhb]');if(!t)return;const d=t.dataset;
   if(d.bexit)return betaGo('#'+BETA_LAST);
   if(d.bnav)return betaGo(d.bnav);
   if(d.bbook)return betaGo('#beta-'+d.bbook);
@@ -1427,6 +1436,7 @@ $('beta').addEventListener('click',e=>{
     else if(S.bextra[id]){delete S.bextra[id][k];if(!Object.keys(S.bextra[id]).length)delete S.bextra[id]}
     save();const y=scrollY;betaShow(location.hash.slice(1));scrollTo(0,y);
     $('beta').querySelector(d.bsave?`[data-bdrop="${v}"]`:d.bdrop&&$('beta').querySelector(`[data-bsave="${v}"]`)?`[data-bsave="${v}"]`:'.bq')?.focus({preventScroll:true});return}
+  if('bhb' in d){S.bhb=d.bhb;save();const box=t.closest('[id^="bp-"]')?.id;bFillAll();$('beta').querySelector(`#${box} [data-bhb="${d.bhb}"]`)?.focus({preventScroll:true});return}
   if(d.bmode){bSet(BCFG.c.key).mode=d.bmode;save();$('beta').querySelectorAll('[data-bmode]').forEach(b=>b.setAttribute('aria-pressed',b===t));bFillAll();return}
   if(d.bnext){BC[d.bnext].idx++;bFill(d.bnext);$('beta').querySelector(`[data-bnext="${d.bnext}"]`)?.focus({preventScroll:true})}
 });
