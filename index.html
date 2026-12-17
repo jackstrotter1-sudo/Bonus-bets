@@ -1259,8 +1259,8 @@ const BK={
     'If it has to be bet more than once, each round costs a little. Bet it the same way each time.']}
 };
 // Where-to-bet screens, drawn in simple mode's own style. Same math as the Hedge tab (hList / hCalc).
-const BPLAN={fanduel:{pre:5,b:20,bl:'Each day’s bonus bet ($)'},draftkings:{pre:5,b:25,bl:'Each bonus bet ($)'},bet365:{pre:10,b:50,bl:'Bonus bet you’re using ($)'},
-  bally:{pre:10,b:50,bl:'Bonus bet you’re using ($)'},betmgm:{q:1500,when:'lose',pieces:5},thescore:{q:1000,when:'lose',pieces:5},
+const BPLAN={fanduel:{pre:5,noHedge:1,b:20,bl:'Each day’s bonus bet ($)'},draftkings:{pre:5,noHedge:1,b:25,bl:'Each bonus bet ($)'},bet365:{pre:10,noHedge:1,b:50,bl:'Bonus bet you’re using ($)'},
+  bally:{pre:10,noHedge:1,b:50,bl:'Bonus bet you’re using ($)'},betmgm:{q:1500,when:'lose',pieces:5},thescore:{q:1000,when:'lose',pieces:5},
   betrivers:{q:500,when:'lose',pieces:1},betr:{q:250,when:'lose',pieces:1},fanatics:{q:100,when:'always',pieces:1,daily:10,cur:'FanCash'},
   hardrock:{q:50,when:'lose',pieces:1,daily:10}};
 const BKPLAN={bb:{b:25},betget:{q:10,b:25,when:'always',askWhen:1,ql:'Bet they ask for ($)'},nosweat:{q:50,when:'lose',pieces:1,ql:'The most you can bet with it ($)'},credit:{b:25,kind:'credit',bl:'How much credit ($)'}};
@@ -1270,7 +1270,7 @@ const bmoney=x=>(x<0?'−':'+')+'$'+Math.abs(Math.round(x)).toLocaleString();
 const bcash=x=>'$'+Math.round(Math.abs(x)).toLocaleString();
 function bSet(k){S.bset=S.bset||{};return S.bset[k]=S.bset[k]||{}}
 function bVals(c){const s=bSet(c.key),q=+(s.q??c.q)||0,when=s.when||c.when||'always';
-  const b=+(s.b??c.b??Math.round(q/(c.pieces||1)))||0;return{q,b,when,mode:c.kind==='credit'?'hedge':s.mode||'hedge'}}
+  const b=+(s.b??c.b??Math.round(q/(c.pieces||1)))||0;return{q,b,when,mode:c.kind==='credit'?'hedge':c.noHedge?'straight':s.mode||c.mode||'hedge'}}
 function bStepsHtml(o,c){ // c: plan config plus key
   BCFG={o,c};const v=bVals(c),bk=esc(o.name),cur=c.cur||'bonus bets',n=c.pre||c.q?2:1;
   const num=(i,t,sub)=>`<div class="bsh"><i>${i}</i><div><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div></div>`;
@@ -1284,9 +1284,9 @@ function bStepsHtml(o,c){ // c: plan config plus key
   const conv=c.kind!=='credit';
   h+=`<section class="bstep">${num(n,conv?`Use your ${c.cur||'bonus bet'}`:'Use your credit',c.pieces>1?`You get ${c.pieces} bonus bets of about $${v.b.toLocaleString()} each. Use one per game.`:conv?'Only the winnings pay out, so longer odds keep more of it.':'The whole amount comes back if it wins, so bet near even odds.')}
     <div class="bins">${inp('b',c.bl||(c.pieces>1?'Each bonus bet ($)':'Bonus amount ($)'),v.b)}</div>
-    ${conv?`<div class="bseg" role="group" aria-label="How to use it"><button type="button" data-bmode="hedge" aria-pressed="${v.mode==='hedge'}"><b>Lock in cash</b><span>Bet the other side too. Same cash whoever wins.</span></button><button type="button" data-bmode="straight" aria-pressed="${v.mode==='straight'}"><b>Just bet it</b><span>One long shot. Bigger payout, usually nothing.</span></button></div>`:''}
+    ${conv&&!c.noHedge?`<div class="bseg" role="group" aria-label="How to use it"><button type="button" data-bmode="hedge" aria-pressed="${v.mode==='hedge'}"><b>Lock in cash</b><span>Bet the other side too. Same cash whoever wins.</span></button><button type="button" data-bmode="straight" aria-pressed="${v.mode==='straight'}"><b>Just bet it</b><span>One long shot. Bigger payout, usually nothing.</span></button></div>`:''}
     <div class="bplan" id="bp-b"></div></section>
-  <label class="bin bcashin"><span>Cash you can put on the other side ($)</span><input type="number" min="0" step="50" inputmode="decimal" data-bf="cash" value="${+S.hcash||0}"></label>`;
+  ${c.noHedge?'':`<label class="bin bcashin"><span>Cash you can put on the other side ($)</span><input type="number" min="0" step="50" inputmode="decimal" data-bf="cash" value="${+S.hcash||0}"></label>`}`;
   return `<div id="bsteps">${h}</div>`;
 }
 function bStraight(book,B){
@@ -1351,7 +1351,7 @@ function betaHtml(parts){
     <h2 class="bq" tabindex="-1">${k.t}</h2><p class="bsub" style="margin-bottom:6px">${k.s}</p>
     <p class="bh">How to get the most out of it</p><ol class="bsteps">${k.tips.map(t=>`<li><span>${t}</span></li>`).join('')}</ol>${f}
 `}
-  if(sub==='bets'&&BPLAN[o.id]){
+  if(sub==='bets'&&BPLAN[o.id]){BPLAN[o.id].mode='straight';
     return top+back(`#beta-${o.id}`,esc(o.name))+`<p class="blabel">${esc(o.name).toUpperCase()} · WELCOME OFFER</p>
     <h2 class="bq" tabindex="-1">Here’s what to bet</h2><p class="bsub">${o.sum}</p>`+bStepsHtml(o,{...BPLAN[o.id],key:o.id})}
   if(sub==='other'){ // which kind of bonus
