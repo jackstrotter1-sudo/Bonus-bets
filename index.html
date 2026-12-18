@@ -1430,9 +1430,12 @@ function bStepsHtml(o,c){ // c: plan config plus key. The answer comes first; th
     ${bMore(c.key+'-b',`<div class="bins">${inp('b',c.bl||(c.pieces>1?'Each bonus bet ($)':'Bonus amount ($)'),v.b)}</div>
     ${conv?`<div class="bseg" role="group" aria-label="How to use it"><button type="button" data-bmode="hedge" aria-pressed="${v.mode==='hedge'}"><b>Lock in cash</b><span>Bet the other side too. Same cash whoever wins.</span></button><button type="button" data-bmode="straight" aria-pressed="${v.mode==='straight'}"><b>Just bet it</b><span>No other bet. You pick how risky below.</span></button></div>
     <div class="brisk" id="brisk"${v.mode==='straight'?'':' hidden'}>${bRiskHtml()}</div>`:''}
-    ${c.q?'':bCashHtml(false)}`)}</section>`;
+    ${conv?`<div class="bcashb">${bCashHtml(!bCashB(c,v.mode))}</div>`:c.q?'':bCashHtml(false)}`)}</section>`;
   return `<div id="bsteps">${h}</div>`;
 }
+// the cash limit under the bonus step shows only for Lock in cash, and only when step 1 isn't already showing it
+const bCashB=(c,mode)=>mode==='hedge'&&(!c.q||bQf(c)===0);
+function bCashSync(){if(!BCFG)return;const c=BCFG.c,el=$('beta').querySelector('.bcashb .bcashin');if(el){el.hidden=!bCashB(c,bVals(c).mode);if(!el.hidden)el.querySelectorAll('input[type=range]').forEach(rangeFill)}}
 function bCashHtml(hide){const v=+S.hcash||0,m=Math.max(5000,v);return `<label class="bin bcashin"${hide?' hidden':''}><span>Most cash I’ll put on the other side: <b class="bcv">$${v.toLocaleString()}</b></span><input type="range" min="0" max="${m}" step="50" data-bf="cash" value="${v}"></label>`}
 function bStraight(book,B){
   const out=[];
@@ -1580,7 +1583,7 @@ $('beta').addEventListener('click',e=>{
     save();const y=scrollY;betaShow(location.hash.slice(1));scrollTo(0,d.bsave?0:y);
     $('beta').querySelector(d.bsave?`[data-bdrop="${v}"]`:d.bdrop&&$('beta').querySelector(`[data-bsave="${v}"]`)?`[data-bsave="${v}"]`:'.bq')?.focus({preventScroll:true});return}
   if('bhb' in d){S.bhb=d.bhb;save();const box=t.closest('[id^="bp-"]')?.id;bFillAll();$('beta').querySelector(`#${box} [data-bhb="${d.bhb}"]`)?.focus({preventScroll:true});return}
-  if(d.bmode){bSet(BCFG.c.key).mode=d.bmode;save();$('beta').querySelectorAll('[data-bmode]').forEach(b=>b.setAttribute('aria-pressed',b===t));const rk=$('brisk');if(rk)rk.hidden=d.bmode!=='straight';bFillAll();return}
+  if(d.bmode){bSet(BCFG.c.key).mode=d.bmode;save();$('beta').querySelectorAll('[data-bmode]').forEach(b=>b.setAttribute('aria-pressed',b===t));const rk=$('brisk');if(rk)rk.hidden=d.bmode!=='straight';bCashSync();bFillAll();return}
   if(d.bnext){BC[d.bnext].idx++;bFill(d.bnext);$('beta').querySelector(`[data-bnext="${d.bnext}"]`)?.focus({preventScroll:true})}
 });
 
@@ -1613,7 +1616,7 @@ if(!S.migMode2){Object.values(S.bset||{}).forEach(x=>{if(x){delete x.mode;delete
 if(!S.migRisk2){S.minod=450;S.maxod=1000;S.migRisk2=1;save()} // start everyone on the riskiest setting once
 if(!S.migMode1){Object.values(S.bset||{}).forEach(x=>{if(x)delete x.mode});S.migMode1=1;save()} // reset earlier picks so the new no-hedge default shows
 $('beta').addEventListener('click',e=>{const b=e.target.closest('[data-bqon]');if(!b||!BCFG)return;bSet(BCFG.c.key).qf=+b.dataset.bqon;save();
-  $('beta').querySelectorAll('[data-bqon]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const cl=b.closest('.bstep').querySelector('.bcashin');if(cl)cl.hidden=b.dataset.bqon==='0';bFillAll()});
+  $('beta').querySelectorAll('[data-bqon]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const cl=b.closest('.bstep').querySelector('.bcashin');if(cl)cl.hidden=b.dataset.bqon==='0';bCashSync();bFillAll()});
 $('beta').addEventListener('input',e=>{if(e.target.dataset.bf)bInput(e);
   const v=e.target.dataset.bxnote;if(v){const i=v.indexOf('-'),x=bX(v.slice(0,i))[v.slice(i+1)];if(x){x.n=e.target.value.trim();save()}}});
 
