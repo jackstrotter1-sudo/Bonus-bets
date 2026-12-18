@@ -369,6 +369,8 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 .bseg button b{display:block;font-size:18px}.bseg button span{display:block;font-size:14px;color:var(--mute);line-height:1.3;margin-top:2px}
 .bseg button[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
 .bseg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.brisk{margin-top:16px}.bh2{font-size:16px;font-weight:700;margin:0 0 2px}.bnote2{font-size:14px;color:var(--mute);margin:8px 0 0}
+.bseg.brisk4{grid-template-columns:1fr 1fr;margin-top:8px}.brisk4 button{min-height:64px}.brisk4 button b{font-size:17px}
 .bplan{margin-top:14px;border:2px solid var(--acc);border-radius:16px;padding:16px 18px 18px;background:var(--bg)}
 .bres{font-size:19px;margin:0 0 14px;line-height:1.35}.bres b{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:34px;color:var(--acc);vertical-align:-3px}
 .bplan .bsteps li{font-size:19px}
@@ -425,9 +427,10 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
       <label for="amt">Bonus bet amount ($)</label><input id="amt" type="number" min="1" step="1" inputmode="decimal">
       <label>Books where you have a bonus</label><div id="bonusbooks"></div>
       <p class="note" style="margin:4px 0 0">bet365 isn't in the odds feed; use "Check a price by hand".</p>
-      <label>Odds range</label>
+      <label>How much risk?</label><div class="lockseg" id="riskpre" role="group" aria-label="How much risk" style="margin:0 0 8px"></div>
+      <label style="margin-top:6px">Or set your own odds range</label>
       <div class="two"><input id="minod" type="number" step="50" aria-label="Shortest odds"><input id="maxod" type="number" step="50" aria-label="Longest odds"></div>
-      <p class="note" style="margin:6px 0 0">Longer odds keep more on average but lose more often. +200 to +1000 is a good middle ground.</p>
+      <p class="note" style="margin:6px 0 0">Safer picks win more often but keep less of the bonus. Long shots keep more on average but usually lose.</p>
       <label for="hrs">Starts within</label><select id="hrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
     </div></details>
     <div><div class="pick" id="pick"></div><div id="bars"></div></div>
@@ -629,7 +632,7 @@ const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.pars
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const NAMES={fanduel:'FanDuel',draftkings:'DraftKings',betmgm:'BetMGM',williamhill_us:'Caesars',espnbet:'theScore Bet',fanatics:'Fanatics',betrivers:'BetRivers'};
-const S=Object.assign({amt:100,minod:200,maxod:1000,hrs:72,sport:'',bonus:['fanduel','draftkings'],
+const S=Object.assign({amt:100,minod:200,maxod:450,hrs:72,sport:'',bonus:['fanduel','draftkings'],
   rbook:'betmgm',rstake:1500,rcash:2500,rval:70,rhrs:72,hbooks:['fanduel','draftkings'],
   fstart:'',fstake:100,fmode:'both',ffc:100,frval:70,fhcash:1000,fhrs:72,fhbooks:['fanduel','draftkings','betmgm'],fdays:[],
   mgm:{first:0,lostAt:'',bb:[0,0,0,0,0]},
@@ -678,9 +681,10 @@ function bets(){
       }
     }
   }
-  return out.sort((x,y)=>y.keep-x.keep);
+  return riskSort(out);
 }
 function renderBonus(){
+  const rn=riskNow();$('riskpre').innerHTML=RISK.map(x=>`<button type="button" data-rk="${x.k}" aria-pressed="${rn?.k===x.k}" title="${x.w} · ${x.keep}">${x.t}</button>`).join('');
   const all=bets(),B=+S.amt||0;
   const bk=S.bonus.map(k=>NAMES[k]).filter(Boolean).join(', ')||'no books ticked';
   $('sumtxt').textContent=`$${S.amt||0} bonus · ${bk} · ${fa(S.minod)} to ${fa(S.maxod)}`;
@@ -688,7 +692,7 @@ function renderBonus(){
   if(!all.length){$('pick').innerHTML=`<p class="big" style="font-size:40px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${D.at?'Widen the odds range or time window, or tick another book.':'Tap Update odds.'}</p>`;$('bars').innerHTML=''}
   else{const t=all[0],t2=all.find(x=>x.e!==t.e);
   const who=x=>x.n==='Draw'?'A tie (draw)':`${esc(x.n)} to win`;
-  const odds1=p=>{const n=Math.round(1/p);return n<=1?'wins more often than not':`wins about 1 in ${n} times`};
+  const odds1=winTxt;
   const card=(x,rank)=>`<div class="bcard"><span class="rank">${rank}</span><span class="who">${who(x)}</span><span class="where">Use your bonus bet at <b>${NAMES[x.k]}</b> · odds ${fa(x.a)}</span><span class="note">${esc(x.e.s)} · ${esc(x.e.g)} · ${esc(tm(x.e.t))}</span><span class="money">Pays ${$$(x.pay)} if it wins · ${odds1(x.p)} · worth about ${$$(x.keep)} on average</span></div>`;
   $('pick').innerHTML=`<h2 class="sub">Bet on these</h2><div class="best2">${card(t,'Best bet')}${t2?card(t2,'Next best'):''}</div>
   <p class="newbie">A bonus bet is a free bet: if it wins you keep the winnings, and if it loses you’re out nothing. Long shots like these get the most out of it. Have two bonus bets? Use one on each.</p>`;
@@ -712,6 +716,15 @@ function renderCheck(){
   $('cres').innerHTML=`Expected keep: <b>${$$(p[n]*(dec(a)-1)*B)}</b> on ${$$(B)} <span class="note">· ${pc(p[n])} win chance · pays ${$$(B*(dec(a)-1))}</span>`;
 }
 
+/* ---------- risk presets for bonus bets you don't hedge ---------- */
+const RISK=[{k:'safe',t:'Safer',w:'Wins about 6 in 10',keep:'keeps about 40%',lo:-200,hi:100},
+  {k:'bal',t:'Balanced',w:'Wins about 4 in 10',keep:'keeps about 55%',lo:100,hi:200},
+  {k:'bold',t:'Bolder',w:'Wins about 1 in 4',keep:'keeps about 70%',lo:200,hi:450},
+  {k:'long',t:'Long shot',w:'Wins about 1 in 8',keep:'keeps about 80%',lo:450,hi:1000}];
+const riskSort=l=>riskNow()?l.sort((x,y)=>y.p*dec(y.a??y.a1)-x.p*dec(x.a??x.a1)||y.keep-x.keep):l.sort((x,y)=>y.keep-x.keep);
+const winTxt=p=>p>=.4?`wins about ${Math.round(p*10)} in 10 times`:`wins about 1 in ${Math.round(1/p)} times`;
+const riskNow=()=>RISK.find(x=>+S.minod===x.lo&&+S.maxod===x.hi);
+function setRisk(k){const x=RISK.find(y=>y.k===k);if(!x)return;S.minod=x.lo;S.maxod=x.hi;if($('minod')){$('minod').value=x.lo;$('maxod').value=x.hi}save()}
 /* ---------- hedge size ---------- */
 // Full app: S.ff = how much of the even hedge to place on first / required bets (0–1, slider);
 // S.lock = how much to hedge bonus bets (1 full, 0.5 half, 0 none).
@@ -1357,7 +1370,7 @@ const bmoney=x=>(x<0?'−':'+')+'$'+Math.abs(Math.round(x)).toLocaleString();
 const bcash=x=>'$'+Math.round(Math.abs(x)).toLocaleString();
 function bSet(k){S.bset=S.bset||{};return S.bset[k]=S.bset[k]||{}}
 function bVals(c){const s=bSet(c.key),q=+(s.q??c.q)||0,when=s.when||c.when||'always';
-  const b=+(s.b??c.b??Math.round(q/(c.pieces||1)))||0;return{q,b,when,mode:c.kind==='credit'?'hedge':s.mode||(c.noHedge?'straight':c.mode||'hedge')}}
+  const b=+(s.b??c.b??Math.round(q/(c.pieces||1)))||0;return{q,b,when,mode:c.kind==='credit'?'hedge':s.mode||'straight'}} // bonus bets default to Just bet it
 function bStepsHtml(o,c){ // c: plan config plus key
   BCFG={o,c};const v=bVals(c),bk=esc(o.name),cur=c.cur||'bonus bets',n=c.pre||c.q?2:1;
   const num=(i,t,sub)=>`<div class="bsh"><i>${i}</i><div><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div></div>`;
@@ -1373,7 +1386,8 @@ function bStepsHtml(o,c){ // c: plan config plus key
   const conv=c.kind!=='credit';
   h+=`<section class="bstep">${num(n,conv?`Use your ${c.cur||'bonus bet'}`:'Use your credit',c.pieces>1?`You get ${c.pieces} bonus bets of about $${v.b.toLocaleString()} each. Use one per game.`:conv?'Only the winnings pay out, so longer odds keep more of it.':'The whole amount comes back if it wins, so bet near even odds.')}
     <div class="bins">${inp('b',c.bl||(c.pieces>1?'Each bonus bet ($)':'Bonus amount ($)'),v.b)}</div>
-    ${conv?`<div class="bseg" role="group" aria-label="How to use it"><button type="button" data-bmode="hedge" aria-pressed="${v.mode==='hedge'}"><b>Lock in cash</b><span>Bet the other side too. Same cash whoever wins.</span></button><button type="button" data-bmode="straight" aria-pressed="${v.mode==='straight'}"><b>Just bet it</b><span>One long shot. Bigger payout, usually nothing.</span></button></div>`:''}
+    ${conv?`<div class="bseg" role="group" aria-label="How to use it"><button type="button" data-bmode="hedge" aria-pressed="${v.mode==='hedge'}"><b>Lock in cash</b><span>Bet the other side too. Same cash whoever wins.</span></button><button type="button" data-bmode="straight" aria-pressed="${v.mode==='straight'}"><b>Just bet it</b><span>No other bet. You pick how risky below.</span></button></div>
+    <div class="brisk" id="brisk"${v.mode==='straight'?'':' hidden'}><p class="bh2">How much risk?</p><div class="bseg brisk4" role="group" aria-label="How much risk">${RISK.map(x=>`<button type="button" data-brisk="${x.k}" aria-pressed="${riskNow()?.k===x.k}"><b>${x.t}</b><span>${x.w} · ${x.keep}</span></button>`).join('')}</div>${riskNow()?'':`<p class="bnote2">Using your own odds range, ${fa(+S.minod)} to ${fa(+S.maxod)}. Tap one to switch.</p>`}</div>`:''}
     <div class="bplan" id="bp-b"></div></section>
   ${c.q?'':bCashHtml(false)}`;
   return `<div id="bsteps">${h}</div>`;
@@ -1384,7 +1398,7 @@ function bStraight(book,B){
   for(const e of upcoming(+S.hrs||72)){const sd=sidesOf(e);if(sd.length<2)continue;const p=fair(e);
     for(const n of sd){const g=gPrice(e,n,book);if(!g||p[n]==null||g.a<S.minod||g.a>S.maxod)continue;
       const d=dec(g.a);out.push({e,n,a1:g.a,est:g.est,typed:g.typed,p:p[n],pay:B*(d-1),keep:p[n]*(d-1)*B})}}
-  return out.sort((x,y)=>y.keep-x.keep);
+  return riskSort(out);
 }
 function bFillAll(){if(!BCFG||!$('bsteps'))return;$('bsteps').querySelectorAll('input[type=range]').forEach(rangeFill);const{o,c}=BCFG,v=bVals(c),book=bkey(o);
   const bn={book,qual:v.q,amt:c.q?(c.pieces>1?v.q:v.b):v.b,when:v.when,minq:'-200'},r=hRate(book);
@@ -1406,7 +1420,7 @@ function bFill(sid){
     box.innerHTML=`<p class="bres">Best bet for your <b>$${B.toLocaleString()}</b> bonus bet</p>
     <ol class="bsteps"><li><span>At <b>${bk}</b>, bet your $${B.toLocaleString()} bonus bet on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li></ol>${game}
     <div class="bouts"><div class="up"><span>If ${esc(t.n)} win</span><b>${bmoney(t.pay)}</b><small>cash</small></div><div><span>If they lose</span><b>$0</b><small>costs you nothing</small></div></div>
-    <p class="bwhy">Wins about ${n1<=1?'more often than not':`1 in ${n1} times`}. Worth about ${bcash(t.keep)} on average.</p>${odds}${more}`;return}
+    <p class="bwhy">${(w=>w[0].toUpperCase()+w.slice(1))(winTxt(t.p))}. Worth about ${bcash(t.keep)} on average.</p>${odds}${more}`;return}
   const xf=hCalc(c.kind,c.bn,t.a1,t.d2,c.r),hn=NAMES[t.hb]||t.hb,bf=sid==='q'&&(bSet(BCFG.c.key).qf??1)===0?0:1,x=hAdj(xf,t.d2,bf);
   if(xf.H<=0){box.innerHTML=`<p class="bempty">At ${fa(t.a1)} this game doesn’t work for a hedge.</p>${odds}${hbs}${more}`;return}
   const cash=+S.hcash||0,minq=hNum(c.bn.minq);
@@ -1511,7 +1525,7 @@ $('beta').addEventListener('click',e=>{
     save();const y=scrollY;betaShow(location.hash.slice(1));scrollTo(0,y);
     $('beta').querySelector(d.bsave?`[data-bdrop="${v}"]`:d.bdrop&&$('beta').querySelector(`[data-bsave="${v}"]`)?`[data-bsave="${v}"]`:'.bq')?.focus({preventScroll:true});return}
   if('bhb' in d){S.bhb=d.bhb;save();const box=t.closest('[id^="bp-"]')?.id;bFillAll();$('beta').querySelector(`#${box} [data-bhb="${d.bhb}"]`)?.focus({preventScroll:true});return}
-  if(d.bmode){bSet(BCFG.c.key).mode=d.bmode;save();$('beta').querySelectorAll('[data-bmode]').forEach(b=>b.setAttribute('aria-pressed',b===t));bFillAll();return}
+  if(d.bmode){bSet(BCFG.c.key).mode=d.bmode;save();$('beta').querySelectorAll('[data-bmode]').forEach(b=>b.setAttribute('aria-pressed',b===t));const rk=$('brisk');if(rk)rk.hidden=d.bmode!=='straight';bFillAll();return}
   if(d.bnext){BC[d.bnext].idx++;bFill(d.bnext);$('beta').querySelector(`[data-bnext="${d.bnext}"]`)?.focus({preventScroll:true})}
 });
 
@@ -1525,6 +1539,9 @@ const bInput=e=>{const t=e.target,f=t.dataset.bf;
       if(c.kind==='straight'){const d=dec(v),B=+c.bn.amt||0;x.pay=B*(d-1);x.keep=x.p*(d-1)*B}
       const sid=t.dataset.bodds;bFill(sid);const i=$('beta').querySelector(`[data-bodds="${sid}"]`);if(i){i.focus({preventScroll:true});i.setSelectionRange?.(i.value.length,i.value.length)}}}};
 $('beta').addEventListener('change',e=>{if(e.target.dataset.bodds)bInput(e)});
+$('beta').addEventListener('click',e=>{const b=e.target.closest('[data-brisk]');if(!b)return;setRisk(b.dataset.brisk);
+  $('beta').querySelectorAll('[data-brisk]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('beta').querySelector('.bnote2')?.remove();if(BC.b)BC.b.idx=0;bFillAll()});
+if(!S.migMode1){Object.values(S.bset||{}).forEach(x=>{if(x)delete x.mode});S.migMode1=1;save()} // reset earlier picks so the new no-hedge default shows
 $('beta').addEventListener('click',e=>{const b=e.target.closest('[data-bqon]');if(!b||!BCFG)return;bSet(BCFG.c.key).qf=+b.dataset.bqon;save();
   $('beta').querySelectorAll('[data-bqon]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const cl=b.closest('.bstep').querySelector('.bcashin');if(cl)cl.hidden=b.dataset.bqon==='0';bFillAll()});
 $('beta').addEventListener('input',e=>{if(e.target.dataset.bf)bInput(e);
@@ -1577,6 +1594,7 @@ $('fstart').addEventListener('change',e=>{S.fstart=e.target.value;save();render(
 $('fmode').onchange=e=>{S.fmode=e.target.value;save();render()};
 $('fhbooks').addEventListener('change',e=>{const k=e.target.dataset.fb;if(!k)return;S.fhbooks=e.target.checked?[...S.fhbooks,k]:S.fhbooks.filter(x=>x!==k);save();render()});
 $('fdays').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=+b.dataset.d;S.fdays=Array.from({length:10},(_,j)=>S.fdays[j]||0);S.fdays[i]=(S.fdays[i]+1)%3;save();renderDays()});
+$('riskpre').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;setRisk(b.dataset.rk);render()});
 $('sportf').onchange=e=>{S.sport=e.target.value;save();render()};
 $('bonusbooks').addEventListener('change',e=>{const k=e.target.dataset.bb;if(!k)return;S.bonus=e.target.checked?[...S.bonus,k]:S.bonus.filter(x=>x!==k);save();render()});
 $('hbooks').addEventListener('change',e=>{const k=e.target.dataset.hb;if(!k)return;S.hbooks=e.target.checked?[...S.hbooks,k]:S.hbooks.filter(x=>x!==k);save();render()});
