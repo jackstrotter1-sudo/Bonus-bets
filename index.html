@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#141110">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#141110;--mute:#6b6461;--line:#e6e1de;--panel:#f7f4f2;--acc:#e63c12;--accs:#ffe3d9;--good:#0f7a4a}
-@media(prefers-color-scheme:dark){:root{--bg:#120d0b;--ink:#f3ede9;--mute:#a99f99;--line:#2e2522;--panel:#1b1411;--acc:#ff6a3d;--accs:#3a1a10;--good:#4cc98d}}
+:root{color-scheme:light dark;--bg:#fff;--ink:#141110;--mute:#6b6461;--line:#e6e1de;--panel:#f7f4f2;--acc:#c4320e;--accs:#ffe3d9;--good:#0f7a4a;--onacc:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#120d0b;--ink:#f3ede9;--mute:#a99f99;--line:#2e2522;--panel:#1b1411;--acc:#ff6a3d;--accs:#3a1a10;--good:#4cc98d;--onacc:#120d0b}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
@@ -24,7 +24,7 @@ h1,h2,.big{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;letter-
 h1{font-size:clamp(34px,5vw,50px)}h2{font-size:28px;margin-bottom:12px}
 .lede{color:var(--mute);margin:8px 0 0;max-width:62ch}
 .status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:12px}.status b{color:var(--ink)}
-.upbtn{font:600 14px "Instrument Sans",sans-serif;border:0;border-radius:20px;padding:7px 14px;min-height:36px;background:var(--acc);color:#fff;cursor:pointer}
+.upbtn{font:600 14px "Instrument Sans",sans-serif;border:0;border-radius:20px;padding:10px 16px;min-height:44px;background:var(--acc);color:var(--onacc);cursor:pointer}
 .upbtn:disabled{opacity:.6;cursor:default}
 .upbox{margin-top:12px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:14px 16px;max-width:620px}
 .upbox p{margin:0 0 8px;font-size:15px}.upbox ol{margin:0 0 10px;padding-left:20px;font-size:14px;color:var(--mute)}
@@ -131,8 +131,8 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--ac
 .pbsw::-webkit-scrollbar{display:none}
 .pbsw button{flex:none;text-align:left;font:600 15px "Instrument Sans",system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--bg);color:var(--ink);cursor:pointer;line-height:1.2}
 .pbsw button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
-.pbsw button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.pbsw button[aria-selected=true] small{color:#fff;opacity:.85}
+.pbsw button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.pbsw button[aria-selected=true] small{color:var(--onacc);opacity:.85}
 /* ---------- Hedge tab ---------- */
 .hbs{display:grid;gap:22px}
 .hb{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
@@ -167,7 +167,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--ac
 .onext .who{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:34px;line-height:1.02;letter-spacing:-.01em}
 .onext .nx{font-size:16px;line-height:1.35}
 .onext .why{font-size:14px;color:var(--mute)}
-.onext .btn{align-self:flex-start;margin-top:8px;border-radius:20px;background:var(--acc);border-color:var(--acc);color:#fff}
+.onext .btn{align-self:flex-start;margin-top:8px;border-radius:20px;background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .otools{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin:20px 0 12px}
 .otools .grow{flex:1 1 0}
 .osort{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:0}
@@ -267,23 +267,23 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--ac
 .bet .res small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
 .bet .res.pos{color:var(--good)}.bet .res.neg{color:var(--acc)}.bet .res.wait{color:var(--mute);font-weight:600;font-size:14px}
 .bet .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
-.mini{font:600 13px "Instrument Sans",system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:5px 11px;min-height:34px;cursor:pointer}
+.mini{font:600 13px "Instrument Sans",system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;padding:8px 14px;min-height:44px;cursor:pointer}
 .mini.armed{border-color:var(--acc);color:var(--acc)}
-.linkbtn{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--acc);font-weight:600;cursor:pointer;text-decoration:underline}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--acc);font-weight:600;cursor:pointer;text-decoration:underline;min-height:44px}
 main>.band:first-child{padding-top:4px}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}}
 /* ---------- Simple mode (beta) ---------- */
 .betago{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;margin-top:16px;text-align:left;font:inherit;color:var(--ink);background:var(--accs);border:2px solid var(--acc);border-radius:14px;padding:12px 16px;cursor:pointer;min-height:64px}
 .betago b{display:block;font-size:17px}.betago span{flex:1;font-size:14px;color:var(--mute);line-height:1.35}
-.betago .bgt{flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:10px;padding:2px 8px;letter-spacing:.04em}
+.betago .bgt{flex:none;font-size:12px;font-weight:700;color:var(--onacc);background:var(--acc);border-radius:10px;padding:2px 8px;letter-spacing:.04em}
 .betago .arr{flex:none;font-size:24px;color:var(--acc);font-weight:700}
 body.beta-on>*:not(#beta):not(script){display:none!important}
 #beta{min-height:100vh;padding:max(14px,env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 48px max(5vw,16px,env(safe-area-inset-left,0px))}
 .bwrap{max-width:720px;margin:0 auto}
-#bupd{margin:-10px 0 18px}#bupd .status{margin-top:0;font-size:15px}#bupd .upbtn{font-size:15px;min-height:40px;padding:8px 16px}
+#bupd{margin:-10px 0 18px}#bupd .status{margin-top:0;font-size:15px}#bupd .upbtn{font-size:15px;min-height:44px;padding:10px 18px}#keyslink{display:inline-flex;align-items:center;min-height:44px;color:var(--mute);font-size:14px}
 .btop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
-.btag{font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:10px;padding:3px 9px;letter-spacing:.05em}
-.bexit{font:600 14px "Instrument Sans",system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:8px 14px;min-height:40px;cursor:pointer}
+.btag{font-size:12px;font-weight:700;color:var(--onacc);background:var(--acc);border-radius:10px;padding:3px 9px;letter-spacing:.05em}
+.bexit{font:600 14px "Instrument Sans",system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:22px;padding:10px 16px;min-height:44px;cursor:pointer}
 .bback{display:inline-flex;align-items:center;gap:6px;font:600 17px "Instrument Sans",system-ui,sans-serif;border:0;background:none;color:var(--acc);padding:8px 0;min-height:44px;cursor:pointer;margin-bottom:6px}
 .bq{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:clamp(38px,8vw,60px);line-height:1;letter-spacing:-.02em;margin:0}
 .bq:focus{outline:none}
@@ -307,7 +307,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 .bhd.x{color:var(--acc);margin-top:6px}
 .btile.xtra{border-color:var(--acc);box-shadow:0 0 0 2px var(--accs)}
 .btile.xtra .bgo b{color:var(--ink)}
-.bxb{display:inline-block;align-self:flex-start;background:var(--acc);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:4px}
+.bxb{display:inline-block;align-self:flex-start;background:var(--acc);color:var(--onacc);font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:4px}
 .bsave{border:2px solid var(--acc);border-radius:16px;padding:14px 16px;margin:22px 0 4px;background:var(--accs)}
 .bsave label{display:block;font-weight:700;font-size:17px;margin-bottom:8px}
 .bsave input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -324,7 +324,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 .bsteps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;font-size:18px;line-height:1.4}
 .bsteps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:16px}
 .bfine{margin:18px 0 0;padding:14px 16px 14px 34px;background:var(--panel);border-radius:12px;font-size:15px;color:var(--mute);display:grid;gap:6px}
-.bbig{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;font:700 19px "Instrument Sans",system-ui,sans-serif;border-radius:16px;padding:16px 20px;min-height:68px;cursor:pointer;margin-top:14px;border:2px solid var(--acc);background:var(--acc);color:#fff}
+.bbig{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;font:700 19px "Instrument Sans",system-ui,sans-serif;border-radius:16px;padding:16px 20px;min-height:68px;cursor:pointer;margin-top:14px;border:2px solid var(--acc);background:var(--acc);color:var(--onacc)}
 .bbig small{display:block;font-weight:500;font-size:14px;opacity:.85;margin-top:2px}
 .bbig.alt{background:var(--bg);color:var(--ink);border-color:var(--ink)}
 .bbig.alt small{color:var(--mute);opacity:1}
@@ -350,7 +350,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 .bmap .bkind q{color:var(--mute)}
 .bstep{margin-top:24px;border-top:2px solid var(--ink);padding-top:16px}
 .bsh{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
-.bsh i{font-style:normal;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
+.bsh i{font-style:normal;width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:800;font-size:19px}
 .bsh b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:28px;line-height:1.1}
 .bsh span{display:block;font-size:16px;color:var(--mute);line-height:1.4;margin-top:4px}
 .bins{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 0}
@@ -387,6 +387,34 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 .bnext{margin-top:14px;font:600 16px "Instrument Sans",system-ui,sans-serif;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:24px;padding:10px 18px;min-height:46px;cursor:pointer}
 .bempty{font-size:17px;margin:0}
 .bwarn{background:var(--accs);border:2px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600;margin:12px 0 0}
+.bmeta{font-size:14px!important;font-weight:600;color:var(--ink)!important;margin-top:4px}
+.btile.used .bmeta{color:var(--mute)!important}
+.bmore{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.bmore>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 16px;font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+.bmore>summary::-webkit-details-marker{display:none}
+.bmore>summary small{flex:1;font-weight:500;font-size:14px;color:var(--mute);text-align:right}
+.bmore>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.bmore[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.bmore>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:14px}
+.bmore>div{padding:0 16px 18px}
+.bmore>div>.bins:first-child{margin-top:0}
+.bhbd{margin-top:12px}.bhbd>summary{font-size:15px;min-height:48px}.bhbd .bhbs{margin-top:0}
+.bstick{position:sticky;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.btoast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 18px;font-size:16px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.btoast button{flex:none;font:700 16px "Instrument Sans",system-ui,sans-serif;color:var(--bg);background:transparent;border:2px solid var(--bg);border-radius:10px;min-height:44px;padding:6px 16px;cursor:pointer}
+.bodds label{flex:1 1 100%}
+.bor{display:flex;align-items:stretch;gap:8px}
+.bsign{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.bsign button{font:700 22px "Instrument Sans",system-ui,sans-serif;min-width:48px;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;padding:0 10px}
+.bsign button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bsign button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.bodds small.bad{color:var(--acc);font-weight:700;font-size:14px}
+.brs input[type=range]{height:44px;margin-top:4px}
+.brl{display:flex;justify-content:space-between;gap:4px;margin:0 -6px}
+.brl button{font:600 14px "Instrument Sans",system-ui,sans-serif;color:var(--mute);background:none;border:0;min-height:44px;padding:4px 6px;cursor:pointer}
+.brl button[aria-pressed=true]{color:var(--acc);font-weight:800}
+.brl button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:8px}
+.brw{font-size:16px;margin:2px 0 0}.brw b{color:var(--acc)}
 @media(max-width:420px){.bseg,.bouts{grid-template-columns:1fr}}
 </style>
 </head>
@@ -395,7 +423,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 <div class="band"><div class="wrap">
   <h1>Bonus bet finder</h1>
   <i id="updhome" hidden></i><div id="updock">
-  <div class="status"><span id="status">Loading odds…</span><button class="upbtn" id="upbtn" type="button">Update odds</button><a href="#" id="keyslink" style="color:var(--mute);font-size:13px">Update settings</a></div>
+  <div class="status"><span id="status">Loading odds…</span><button class="upbtn" id="upbtn" type="button">Update odds</button><a href="#" id="keyslink">Update settings</a></div>
   <div class="upbox" id="upbox" hidden>
     <div id="upsetup">
       <p><b>Instant updates.</b> Paste your Odds API key and odds refresh on this device in a few seconds. Add a second key if you have one; the app switches when the first runs out.</p>
@@ -454,7 +482,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
   <h2>Check a price by hand</h2>
   <p class="note" style="margin-top:-6px">For a book the feed doesn't carry, like bet365. Pick the game and side, type that book's odds, and see what the bonus is worth there.</p>
   <label for="cg">Game</label><select id="cg"></select>
-  <div class="two"><div><label for="cs">Side</label><select id="cs"></select></div><div><label for="co">Odds there</label><input id="co" inputmode="numeric" placeholder="+350"></div></div>
+  <div class="two"><div><label for="cs">Side</label><select id="cs"></select></div><div><label for="co">Odds there</label><input id="co" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="+350 or −110"></div></div>
   <div class="result" id="cres"></div>
 </div></div>
 </main>
@@ -632,7 +660,7 @@ const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.pars
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const NAMES={fanduel:'FanDuel',draftkings:'DraftKings',betmgm:'BetMGM',williamhill_us:'Caesars',espnbet:'theScore Bet',fanatics:'Fanatics',betrivers:'BetRivers'};
-const S=Object.assign({amt:100,minod:200,maxod:450,hrs:72,sport:'',bonus:['fanduel','draftkings'],
+const S=Object.assign({amt:100,minod:450,maxod:1000,hrs:72,sport:'',bonus:['fanduel','draftkings'],
   rbook:'betmgm',rstake:1500,rcash:2500,rval:70,rhrs:72,hbooks:['fanduel','draftkings'],
   fstart:'',fstake:100,fmode:'both',ffc:100,frval:70,fhcash:1000,fhrs:72,fhbooks:['fanduel','draftkings','betmgm'],fdays:[],
   mgm:{first:0,lostAt:'',bb:[0,0,0,0,0]},
@@ -711,7 +739,8 @@ function renderCheck(){
   const e=ev[+$('cg').value||0],sv=$('cs').value;
   if(!e){$('cs').innerHTML='';$('cres').textContent='';return}
   const p=fair(e);$('cs').innerHTML=Object.keys(p).map(n=>`<option${n===sv?' selected':''}>${esc(n)}</option>`).join('');
-  const a=Number($('co').value.trim().replace('+','')),n=$('cs').value,B=+S.amt||0;
+  const ct=$('co').value.trim().replace(/[−–—]/g,'-'),a=Number(ct.replace(/^\+/,'')),n=$('cs').value,B=+S.amt||0;
+  if(ct&&/^\d/.test(ct)&&a>=100){$('cres').innerHTML=`<span class="note"><b>Add + or − in front, like −110.</b> Fair odds for ${esc(n)}: <b>${amer(1/p[n])}</b>.</span>`;return}
   if(!(a>=100||a<=-100)){$('cres').innerHTML=`<span class="note">Fair odds for ${esc(n)}: <b>${amer(1/p[n])}</b>. Anything longer than that is a good price.</span>`;return}
   $('cres').innerHTML=`Expected keep: <b>${$$(p[n]*(dec(a)-1)*B)}</b> on ${$$(B)} <span class="note">· ${pc(p[n])} win chance · pays ${$$(B*(dec(a)-1))}</span>`;
 }
@@ -721,7 +750,7 @@ const RISK=[{k:'safe',t:'Safer',w:'Wins about 6 in 10',keep:'keeps about 40%',lo
   {k:'bal',t:'Balanced',w:'Wins about 4 in 10',keep:'keeps about 55%',lo:100,hi:200},
   {k:'bold',t:'Bolder',w:'Wins about 1 in 4',keep:'keeps about 70%',lo:200,hi:450},
   {k:'long',t:'Long shot',w:'Wins about 1 in 8',keep:'keeps about 80%',lo:450,hi:1000}];
-const riskSort=l=>riskNow()?l.sort((x,y)=>y.p*dec(y.a??y.a1)-x.p*dec(x.a??x.a1)||y.keep-x.keep):l.sort((x,y)=>y.keep-x.keep);
+const riskSort=l=>l.sort((x,y)=>y.keep-x.keep||y.p-x.p); // highest expected value first
 const winTxt=p=>p>=.4?`wins about ${Math.round(p*10)} in 10 times`:`wins about 1 in ${Math.round(1/p)} times`;
 const riskNow=()=>RISK.find(x=>+S.minod===x.lo&&+S.maxod===x.hi);
 function setRisk(k){const x=RISK.find(y=>y.k===k);if(!x)return;S.minod=x.lo;S.maxod=x.hi;if($('minod')){$('minod').value=x.lo;$('maxod').value=x.hi}save()}
@@ -1371,7 +1400,16 @@ const bcash=x=>'$'+Math.round(Math.abs(x)).toLocaleString();
 function bSet(k){S.bset=S.bset||{};return S.bset[k]=S.bset[k]||{}}
 function bVals(c){const s=bSet(c.key),q=+(s.q??c.q)||0,when=s.when||c.when||'always';
   const b=+(s.b??c.b??Math.round(q/(c.pieces||1)))||0;return{q,b,when,mode:c.kind==='credit'?'hedge':s.mode||'straight'}} // bonus bets default to Just bet it
-function bStepsHtml(o,c){ // c: plan config plus key
+const BOPEN={}; // which "Change the numbers" folds are open, kept while you move around
+const bMore=(id,inner)=>`<details class="bmore" data-bmore="${id}"${BOPEN[id]?' open':''}><summary>Change the numbers<small data-bsum="${id}"></small></summary><div>${inner}</div></details>`;
+const bRiskIdx=()=>{const r=riskNow();if(r)return RISK.indexOf(r);let k=0;RISK.forEach((x,i)=>{if(+S.minod>=x.lo)k=i});return k};
+function bRiskHtml(){const r=riskNow(),i=bRiskIdx(),x=RISK[i];
+  return `<p class="bh2" id="brh">How much risk?</p>
+  <div class="brs"><input type="range" min="0" max="${RISK.length-1}" step="1" value="${i}" data-brs="1" aria-labelledby="brh" aria-valuetext="${r?`${r.t}: ${r.w}, ${r.keep}`:'Your own odds range'}">
+  <div class="brl">${RISK.map((y,k)=>`<button type="button" data-brisk="${y.k}" aria-pressed="${r?.k===y.k}">${y.t}</button>`).join('')}</div></div>
+  <p class="brw" id="brw">${r?`<b>${r.t}.</b> ${r.w[0]}${r.w.slice(1)} · ${r.keep} of the bonus on average`:`Using your own odds range, ${fa(+S.minod)} to ${fa(+S.maxod)}. Move the slider to switch.`}</p>`}
+function bRiskSync(){const b=$('brisk');if(!b)return;b.innerHTML=bRiskHtml();b.querySelectorAll('input[type=range]').forEach(rangeFill)}
+function bStepsHtml(o,c){ // c: plan config plus key. The answer comes first; the settings sit under one fold.
   BCFG={o,c};const v=bVals(c),bk=esc(o.name),cur=c.cur||'bonus bets',n=c.pre||c.q?2:1;
   const num=(i,t,sub)=>`<div class="bsh"><i>${i}</i><div><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div></div>`;
   const inp=(f,l,val)=>`<label class="bin"><span>${l}</span><input type="number" min="1" step="5" inputmode="decimal" data-bf="${f}" value="${val}"></label>`;
@@ -1379,17 +1417,17 @@ function bStepsHtml(o,c){ // c: plan config plus key
   if(c.pre)h+=`<section class="bstep">${num(1,'Unlock it',`Bet $${c.pre} on any game at ${bk}. Win or lose, that unlocks the bonus.`)}</section>`;
   if(c.q){const sub=c.when==='lose'||v.when==='lose'?`If it loses, you get it back as ${cur}.`:v.when==='win'?'If it wins, you get the bonus.':`Win or lose, you get the same amount in ${cur}.`;
     h+=`<section class="bstep">${num(1,c.daily?'Today’s bet':c.ql?'The bet they ask for':'Your first bet',c.daily?`${sub} Do this once a day for ${c.daily} days; only your first bet each day counts.`:sub)}
-    <div class="bins">${inp('q',c.ql||`How much ($)`,v.q)}${c.askWhen?`<div class="bwhen bw2">${[['always','Bonus comes win or lose'],['lose','Only if my bet loses'],['win','Only if my bet wins']].map(([k,l])=>`<label><input type="radio" name="bwhen" data-bf="when" value="${k}"${v.when===k?' checked':''}>${l}</label>`).join('')}</div>`:''}</div>
+    <div class="bplan" id="bp-q"></div>
+    ${bMore(c.key+'-q',`<div class="bins">${inp('q',c.ql||`How much ($)`,v.q)}${c.askWhen?`<div class="bwhen bw2">${[['always','Bonus comes win or lose'],['lose','Only if my bet loses'],['win','Only if my bet wins']].map(([k,l])=>`<label><input type="radio" name="bwhen" data-bf="when" value="${k}"${v.when===k?' checked':''}>${l}</label>`).join('')}</div>`:''}</div>
     <div class="bseg b2" role="group" aria-label="Bet the other side?"><button type="button" data-bqon="1" aria-pressed="${(bSet(c.key).qf??1)!==0}"><b>Hedge it</b><span>Bet the other side too, so you come out about the same either way.</span></button><button type="button" data-bqon="0" aria-pressed="${(bSet(c.key).qf??1)===0}"><b>Don’t hedge</b><span>Just this bet. More upside, more risk.</span></button></div>
-    ${bCashHtml((bSet(c.key).qf??1)===0)}
-    <div class="bplan" id="bp-q"></div></section>`}
+    ${bCashHtml((bSet(c.key).qf??1)===0)}`)}</section>`}
   const conv=c.kind!=='credit';
   h+=`<section class="bstep">${num(n,conv?`Use your ${c.cur||'bonus bet'}`:'Use your credit',c.pieces>1?`You get ${c.pieces} bonus bets of about $${v.b.toLocaleString()} each. Use one per game.`:conv?'Only the winnings pay out, so longer odds keep more of it.':'The whole amount comes back if it wins, so bet near even odds.')}
-    <div class="bins">${inp('b',c.bl||(c.pieces>1?'Each bonus bet ($)':'Bonus amount ($)'),v.b)}</div>
+    <div class="bplan" id="bp-b"></div>
+    ${bMore(c.key+'-b',`<div class="bins">${inp('b',c.bl||(c.pieces>1?'Each bonus bet ($)':'Bonus amount ($)'),v.b)}</div>
     ${conv?`<div class="bseg" role="group" aria-label="How to use it"><button type="button" data-bmode="hedge" aria-pressed="${v.mode==='hedge'}"><b>Lock in cash</b><span>Bet the other side too. Same cash whoever wins.</span></button><button type="button" data-bmode="straight" aria-pressed="${v.mode==='straight'}"><b>Just bet it</b><span>No other bet. You pick how risky below.</span></button></div>
-    <div class="brisk" id="brisk"${v.mode==='straight'?'':' hidden'}><p class="bh2">How much risk?</p><div class="bseg brisk4" role="group" aria-label="How much risk">${RISK.map(x=>`<button type="button" data-brisk="${x.k}" aria-pressed="${riskNow()?.k===x.k}"><b>${x.t}</b><span>${x.w} · ${x.keep}</span></button>`).join('')}</div>${riskNow()?'':`<p class="bnote2">Using your own odds range, ${fa(+S.minod)} to ${fa(+S.maxod)}. Tap one to switch.</p>`}</div>`:''}
-    <div class="bplan" id="bp-b"></div></section>
-  ${c.q?'':bCashHtml(false)}`;
+    <div class="brisk" id="brisk"${v.mode==='straight'?'':' hidden'}>${bRiskHtml()}</div>`:''}
+    ${c.q?'':bCashHtml(false)}`)}</section>`;
   return `<div id="bsteps">${h}</div>`;
 }
 function bCashHtml(hide){const v=+S.hcash||0,m=Math.max(5000,v);return `<label class="bin bcashin"${hide?' hidden':''}><span>Most cash I’ll put on the other side: <b class="bcv">$${v.toLocaleString()}</b></span><input type="range" min="0" max="${m}" step="50" data-bf="cash" value="${v}"></label>`}
@@ -1401,6 +1439,9 @@ function bStraight(book,B){
   return riskSort(out);
 }
 function bFillAll(){if(!BCFG||!$('bsteps'))return;$('bsteps').querySelectorAll('input[type=range]').forEach(rangeFill);const{o,c}=BCFG,v=bVals(c),book=bkey(o);
+  const cash=(+S.hcash||0).toLocaleString(),qoff0=(bSet(c.key).qf??1)===0,sm=$('bsteps').querySelectorAll('[data-bsum]');
+  sm.forEach(x=>{x.textContent=x.dataset.bsum.endsWith('-q')?`$${v.q.toLocaleString()} bet · ${qoff0?'no hedge':`hedge, up to $${cash}`}`
+    :`$${v.b.toLocaleString()} ${c.kind==='credit'?'credit':'bonus'} · ${c.kind==='credit'||v.mode!=='straight'?`lock in cash${c.q?'':`, up to $${cash}`}`:(riskNow()?.t||'your own range')}`});
   const bn={book,qual:v.q,amt:c.q?(c.pieces>1?v.q:v.b):v.b,when:v.when,minq:'-200'},r=hRate(book);
   const bonusBn={book,amt:v.b};
   const hb=S.bhb&&S.bhb!==book?S.bhb:undefined;
@@ -1409,13 +1450,16 @@ function bFillAll(){if(!BCFG||!$('bsteps'))return;$('bsteps').querySelectorAll('
   BC.b.list=BC.b.kind==='straight'?bStraight(book,v.b):hList(BC.b.kind,bonusBn,r,hb);bFill('b')}
 function bFill(sid){
   const box=$('bp-'+sid),c=BC[sid];if(!box||!c)return;const bk=esc(BOOKN[c.book]||c.book),B=+c.bn.amt||0,Q=+c.bn.qual||0;
-  const pick=S.bhb&&S.bhb!==c.book?S.bhb:'',hbs=c.kind==='straight'?'':`<div class="bhbs" role="group" aria-label="Where to place the other-side bet"><span>Place the other-side bet at</span>
-    <button type="button" data-bhb="" aria-pressed="${!pick}">Best price</button>${LIVE().filter(([k])=>k!=='pinnacle'&&k!==c.book).map(([k,n])=>`<button type="button" data-bhb="${k}" aria-pressed="${pick===k}">${esc(n)}</button>`).join('')}</div>`;
-  if(!c.list.length&&pick&&D.at){box.innerHTML=`<p class="bempty">No game works with ${esc(NAMES[pick]||pick)} for the other side right now. Pick another sportsbook, or more cash below.</p>${hbs}`;return}
-  if(!c.list.length){box.innerHTML=`<p class="bempty">${!D.at?'Odds haven’t loaded yet. Try again in a minute.':c.kind==='straight'?'No game fits right now. Check back after the odds update.':'No game fits right now. Try a smaller amount, or more cash for the other side below.'}</p>`;return}
+  const pick=S.bhb&&S.bhb!==c.book?S.bhb:'',none=!c.list.length&&pick&&D.at;
+  const hbs=c.kind==='straight'?'':`<details class="bmore bhbd" data-bmore="hb-${sid}"${BOPEN['hb-'+sid]||none?' open':''}><summary>Other-side bet at ${pick?esc(NAMES[pick]||pick):'the best price'}<small>${pick?'Change':'Use a different sportsbook'}</small></summary><div><div class="bhbs" role="group" aria-label="Where to place the other-side bet">
+    <button type="button" data-bhb="" aria-pressed="${!pick}">Best price</button>${LIVE().filter(([k])=>k!=='pinnacle'&&k!==c.book).map(([k,n])=>`<button type="button" data-bhb="${k}" aria-pressed="${pick===k}">${esc(n)}</button>`).join('')}</div></div></details>`;
+  if(none){box.innerHTML=`<p class="bempty">No game works with ${esc(NAMES[pick]||pick)} for the other side right now. Pick another sportsbook, or raise your cash under Change the numbers.</p>${hbs}`;return}
+  if(!c.list.length){box.innerHTML=`<p class="bempty">${!D.at?'Odds haven’t loaded yet. Try again in a minute.':c.kind==='straight'?'No game fits right now. Check back after the odds update, or move the risk slider.':'No game fits right now. Try a smaller amount, or more cash for the other side under Change the numbers.'}</p>`;return}
   const t=c.list[c.idx%c.list.length],more=c.list.length>1?`<button type="button" class="bnext" data-bnext="${sid}">Show a different game</button>`:'';
-  const game=`<p class="bgame">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</p>`;
-  const odds=`<label class="bodds"><span>${bk}’s odds for ${esc(t.n)}</span><input type="text" inputmode="numeric" autocomplete="off" data-bodds="${sid}" value="${fa(t.a1)}"><small>${t.typed?'Using the price you typed.':t.est?`Estimated from other apps. Type the price you see in ${bk}.`:`From ${bk}. Check it before you bet.`}</small></label>`;
+  const old=D.at&&Date.now()-new Date(D.at)>ODDS_OLD?`These odds are from ${esc(tm(D.at))}, ${ago(D.at)}.`:'',soon=t.e.t-Date.now()<36e5?'This game starts within the hour.':'';
+  const game=`<p class="bgame">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</p>${old||soon?`<p class="bwarn">${[old,soon].filter(Boolean).join(' ')} Check the price in the app before you bet.</p>`:''}`;
+  const sg=t.a1<0?'-':'+';
+  const odds=`<div class="bodds"><label for="bo-${sid}">${bk}’s odds for ${esc(t.n)}</label><span class="bor"><span class="bsign" role="group" aria-label="Plus or minus odds"><button type="button" data-bsign="${sid}:+" aria-pressed="${sg==='+'}" aria-label="Plus">+</button><button type="button" data-bsign="${sid}:-" aria-pressed="${sg==='-'}" aria-label="Minus">−</button></span><input id="bo-${sid}" type="text" inputmode="numeric" autocomplete="off" data-bodds="${sid}" value="${Math.abs(t.a1)}"></span><small data-boddsn="${sid}">${t.typed?'Using the price you typed.':t.est?`Estimated from other apps. Type the price you see in ${bk}, and tap + or − to match.`:`From ${bk}. Check it before you bet.`}</small></div>`;
   if(c.kind==='straight'){const n1=Math.round(1/t.p);
     box.innerHTML=`<p class="bres">Best bet for your <b>$${B.toLocaleString()}</b> bonus bet</p>
     <ol class="bsteps"><li><span>At <b>${bk}</b>, bet your $${B.toLocaleString()} bonus bet on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li></ol>${game}
@@ -1424,7 +1468,7 @@ function bFill(sid){
   const xf=hCalc(c.kind,c.bn,t.a1,t.d2,c.r),hn=NAMES[t.hb]||t.hb,bf=sid==='q'&&(bSet(BCFG.c.key).qf??1)===0?0:1,x=hAdj(xf,t.d2,bf);
   if(xf.H<=0){box.innerHTML=`<p class="bempty">At ${fa(t.a1)} this game doesn’t work for a hedge.</p>${odds}${hbs}${more}`;return}
   const cash=+S.hcash||0,minq=hNum(c.bn.minq);
-  const warn=x.H>cash?`<p class="bwarn">That other-side bet is more than the $${cash.toLocaleString()} cash you set below. Raise it, or tap Show a different game.</p>`
+  const warn=x.H>cash?`<p class="bwarn">That other-side bet is more than the $${cash.toLocaleString()} cash you set. Raise it under Change the numbers, or tap Show a different game.</p>`
     :c.kind==='qual'&&t.a1<minq?`<p class="bwarn">This bet usually needs odds of ${fa(minq)} or longer to count. Tap Show a different game.</p>`:'';
   let what,head,A,Bt,aSub='cash',bSub='cash';
   if(c.kind==='qual'){const bA=c.bn.when==='win'?c.r*B:0,bB=c.bn.when==='lose'?c.r*B:0,ca=x.winA-bA,cb=x.winB-bB,plus=`plus $${B.toLocaleString()} in ${BCFG.c.cur||'bonus bets'}`;
@@ -1446,12 +1490,15 @@ function betaHtml(parts){
   const top=`<div class="btop"><span class="btag">SIMPLE MODE</span><button type="button" class="bexit" data-bexit="1">Full app</button></div><div id="bupd"></div>`;
   const [id,sub,kind]=parts,o=id&&OFFERS.find(x=>x.id===id);
   if(!o){ // start screen
-    const all=bOffers(),xs=all.filter(o=>bXn(o.id)),open=all.filter(o=>!bUsed(o)&&!bXn(o.id)),done=all.filter(o=>bUsed(o)&&!bXn(o.id));
+    const all=bOffers(),xs=all.filter(o=>bXn(o.id)),done=all.filter(o=>bUsed(o)&&!bXn(o.id));
+    const endk=o=>{if(!o.end)return 1e5;const d=oleft(o.end);return d<0?2e5:d}; // soonest end first; no date, then past dates, last
+    const open=all.filter(o=>!bUsed(o)&&!bXn(o.id)).sort((a,b)=>endk(a)-endk(b));
+    const meta=o=>{const d=o.end?oleft(o.end):null;return `Worth about ${orng(o.v)}${d==null||d<0?'':d===0?' · ends today':` · ends ${omd(o.end)}`}`};
     const tile=o=>{const u=bUsed(o),n=bXn(o.id),va=o.st.length===1?` (${o.st[0]==='VA'?'Virginia':o.st[0]} only)`:'';
-      return `<div class="btile${n?' xtra':u?' used':''}"><button type="button" class="bgo" data-bbook="${o.id}">${n?`<em class="bxb">${n===1?'Extra offer saved':n+' extra offers saved'}</em>`:''}<b>${esc(o.name)}</b><span>${n?esc(bXline(o.id)):esc(BHEAD[o.id]||o.sum)+va}</span></button>
+      return `<div class="btile${n?' xtra':u?' used':''}"><button type="button" class="bgo" data-bbook="${o.id}">${n?`<em class="bxb">${n===1?'Extra offer saved':n+' extra offers saved'}</em>`:''}<b>${esc(o.name)}</b><span>${n?esc(bXline(o.id)):esc(BHEAD[o.id]||o.sum)+va}</span>${n?'':`<span class="bmeta">${meta(o)}</span>`}</button>
       <button type="button" class="bus" data-bused="${o.id}" aria-pressed="${u}" aria-label="I’ve used ${esc(o.name)}"><i></i>${u?'Used':'Used it?'}</button></div>`};
     return top+`<h2 class="bq" tabindex="-1">What service are you on?</h2>
-    <p class="bsub">Tap your sportsbook to see what to do. Tick the circle on any you’ve already used. Got an extra offer? Save it from “I got a different bonus”.</p>
+    <p class="bsub">Tap your sportsbook to see exactly what to do.</p>
     ${xs.length?`<p class="bhd x">EXTRA OFFERS WAITING</p><div class="bgrid">${xs.map(tile).join('')}</div>${open.length?'<p class="bhd">NOT USED YET</p>':''}`:''}
     <div class="bgrid">${open.map(tile).join('')}</div>
     ${done.length?`<p class="bhd">ALREADY USED · ${done.length} of ${all.length}</p><div class="bgrid">${done.map(tile).join('')}</div>`:''}`}
@@ -1463,8 +1510,8 @@ function betaHtml(parts){
     else f=`<button type="button" class="bbig alt" data-bnav="#beta-${o.id}-other">Pick a different kind of bonus<small>Back to the list</small></button>`;
     return top+back(`#beta-${o.id}-other`,'Kinds of bonus')+`<p class="blabel">${esc(o.name).toUpperCase()} · OTHER BONUS</p>
     <h2 class="bq" tabindex="-1">${k.t}</h2><p class="bsub" style="margin-bottom:6px">${k.s}</p>
-    ${bSaveHtml(o,kind)}<p class="bh">How to get the most out of it</p><ol class="bsteps">${k.tips.map(t=>`<li><span>${t}</span></li>`).join('')}</ol>${f}
-`}
+    ${bX(o.id)[kind]?bSaveHtml(o,kind):''}<p class="bh">How to get the most out of it</p><ol class="bsteps">${k.tips.map(t=>`<li><span>${t}</span></li>`).join('')}</ol>${f}
+    ${bX(o.id)[kind]?'':bSaveHtml(o,kind)}`}
   if(sub==='bets'&&BPLAN[o.id]){BPLAN[o.id].mode='straight';
     return top+back(`#beta-${o.id}`,esc(o.name))+`<p class="blabel">${esc(o.name).toUpperCase()} · WELCOME OFFER</p>
     <h2 class="bq" tabindex="-1">Here’s what to bet</h2><p class="bsub">${o.sum}</p>`+bStepsHtml(o,{...BPLAN[o.id],key:o.id})}
@@ -1477,8 +1524,8 @@ function betaHtml(parts){
   const u=bUsed(o),end=o.end?oleft(o.end):null;
   const facts=[`Worth about ${orng(o.v)}`,`${o.cl} to start`,o.x!=='Check the app'?`Bonus lasts ${o.x}`:'',o.st.length===1?`${o.st[0]==='VA'?'Virginia':o.st[0]} only`:''].filter(Boolean).map(t=>`<span>${t}</span>`);
   if(end!=null)facts.push(end<0?`<span class="hot">Was set to end ${omd(o.end)}. Check the app</span>`:`<span class="${end<=21?'hot':''}">${end===0?'Ends today':end<=21?`Ends ${omd(o.end)} · ${end} day${end===1?'':'s'} left`:`Ends ${omd(o.end)}`}</span>`);
-  const tool=BPLAN[o.id]?`<button type="button" class="bbig" data-bnav="#beta-${o.id}-bets">Show me what to bet<small>The exact bets for today’s games</small></button>`
-    :o.id==='caesars'?`<button type="button" class="bbig" data-bnav="#beta-caesars-other-pboost">How to use the boosts<small>Where to put your double-winnings bets</small></button>`:'';
+  const tool=BPLAN[o.id]?`<button type="button" class="bbig bstick" data-bnav="#beta-${o.id}-bets">Show me what to bet<small>The exact bets for today’s games</small></button>`
+    :o.id==='caesars'?`<button type="button" class="bbig bstick" data-bnav="#beta-caesars-other-pboost">How to use the boosts<small>Where to put your double-winnings bets</small></button>`:'';
   const other=`<button type="button" class="bbig alt" data-bnav="#beta-${o.id}-other">I got a different bonus<small>Not the welcome offer? Tap here and I’ll show you how to use it.</small></button>`;
   const xk=Object.keys(bX(o.id)).filter(k=>BK[k]);
   const saved=xk.length?`<p class="bhd x">YOUR SAVED EXTRA OFFER${xk.length>1?'S':''}</p><div class="bgrid">${xk.map(k=>`<div class="btile xtra"><button type="button" class="bgo" data-bnav="#beta-${o.id}-other-${k}"><b>${BK[k].t}</b><span>${esc(bX(o.id)[k].n||'Tap to see how to use it')}</span></button>
@@ -1507,22 +1554,27 @@ function betaShow(h){
   const parts=h.split('-').slice(1).filter(Boolean),o=parts[0]&&OFFERS.find(x=>x.id===parts[0]);
   BCFG=null;document.body.classList.add('beta-on');$('beta').hidden=false;updHome();
   $('beta').innerHTML=`<div class="bwrap">${o&&parts[1]==='other'&&parts[2]==='unsure'?betaUnsure(o):betaHtml(parts)}</div>`;
-  $('bupd')?.append($('updock'));bFillAll();
+  $('bupd')?.append($('updock'));renderStatus();bFillAll();
 }
 function betaFocus(){scrollTo(0,0);$('beta').querySelector('.bq')?.focus({preventScroll:true})}
-function betaHide(){updHome();document.body.classList.remove('beta-on');$('beta').hidden=true;$('beta').innerHTML=''}
+function betaHide(){updHome();document.body.classList.remove('beta-on');$('beta').hidden=true;$('beta').innerHTML='';renderStatus()}
 $('betago').onclick=()=>{BETA_LAST=TAB==='play'?(S.play||'betmgm'):TAB;betaGo('#beta')};
 $('beta').addEventListener('click',e=>{
-  const t=e.target.closest('[data-bexit],[data-bnav],[data-bbook],[data-bused],[data-bmode],[data-bnext],[data-bsave],[data-bdrop],[data-bhb]');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('[data-bexit],[data-bnav],[data-bbook],[data-bused],[data-bundo],[data-bsign],[data-bmode],[data-bnext],[data-bsave],[data-bdrop],[data-bhb]');if(!t)return;const d=t.dataset;
   if(d.bexit)return betaGo('#'+BETA_LAST);
   if(d.bnav)return betaGo(d.bnav);
   if(d.bbook)return betaGo('#beta-'+d.bbook);
-  if(d.bused){const o=OFFERS.find(x=>x.id===d.bused);S.bused=S.bused||{};S.bused[o.id]=!bUsed(o);save();betaShow('beta');
-    $('beta').querySelector(`[data-bused="${o.id}"]`)?.focus({preventScroll:true});return}
+  if(d.bused){const o=OFFERS.find(x=>x.id===d.bused);S.bused=S.bused||{};const had=o.id in S.bused,prev=S.bused[o.id],now=!bUsed(o);S.bused[o.id]=now;save();betaShow('beta');
+    $('beta').querySelector(`[data-bused="${o.id}"]`)?.focus({preventScroll:true});bToast(o,now,had,prev);return}
+  if(d.bundo){const u=BUNDO;bToastOff();if(!u)return;S.bused=S.bused||{};if(u.had)S.bused[u.id]=u.prev;else delete S.bused[u.id];save();betaShow('beta');
+    $('beta').querySelector(`[data-bused="${u.id}"]`)?.focus({preventScroll:true});return}
+  if(d.bsign){const[sid,sg]=d.bsign.split(':'),i=$('beta').querySelector(`[data-bodds="${sid}"]`);if(!i)return;
+    const a=Math.abs(Number(i.value.trim().replace(/^[+\-−–]/,'')));if(a>=100)return bSetOdds(sid,sg==='-'?-a:a,`[data-bsign="${d.bsign}"]`);
+    $('beta').querySelectorAll(`[data-bsign^="${sid}:"]`).forEach(b=>b.setAttribute('aria-pressed',String(b===t)));return}
   if(d.bsave||d.bdrop){const v=d.bsave||d.bdrop,i=v.indexOf('-'),id=v.slice(0,i),k=v.slice(i+1);S.bextra=S.bextra||{};
     if(d.bsave){const n=($('beta').querySelector('[data-bxnote]')?.value||'').trim();(S.bextra[id]=S.bextra[id]||{})[k]={n,t:Date.now()}}
     else if(S.bextra[id]){delete S.bextra[id][k];if(!Object.keys(S.bextra[id]).length)delete S.bextra[id]}
-    save();const y=scrollY;betaShow(location.hash.slice(1));scrollTo(0,y);
+    save();const y=scrollY;betaShow(location.hash.slice(1));scrollTo(0,d.bsave?0:y);
     $('beta').querySelector(d.bsave?`[data-bdrop="${v}"]`:d.bdrop&&$('beta').querySelector(`[data-bsave="${v}"]`)?`[data-bsave="${v}"]`:'.bq')?.focus({preventScroll:true});return}
   if('bhb' in d){S.bhb=d.bhb;save();const box=t.closest('[id^="bp-"]')?.id;bFillAll();$('beta').querySelector(`#${box} [data-bhb="${d.bhb}"]`)?.focus({preventScroll:true});return}
   if(d.bmode){bSet(BCFG.c.key).mode=d.bmode;save();$('beta').querySelectorAll('[data-bmode]').forEach(b=>b.setAttribute('aria-pressed',b===t));const rk=$('brisk');if(rk)rk.hidden=d.bmode!=='straight';bFillAll();return}
@@ -1534,13 +1586,26 @@ const bInput=e=>{const t=e.target,f=t.dataset.bf;
     else{const st=bSet(BCFG.c.key),v=f==='when'?t.value:t.value===''?undefined:+t.value;if(v===undefined)delete st[f];else st[f]=v;if(f==='q'&&BCFG.c.b==null)delete st.b;
       if(f==='q'&&BCFG.c.b==null)$('beta').querySelector('[data-bf="b"]').value=bVals(BCFG.c).b}
     save();bFillAll();return}
-  if(t.dataset.bodds){const c=BC[t.dataset.bodds],x=c.list[c.idx%c.list.length],v=Number(t.value.trim().replace(/^\+/,'').replace('−','-'));
-    if(v>=100||v<=-100){x.a1=v;x.est=false;x.typed=true;HOV[hkey(c.book,x.e,x.n)]=v;
-      if(c.kind==='straight'){const d=dec(v),B=+c.bn.amt||0;x.pay=B*(d-1);x.keep=x.p*(d-1)*B}
-      const sid=t.dataset.bodds;bFill(sid);const i=$('beta').querySelector(`[data-bodds="${sid}"]`);if(i){i.focus({preventScroll:true});i.setSelectionRange?.(i.value.length,i.value.length)}}}};
+  if(t.dataset.bodds){const sid=t.dataset.bodds,raw=t.value.trim().replace(/[−–—]/g,'-'),signed=/^[+-]/.test(raw),a=Math.abs(Number(raw.replace(/^[+-]/,'')));
+    const on=$('beta').querySelector(`[data-bsign^="${sid}:"][aria-pressed="true"]`),neg=signed?raw[0]==='-':on?.dataset.bsign.endsWith('-');
+    if(!(a>=100)){const n=$('beta').querySelector(`[data-boddsn="${sid}"]`);if(n){n.textContent='Odds are 100 or more, like 150 or 110. Tap + or − to match the app.';n.className='bad'}return}
+    bSetOdds(sid,neg?-a:a,`[data-bodds="${sid}"]`)}};
+function bSetOdds(sid,v,focus){const c=BC[sid];if(!c||!c.list.length)return;const x=c.list[c.idx%c.list.length];
+  x.a1=v;x.est=false;x.typed=true;HOV[hkey(c.book,x.e,x.n)]=v;
+  if(c.kind==='straight'){const d=dec(v),B=+c.bn.amt||0;x.pay=B*(d-1);x.keep=x.p*(d-1)*B}
+  bFill(sid);const i=$('beta').querySelector(focus);if(i){i.focus({preventScroll:true});if(i.tagName==='INPUT')i.setSelectionRange?.(i.value.length,i.value.length)}}
+let BUNDO=null,BUNDOT=0;
+function bToastOff(){clearTimeout(BUNDOT);BUNDO=null;$('beta').querySelector('.btoast')?.remove()}
+function bToast(o,now,had,prev){bToastOff();BUNDO={id:o.id,had,prev};
+  $('beta').insertAdjacentHTML('beforeend',`<div class="btoast" role="status"><span>${now?`Marked ${esc(o.name)} as used`:`Moved ${esc(o.name)} back to not used`}</span><button type="button" data-bundo="1">Undo</button></div>`);
+  BUNDOT=setTimeout(bToastOff,6000)}
 $('beta').addEventListener('change',e=>{if(e.target.dataset.bodds)bInput(e)});
-$('beta').addEventListener('click',e=>{const b=e.target.closest('[data-brisk]');if(!b)return;setRisk(b.dataset.brisk);
-  $('beta').querySelectorAll('[data-brisk]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('beta').querySelector('.bnote2')?.remove();if(BC.b)BC.b.idx=0;bFillAll()});
+$('beta').addEventListener('click',e=>{const b=e.target.closest('[data-brisk]');if(!b)return;setRisk(b.dataset.brisk);bRiskSync();if(BC.b)BC.b.idx=0;bFillAll();$('beta').querySelector(`[data-brisk="${b.dataset.brisk}"]`)?.focus({preventScroll:true})});
+$('beta').addEventListener('input',e=>{if(!e.target.dataset.brs)return;const x=RISK[+e.target.value];if(!x)return;setRisk(x.k);
+  const w=$('brw'),r=riskNow();if(w)w.innerHTML=`<b>${x.t}.</b> ${x.w} · ${x.keep} of the bonus on average`;e.target.setAttribute('aria-valuetext',`${x.t}: ${x.w}, ${x.keep}`);
+  $('beta').querySelectorAll('[data-brisk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.brisk===x.k)));rangeFill(e.target);if(BC.b)BC.b.idx=0;bFillAll()});
+$('beta').addEventListener('toggle',e=>{const k=e.target.dataset?.bmore;if(k)BOPEN[k]=e.target.open},true);
+if(!S.migRisk2){S.minod=450;S.maxod=1000;S.migRisk2=1;save()} // start everyone on the riskiest setting once
 if(!S.migMode1){Object.values(S.bset||{}).forEach(x=>{if(x)delete x.mode});S.migMode1=1;save()} // reset earlier picks so the new no-hedge default shows
 $('beta').addEventListener('click',e=>{const b=e.target.closest('[data-bqon]');if(!b||!BCFG)return;bSet(BCFG.c.key).qf=+b.dataset.bqon;save();
   $('beta').querySelectorAll('[data-bqon]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const cl=b.closest('.bstep').querySelector('.bcashin');if(cl)cl.hidden=b.dataset.bqon==='0';bFillAll()});
@@ -1548,8 +1613,13 @@ $('beta').addEventListener('input',e=>{if(e.target.dataset.bf)bInput(e);
   const v=e.target.dataset.bxnote;if(v){const i=v.indexOf('-'),x=bX(v.slice(0,i))[v.slice(i+1)];if(x){x.n=e.target.value.trim();save()}}});
 
 /* ---------- shared ---------- */
-function renderStatus(){
-  $('status').innerHTML=(D.at?`Odds updated <b>${esc(tm(D.at))}</b>`:'No odds yet')+(D.left!=null?` · ${esc(D.left)} credits left`:'');
+const ODDS_OLD=24*36e5; // the odds update once a day; older than this gets a warning
+function ago(t){const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4)),h=Math.round(m/60),d=Math.round(m/1440);
+  return m<1?'just now':m<60?`${m} minute${m===1?'':'s'} ago`:m<1440?`${h} hour${h===1?'':'s'} ago`:`${d} day${d===1?'':'s'} ago`}
+const myDevice=()=>{try{return !!(OKEYS.length||TOKEN)}catch(e){return false}}; // only a device with keys saved can update the odds
+function renderStatus(){const mine=myDevice(),simple=document.body.classList.contains('beta-on');
+  $('status').innerHTML=(D.at?`Odds from <b>${esc(tm(D.at))}</b>, ${ago(D.at)}`:'No odds yet')+(mine&&D.left!=null?` · ${esc(D.left)} credits left`:'');
+  $('upbtn').hidden=!mine;$('keyslink').hidden=!mine&&simple;
 }
 function render(){renderStatus();renderLockRows();if(TAB==='play'){renderPbSw();if(PBX(S.play)?.kind==='daily')renderFan();else renderRefund()}else if(TAB==='offers')renderOffers();else if(TAB==='hedge')renderHedge();else renderBonus();if(document.body.classList.contains('beta-on'))bFillAll()}
 let TAB='bonus';
