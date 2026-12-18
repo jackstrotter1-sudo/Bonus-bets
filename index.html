@@ -409,14 +409,10 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 .bsign button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .bsign button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .bodds small.bad{color:var(--acc);font-weight:700;font-size:14px}
-.brs input[type=range]{height:44px;margin-top:4px}
-.brl{display:flex;justify-content:space-between;gap:4px;margin:0 -6px}
-.brl button{font:600 14px "Instrument Sans",system-ui,sans-serif;color:var(--mute);background:none;border:0;min-height:44px;padding:4px 6px;cursor:pointer}
-.brl button[aria-pressed=true]{color:var(--acc);font-weight:800}
-.brl button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:8px}
+.brsl{margin-top:12px}.brtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.brtop label{font-size:16px;font-weight:600;color:var(--ink);margin:0}
+.brtop b{font:800 22px "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--acc)}.brsl input[type=range]{height:44px;margin-top:2px}
+.brends{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);margin-top:2px}
 .brw{font-size:16px;margin:2px 0 0}
-.brod{display:grid;gap:8px;margin-top:6px}.brodr{display:flex;align-items:center;gap:12px}.brodl{width:5.2em;font-size:16px;font-weight:600;flex:none}
-.brod input{width:6em;font:600 18px "Instrument Sans",system-ui,sans-serif;padding:0 12px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .brhint{font-size:14px;color:var(--mute);margin:6px 0 0}.brw b{color:var(--acc)}
 @media(max-width:420px){.bseg,.bouts{grid-template-columns:1fr}}
 </style>
@@ -458,8 +454,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
       <label for="amt">Bonus bet amount ($)</label><input id="amt" type="number" min="1" step="1" inputmode="decimal">
       <label>Books where you have a bonus</label><div id="bonusbooks"></div>
       <p class="note" style="margin:4px 0 0">bet365 isn't in the odds feed; use "Check a price by hand".</p>
-      <label>How much risk?</label><div class="lockseg" id="riskpre" role="group" aria-label="How much risk" style="margin:0 0 8px"></div>
-      <label style="margin-top:6px">Or set your own odds range</label>
+      <label style="margin-top:6px">Odds range, shortest to longest</label>
       <div class="two"><input id="minod" type="number" step="50" aria-label="Shortest odds"><input id="maxod" type="number" step="50" aria-label="Longest odds"></div>
       <p class="note" style="margin:6px 0 0">Safer picks win more often but keep less of the bonus. Long shots keep more on average but usually lose.</p>
       <label for="hrs">Starts within</label><select id="hrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
@@ -715,7 +710,7 @@ function bets(){
   return riskSort(out);
 }
 function renderBonus(){
-  const rn=riskNow();$('riskpre').innerHTML=RISK.map(x=>`<button type="button" data-rk="${x.k}" aria-pressed="${rn?.k===x.k}" title="${x.w} · ${x.keep}">${x.t}</button>`).join('');
+
   const all=bets(),B=+S.amt||0;
   const bk=S.bonus.map(k=>NAMES[k]).filter(Boolean).join(', ')||'no books ticked';
   $('sumtxt').textContent=`$${S.amt||0} bonus · ${bk} · ${fa(S.minod)} to ${fa(S.maxod)}`;
@@ -1407,15 +1402,15 @@ function bVals(c){const s=bSet(c.key),q=+(s.q??c.q)||0,when=s.when||c.when||'alw
   const b=+(s.b??c.b??Math.round(q/(c.pieces||1)))||0;return{q,b,when,mode:c.kind==='credit'?'hedge':s.mode||(bBig(c)?'hedge':'straight')}}
 const BOPEN={}; // which "Change the numbers" folds are open, kept while you move around
 const bMore=(id,inner)=>`<details class="bmore" data-bmore="${id}"${BOPEN[id]?' open':''}><summary>Change the numbers<small data-bsum="${id}"></small></summary><div>${inner}</div></details>`;
-const bRiskIdx=()=>{const r=riskNow();if(r)return RISK.indexOf(r);let k=0;RISK.forEach((x,i)=>{if(+S.minod>=x.lo)k=i});return k};
-function bRiskHtml(){const r=riskNow(),i=bRiskIdx(),x=RISK[i];
-  return `<p class="bh2" id="brh">How much risk?</p>
-  <div class="brs"><input type="range" min="0" max="${RISK.length-1}" step="1" value="${i}" data-brs="1" aria-labelledby="brh" aria-valuetext="${r?`${r.t}: ${r.w}, ${r.keep}`:'Your own odds range'}">
-  <div class="brl">${RISK.map((y,k)=>`<button type="button" data-brisk="${y.k}" aria-pressed="${r?.k===y.k}">${y.t}</button>`).join('')}</div></div>
-  <p class="brw" id="brw">${r?`<b>${r.t}.</b> ${r.w[0]}${r.w.slice(1)} · ${r.keep} of the bonus on average`:`Using your own odds range, ${fa(+S.minod)} to ${fa(+S.maxod)}. Move the slider to switch.`}</p>
-  <p class="bh2" style="margin-top:14px">Or type the exact odds</p>
-  <div class="brod">${[['minod','Shortest'],['maxod','Longest']].map(([k,l])=>{const v=+S[k],sg=v<0?'-':'+';return `<div class="brodr"><span class="brodl">${l}</span><span class="bor"><span class="bsign" role="group" aria-label="${l} odds, plus or minus"><button type="button" data-brsg="${k}:+" aria-pressed="${sg==='+'}" aria-label="Plus">+</button><button type="button" data-brsg="${k}:-" aria-pressed="${sg==='-'}" aria-label="Minus">−</button></span><input type="text" inputmode="numeric" autocomplete="off" data-brod="${k}" value="${Math.abs(v)}" aria-label="${l} odds"></span></div>`}).join('')}</div>
-  <p class="brhint">Picks stay between these. The slider fills them in for you.</p>`}
+const ODL=[-500,-400,-300,-250,-200,-175,-150,-130,-115,100,110,120,130,140,150,160,175,190,200,225,250,275,300,350,400,450,500,600,700,800,900,1000,1200,1500];
+const oIdx=v=>{let k=0,d=1e9;ODL.forEach((x,i)=>{const e=Math.abs(dec(x)-dec(+v));if(e<d){d=e;k=i}});return k};
+const oWin=()=>{const lo=dec(+S.minod),hi=dec(+S.maxod),w=d=>winTxt(.96/d).replace(/^wins about | times$/g,''),k=d=>Math.round((d-1)/d*.93*20)*5;
+  const a=w(lo),b=w(hi);return `Picks win about <b>${a===b?a:`${a} to ${b}`}</b> times and keep about <b>${k(lo)===k(hi)?k(lo):`${k(lo)}–${k(hi)}`}%</b> of the bonus on average.`};
+function bRiskHtml(){
+  return `<p class="bh2">How much risk?</p><p class="brw" id="brw">${oWin()}</p>
+  ${[['minod','Shortest odds'],['maxod','Longest odds']].map(([k,l])=>`<div class="brsl"><div class="brtop"><label for="brsl-${k}">${l}</label><b data-brv="${k}">${fa(+S[k])}</b></div>
+  <input id="brsl-${k}" type="range" min="0" max="${ODL.length-1}" step="1" value="${oIdx(S[k])}" data-brsl="${k}" aria-valuetext="${fa(+S[k])}"></div>`).join('')}
+  <div class="brends"><span>← Safer, wins more</span><span>Bigger payout →</span></div>`}
 function bRiskSync(){const b=$('brisk');if(!b)return;b.innerHTML=bRiskHtml();b.querySelectorAll('input[type=range]').forEach(rangeFill)}
 function bStepsHtml(o,c){ // c: plan config plus key. The answer comes first; the settings sit under one fold.
   BCFG={o,c};const v=bVals(c),bk=esc(o.name),cur=c.cur||'bonus bets',n=c.pre||c.q?2:1;
@@ -1449,7 +1444,7 @@ function bStraight(book,B){
 function bFillAll(){if(!BCFG||!$('bsteps'))return;$('bsteps').querySelectorAll('input[type=range]').forEach(rangeFill);const{o,c}=BCFG,v=bVals(c),book=bkey(o);
   const cash=(+S.hcash||0).toLocaleString(),qoff0=bQf(c)===0,sm=$('bsteps').querySelectorAll('[data-bsum]');
   sm.forEach(x=>{x.textContent=x.dataset.bsum.endsWith('-q')?`$${v.q.toLocaleString()} bet · ${qoff0?'no hedge':`hedge, up to $${cash}`}`
-    :`$${v.b.toLocaleString()} ${c.kind==='credit'?'credit':'bonus'} · ${c.kind==='credit'||v.mode!=='straight'?`lock in cash${c.q?'':`, up to $${cash}`}`:(riskNow()?.t||'your own range')}`});
+    :`$${v.b.toLocaleString()} ${c.kind==='credit'?'credit':'bonus'} · ${c.kind==='credit'||v.mode!=='straight'?`lock in cash${c.q?'':`, up to $${cash}`}`:`odds ${fa(+S.minod)} to ${fa(+S.maxod)}`}`});
   const bn={book,qual:v.q,amt:c.q?(c.pieces>1?v.q:v.b):v.b,when:v.when,minq:'-200'},r=hRate(book);
   const bonusBn={book,amt:v.b};
   const hb=S.bhb&&S.bhb!==book?S.bhb:undefined;
@@ -1608,23 +1603,11 @@ function bToast(o,now,had,prev){bToastOff();BUNDO={id:o.id,had,prev};
   $('beta').insertAdjacentHTML('beforeend',`<div class="btoast" role="status"><span>${now?`Marked ${esc(o.name)} as used`:`Moved ${esc(o.name)} back to not used`}</span><button type="button" data-bundo="1">Undo</button></div>`);
   BUNDOT=setTimeout(bToastOff,6000)}
 $('beta').addEventListener('change',e=>{if(e.target.dataset.bodds)bInput(e)});
-$('beta').addEventListener('click',e=>{const b=e.target.closest('[data-brisk]');if(!b)return;setRisk(b.dataset.brisk);bRiskSync();if(BC.b)BC.b.idx=0;bFillAll();$('beta').querySelector(`[data-brisk="${b.dataset.brisk}"]`)?.focus({preventScroll:true})});
-$('beta').addEventListener('input',e=>{if(!e.target.dataset.brs)return;const x=RISK[+e.target.value];if(!x)return;setRisk(x.k);
-  const w=$('brw'),r=riskNow();if(w)w.innerHTML=`<b>${x.t}.</b> ${x.w} · ${x.keep} of the bonus on average`;e.target.setAttribute('aria-valuetext',`${x.t}: ${x.w}, ${x.keep}`);
-  $('beta').querySelectorAll('[data-brisk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.brisk===x.k)));rangeFill(e.target);bOddsBoxes();if(BC.b)BC.b.idx=0;bFillAll()});
-function bOddsBoxes(){$('beta').querySelectorAll('[data-brod]').forEach(i=>{const k=i.dataset.brod;if(document.activeElement!==i)i.value=Math.abs(S[k])});
-  $('beta').querySelectorAll('[data-brsg]').forEach(b=>{const[k,g]=b.dataset.brsg.split(':');b.setAttribute('aria-pressed',String((+S[k]<0?'-':'+')===g))})}
-function bOdds(e,done,sg){const t=e.target,k=t.dataset.brod;if(!k)return;const raw=t.value.trim(),a=Math.abs(Math.round(+raw.replace(/^[+\-−–]/,'')));
-  if(!raw||!isFinite(a)||a<100){if(done)t.value=Math.abs(S[k]);return}
-  const neg=sg?sg==='-':/^[\-−–]/.test(raw)||(!/^\+/.test(raw)&&+S[k]<0);
-  S[k]=neg?-a:a;if($(k))$(k).value=S[k];if(done&&+S.minod>+S.maxod){const a=S.minod;S.minod=S.maxod;S.maxod=a;$('minod').value=S.minod;$('maxod').value=S.maxod}save();
-  const r=riskNow(),sl=$('beta').querySelector('[data-brs]'),w=$('brw');
-  $('beta').querySelectorAll('[data-brisk]').forEach(b=>b.setAttribute('aria-pressed',String(r?.k===b.dataset.brisk)));
-  if(sl){sl.value=bRiskIdx();rangeFill(sl)}
-  if(w)w.innerHTML=r?`<b>${r.t}.</b> ${r.w} · ${r.keep} of the bonus on average`:`Your own range: ${fa(+S.minod)} to ${fa(+S.maxod)}.`;
-  if(done)t.value=Math.abs(S[k]);bOddsBoxes();if(BC.b)BC.b.idx=0;bFillAll()}
-$('beta').addEventListener('click',e=>{const b=e.target.closest('[data-brsg]');if(!b)return;const[k,g]=b.dataset.brsg.split(':'),i=$('beta').querySelector(`[data-brod="${k}"]`);if(i)bOdds({target:i},1,g)});
-$('beta').addEventListener('input',e=>bOdds(e,0));$('beta').addEventListener('change',e=>bOdds(e,1));
+$('beta').addEventListener('input',e=>{const t=e.target,k=t.dataset.brsl;if(!k)return;const o=k==='minod'?'maxod':'minod';S[k]=ODL[+t.value];
+  if(dec(+S.minod)>dec(+S.maxod))S[o]=S[k]; // the two handles push each other
+  save();['minod','maxod'].forEach(x=>{const sl=$('beta').querySelector(`[data-brsl="${x}"]`),v=$('beta').querySelector(`[data-brv="${x}"]`);
+    if(sl){sl.value=oIdx(S[x]);sl.setAttribute('aria-valuetext',fa(+S[x]));rangeFill(sl)}if(v)v.textContent=fa(+S[x]);if($(x))$(x).value=S[x]});
+  const w=$('brw');if(w)w.innerHTML=oWin();if(BC.b)BC.b.idx=0;bFillAll()});
 $('beta').addEventListener('toggle',e=>{const k=e.target.dataset?.bmore;if(k)BOPEN[k]=e.target.open},true);
 if(!S.migMode2){Object.values(S.bset||{}).forEach(x=>{if(x){delete x.mode;delete x.qf}});S.migMode2=1;save()} // show the new hedge defaults once
 if(!S.migRisk2){S.minod=450;S.maxod=1000;S.migRisk2=1;save()} // start everyone on the riskiest setting once
@@ -1686,7 +1669,7 @@ $('fstart').addEventListener('change',e=>{S.fstart=e.target.value;save();render(
 $('fmode').onchange=e=>{S.fmode=e.target.value;save();render()};
 $('fhbooks').addEventListener('change',e=>{const k=e.target.dataset.fb;if(!k)return;S.fhbooks=e.target.checked?[...S.fhbooks,k]:S.fhbooks.filter(x=>x!==k);save();render()});
 $('fdays').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=+b.dataset.d;S.fdays=Array.from({length:10},(_,j)=>S.fdays[j]||0);S.fdays[i]=(S.fdays[i]+1)%3;save();renderDays()});
-$('riskpre').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;setRisk(b.dataset.rk);render()});
+
 $('sportf').onchange=e=>{S.sport=e.target.value;save();render()};
 $('bonusbooks').addEventListener('change',e=>{const k=e.target.dataset.bb;if(!k)return;S.bonus=e.target.checked?[...S.bonus,k]:S.bonus.filter(x=>x!==k);save();render()});
 $('hbooks').addEventListener('change',e=>{const k=e.target.dataset.hb;if(!k)return;S.hbooks=e.target.checked?[...S.hbooks,k]:S.hbooks.filter(x=>x!==k);save();render()});
