@@ -116,6 +116,7 @@ tr.hot td:last-child{color:var(--acc);font-weight:600}
 .hslide label{display:block;font-size:14px;color:var(--mute);margin:0 0 4px}.hslide label b{color:var(--ink);font-variant-numeric:tabular-nums}
 .hslide input[type=range]{width:100%;accent-color:var(--acc);padding:0;border:0;min-height:32px}
 .hticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.hctl{margin:0 0 14px}.hctl .lockseg{margin-bottom:4px}
 /* ---------- Playbook switcher ---------- */
 .pbsw{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding:2px 0 4px;scrollbar-width:none;max-width:100%}
 .pbsw::-webkit-scrollbar{display:none}
@@ -353,7 +354,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 .bhbs button{font:600 15px "Instrument Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
 .bhbs button[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
 .bhbs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.bseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.bseg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .bseg button{text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:72px;cursor:pointer}
 .bseg button b{display:block;font-size:18px}.bseg button span{display:block;font-size:14px;color:var(--mute);line-height:1.3;margin-top:2px}
 .bseg button[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
@@ -459,7 +460,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
       <label for="rhrs">Starts within</label><select id="rhrs"><option value="24">Next 24 hours</option><option value="72">Next 3 days</option><option value="168">Next 7 days</option><option value="0">Any time</option></select>
     </div></details>
     <div>
-      <div class="fanstep"><h2 class="sub">1. Your first bet</h2><div class="pick" id="rpick"></div></div>
+      <div class="fanstep"><h2 class="sub">1. Your first bet</h2><div class="hctl" id="rpc"></div><div class="pick" id="rpick"></div></div>
       <div class="fanstep"><h2 class="sub" id="rstep2"></h2><p class="note" style="margin:-4px 0 10px">Based on today’s odds. Tap Update odds when your bonus bets arrive, since the best games will have changed.</p><div class="lockrow"></div><div class="pick" id="rpick2"></div><div id="rbbplan"></div></div>
     </div>
   </div>
@@ -515,7 +516,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
         <button class="btn" id="nadd" type="button" style="margin-top:14px">Add bonus</button>
       </div>
     </div></details>
-    <div><div class="lockrow"></div><div class="hbs" id="hbs"></div></div>
+    <div><div class="hctl" id="hpc"></div><div class="hbs" id="hbs"></div></div>
   </div>
 </div></div>
 <div class="band"><div class="wrap">
@@ -562,7 +563,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
     </div></details>
     <div>
       <p class="warn" id="fnote" hidden style="margin:0 0 18px">The free odds plan doesn’t include <span class="nd"></span>, so its prices here are estimates from the other apps. Before you bet, type the real <span class="nd"></span> odds into the box and the hedge updates.</p>
-      <div class="fanstep"><h2 class="sub">1. Today’s qualifying bet</h2><p class="note" style="margin:-4px 0 10px">Only games starting today, so the <span class="cd"></span> arrives soon. Place this before any other bet there today: only your first bet of the day counts.</p><div class="pick" id="fpick1"></div></div>
+      <div class="fanstep"><h2 class="sub">1. Today’s qualifying bet</h2><div class="hctl" id="fpc"></div><p class="note" style="margin:-4px 0 10px">Only games starting today, so the <span class="cd"></span> arrives soon. Place this before any other bet there today: only your first bet of the day counts.</p><div class="pick" id="fpick1"></div></div>
       <div class="fanstep"><h2 class="sub">2. Turn <span class="cd"></span> into cash</h2><div class="lockrow"></div><div class="pick" id="fpick2"></div></div>
     </div>
   </div>
@@ -704,25 +705,35 @@ function renderCheck(){
 /* ---------- hedge size ---------- */
 // Full app: S.ff = how much of the even hedge to place on first / required bets (0–1, slider);
 // S.lock = how much to hedge bonus bets (1 full, 0.5 half, 0 none).
-const LOCKF=()=>S.lock??1,FIRSTF=()=>S.ff??1;
+const LOCKF=()=>S.lock===0?0:1,FIRSTF=()=>S.ff===0?0:1,HLOCKF=()=>S.hlock===0?0:1;
 function hAdj(c,d2,f){if(f==null||f>=1)return c;const a0=c.winA+c.H,b0=c.winB-c.H*(d2-1),H=Math.round(c.H*f),winA=a0-H,winB=b0+H*(d2-1);
   return Object.assign({},c,{H,winA,winB,res:Math.min(winA,winB),lock:Math.min(winA,winB),full:c.H})}
 const hAvg=(e,n,c)=>{const p=fair(e)[n];return p==null?(c.winA+c.winB)/2:p*c.winA+(1-p)*c.winB};
-const hByAvg=(l,f)=>f>=1?l:l.map(x=>hAdj(x,x.d2,f)).sort((a,b)=>hAvg(b.e,b.n,b)-hAvg(a.e,a.n,a));
-function renderLockRows(){const v=LOCKF();document.querySelectorAll('.lockrow').forEach(el=>el.innerHTML=`<div class="lockseg" role="group" aria-label="Hedge bonus bets"><span>Hedge the bonus bets:</span>${[[1,'Full'],[0.5,'Half'],[0,'Off']].map(([k,l])=>`<button type="button" data-lock="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>`)}
-const slideHtml=(id,f)=>`<div class="hslide"><label for="${id}">How much to hedge: <b id="${id}-v"></b></label><input id="${id}" type="range" min="0" max="100" step="5" value="${Math.round(f*100)}" data-ff="1"><div class="hticks"><span>None</span><span>Half</span><span>Full (same either way)</span></div></div>`;
-const slideLabel=(id,f,H)=>{const el=$(id+'-v');if(el)el.textContent=f>=1?`Full · $${H.toLocaleString()}`:f<=0?'None':`${Math.round(f*100)}% · $${H.toLocaleString()}`};
+const hByAvg=(l,f)=>f>=1?l:l.filter(x=>x.a1<=1000).map(x=>hAdj(x,x.d2,f)).sort((a,b)=>hAvg(b.e,b.n,b)-hAvg(a.e,a.n,a));
+function renderLockRows(){const v=LOCKF();document.querySelectorAll('.lockrow').forEach(el=>el.innerHTML=`<div class="lockseg" role="group" aria-label="Hedge the bonus bets"><span>Hedge the bonus bets?</span>${[[1,'Yes'],[0,'No']].map(([k,l])=>`<button type="button" data-lock="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>`)}
+// Hedge on/off plus "most cash I'll put on the hedge". Built once, then only synced, so the slider keeps working while it re-renders the picks.
+function hctl(cid,key,cashKey,max){const el=$(cid);if(!el)return;const on=S[key]===0?0:1,cash=+S[cashKey]||0;
+  if(!el.firstElementChild)el.innerHTML=`<div class="lockseg" role="group" aria-label="Hedge this?"><span>Hedge?</span><button type="button" data-hon="1">Yes</button><button type="button" data-hon="0">No</button></div>
+  <div class="hslide"><label>Most cash I’ll put on a hedge: <b></b></label><input type="range" min="0" step="50" aria-label="Most cash I’ll put on a hedge"><div class="hticks"><span>$0</span><span class="hmax"></span></div></div>`;
+  el.dataset.key=key;el.dataset.cash=cashKey;
+  el.querySelectorAll('[data-hon]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.hon===on)));
+  const sl=el.querySelector('.hslide'),inp=sl.querySelector('input');sl.hidden=!on;inp.max=Math.max(max,cash);
+  if(document.activeElement!==inp)inp.value=cash;sl.querySelector('b').textContent='$'+cash.toLocaleString();sl.querySelector('.hmax').textContent='$'+(+inp.max).toLocaleString()}
+let HRAF=0;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hon]');if(!b)return;const el=b.closest('[data-key]');S[el.dataset.key]=+b.dataset.hon;save();render()});
+document.addEventListener('input',e=>{const el=e.target.closest('.hctl');if(!el||e.target.type!=='range')return;
+  S[el.dataset.cash]=+e.target.value;el.querySelector('.hslide b').textContent='$'+(+e.target.value).toLocaleString();
+  const k=el.dataset.cash;if(k==='hcash'&&$('hcash'))$('hcash').value=S.hcash;if(k==='rcash')$('rcash').value=S.rcash;if(k==='fhcash')$('fhcash').value=S.fhcash;
+  cancelAnimationFrame(HRAF);HRAF=requestAnimationFrame(()=>{save();render()})});
+const needTxt=n=>`The smallest hedge that works right now is $${Math.round(n).toLocaleString()}. Slide the cash up to at least that, or set Hedge to No.`;
 const rangeTxt=(c,avg)=>`about ${$$(avg)} on average · ${$$(Math.min(c.winA,c.winB))} to ${$$(Math.max(c.winA,c.winB))} depending on who wins`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lock]');if(!b)return;S.lock=+b.dataset.lock;save();render()});
-document.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.ff){S.ff=+t.value/100;save();rpFill();if(FP[1]&&$('fr1'))fanFill(1);for(const k in HP)if(HP[k].kind==='qual'&&$(k+'-r'))hFill(k);return}
-  if(t.dataset.bqf&&BCFG){bSet(BCFG.c.key).qf=+t.value/100;save();bFill('q')}});
+
 
 function rpFill(){
   const t=LP.mgmFirst;if(!t||!$('rp-r'))return;
   const NM=esc(CSC.name),P=CSC.pieces,St=+S.rstake||0,B=Math.round(St/P),hn=NAMES[t.hb],f=FIRSTF(),c=hAdj(t,t.d2,f);LP.mgmFirstC=c;
   const bbw=P>1?`${NW[P]} $${B.toLocaleString()} bonus bets`:`a $${B.toLocaleString()} bonus bet`,avg=hAvg(t.e,t.n,c),neg=v=>v<0?' neg':'';
-  slideLabel('rp-s',f,c.H);
   $('rp-b').textContent=$$(f>=1?c.lock:avg);
   $('rp-w').textContent=f>=1?'locked profit, whichever team wins':rangeTxt(c,avg);
   $('rp-r').innerHTML=`<ol class="steps"><li><i>1</i><span>At <b>${NM}</b>, bet <b>$${St.toLocaleString()}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li>${c.H>0?`<li><i>2</i><span>At <b>${hn}</b>, bet <b>$${c.H.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li>`:'<li><i>2</i><span>No hedge. You keep the full risk on this bet.</span></li>'}</ol>
@@ -756,8 +767,8 @@ const scLive=()=>D.ev.some(e=>e.b[MGM]);
 function scPrice(e,n){if(scLive())return e.b[MGM]?.[n];const p=gPrice(e,n,MGM);return p?p.a:undefined}
 function scOdds(e){const sd=sidesOf(e);if(sd.length!==2)return null;const o={};for(const n of sd){const a=scPrice(e,n);if(a==null)return null;o[n]=a}return o}
 function mgmHedge(e,side){let hb=null,ha=null,d2=0;for(const k of S.hbooks){if(k===MGM)continue;const v=e.b[k]?.[side];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}return hb?{hb,ha,d2}:null}
-function hedges(){
-  const St=+S.rstake||0,r=RV(),cash=+S.rcash||0,out=[];
+function hedges(nocap){
+  const St=+S.rstake||0,r=RV(),cash=nocap||!FIRSTF()?Infinity:+S.rcash||0,out=[];
   if(St<10)return out;
   for(const e of upcoming(+S.rhrs)){
     const o=scOdds(e);if(!o)continue;const sd=Object.keys(o);
@@ -772,7 +783,7 @@ function hedges(){
   return out.sort((x,y)=>y.lock-x.lock);
 }
 function bbOptions(B){ // a bonus bet of $B at the refund book, hedged with cash elsewhere
-  const cash=+S.rcash||0,out=[];
+  const cash=LOCKF()?+S.rcash||0:Infinity,out=[];
   for(const e of upcoming(+S.rhrs)){
     const o=scOdds(e);if(!o)continue;const sd=Object.keys(o);
     for(const n of sd){
@@ -804,7 +815,7 @@ function renderMgmTrack(){
 }
 function renderRefund(){
   S.rbook=MGM;const P=CSC.pieces,NM=esc(CSC.name),LK=LSC();
-  const St=+S.rstake||0,B=Math.round(St/P),all=hedges(),bbw=P>1?`${NW[P]} $${B.toLocaleString()} bonus bets`:`a $${B.toLocaleString()} bonus bet`;
+  const St=+S.rstake||0,B=Math.round(St/P),all=hByAvg(hedges(),FIRSTF()),bbw=P>1?`${NW[P]} $${B.toLocaleString()} bonus bets`:`a $${B.toLocaleString()} bonus bet`;
   document.querySelectorAll('.nsc').forEach(x=>x.textContent=CSC.name);
   $('rlede').textContent=`If your first bet at ${CSC.name} loses, it gives the stake back as ${P>1?NW[P]+' bonus bets':'a bonus bet'}. Hedge the first bet so you come out ahead whichever team wins, then hedge ${P>1?'each bonus bet':'the bonus bet'} to turn it into cash.`;
   $('rgoffer').textContent=CSC.offer;
@@ -816,9 +827,10 @@ function renderRefund(){
   const hs=S.hbooks.filter(k=>k!==MGM).map(k=>NAMES[k]).join(', ')||'no hedge books';
   $('rsumtxt').textContent=`$${St.toLocaleString()} first bet · hedge up to $${(+S.rcash||0).toLocaleString()} at ${hs}`;
   const none=msg=>`<p class="big" style="font-size:34px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${D.at?msg:'Tap Update odds.'}</p>`;
-  if(!all.length)$('rpick').innerHTML=none(St<10?'The first bet needs to be at least $10.':'Raise the hedge cash, widen the time window or tick another hedge book.');
+  hctl('rpc','ff','rcash',Math.max(5000,Math.ceil(St*3/500)*500));
+  if(!all.length){const nc=hedges(true);$('rpick').innerHTML=none(St<10?'The first bet needs to be at least $10.':nc.length?needTxt(Math.min(...nc.map(x=>x.H))):'Widen the time window or tick another hedge book.')}
   else{const t=all[0];LP.mgmFirst=t;
-    $('rpick').innerHTML=`<div class="pickrow"><span class="big" id="rp-b"></span><span class="what"><span id="rp-w"></span>${t.arb?'<span class="tag">profits even without the bonus</span>':''}<br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>${slideHtml('rp-s',FIRSTF())}<div id="rp-r"></div>`+(BETS.some(b=>b.promo===LK&&b.kind==='first')?'<p class="recok">✓ First bet recorded. See Your bets below.</p>':'<button class="btn recbtn" type="button" data-rec="mgmFirst">I placed these bets</button>');
+    $('rpick').innerHTML=`<div class="pickrow"><span class="big" id="rp-b"></span><span class="what"><span id="rp-w"></span>${t.arb?'<span class="tag">profits even without the bonus</span>':''}<br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div><div id="rp-r"></div>`+(BETS.some(b=>b.promo===LK&&b.kind==='first')?'<p class="recok">✓ First bet recorded. See Your bets below.</p>':'<button class="btn recbtn" type="button" data-rec="mgmFirst">I placed these bets</button>');
     rpFill();
   }
   const plan=bbPlan(B);LP.mgmPlan=plan;
@@ -851,8 +863,8 @@ function bestHedge(e,side,books){
 }
 const dailyCalc=(St,a1,d2,lose,r)=>{const d1=dec(a1),H=Math.round(lose?St*(d1-r)/d2:St*d1/d2),winA=St*(d1-1)-H,winB=H*(d2-1)-St+(lose?St*r:0);return{d1,H,winA,winB,res:Math.min(winA,winB)}};
 const cashCalc=(B,a1,d2)=>{const d1=dec(a1),H=Math.round(B*(d1-1)/d2),winA=B*(d1-1)-H,winB=H*(d2-1);return{d1,H,winA,winB,res:Math.min(winA,winB)}};
-function fanList(kind){
-  const amt=kind===1?+S.fstake||0:+S.ffc||0,cash=+S.fhcash||0,lose=S.fmode==='lose',r=RVF(),out=[];
+function fanList(kind,nocap){
+  const amt=kind===1?+S.fstake||0:+S.ffc||0,cash=nocap||!(kind===1?FIRSTF():LOCKF())?Infinity:+S.fhcash||0,lose=S.fmode==='lose',r=RVF(),out=[];
   if(amt<=0)return out;
   // Daily bet: only games starting today, so the FanCash arrives soon. FanCash bet: the chosen window.
   const now=Date.now(),eod=new Date(new Date().setHours(24,0,0,0)).getTime();
@@ -876,14 +888,14 @@ function fanCard(kind,t){
   if(!t){box.innerHTML=`<p class="big" style="font-size:34px">${D.at?'Nothing fits':'No odds yet'}</p><p class="note">${!D.at?'Tap Update odds.':kind===1?'No games left today that fit. Raise the hedge cash or tick another hedge book, or tap Update odds for fresh games.':'Raise the hedge cash, widen the time window or tick another hedge book.'}</p>`;return}
   box.innerHTML=`<div class="pickrow"><span class="big" id="fb${kind}"></span><span class="what"><span id="fw${kind}"></span><br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
   <div class="fprice"><label for="fo${kind}">${esc(CD.name)} odds for ${esc(t.n)}</label><input id="fo${kind}" type="text" autocomplete="off" value="${fa(t.a1)}"><p class="note" id="fn${kind}"></p></div>
-  ${kind===1?slideHtml('fs1',FIRSTF()):''}<div id="fr${kind}"></div><div id="frec${kind}"></div>`;
+  <div id="fr${kind}"></div><div id="frec${kind}"></div>`;
   $('fo'+kind).addEventListener('input',e=>{const v=Number(e.target.value.trim().replace(/^\+/,'').replace('−','-'));if(v>=100||v<=-100){t.a1=v;t.est=false;t.typed=true;OV[okey(t.e,t.n)]=v}fanFill(kind)});
   fanFill(kind);
 }
 function fanFill(kind){
   const t=FP[kind],lose=S.fmode==='lose',St=+S.fstake||0,B=+S.ffc||0,hn=NAMES[t.hb],r=RVF();
   const f=kind===1?FIRSTF():LOCKF(),c=hAdj(kind===1?dailyCalc(St,t.a1,t.d2,lose,r):cashCalc(B,t.a1,t.d2),t.d2,f);t.c=c;
-  if(kind===1)slideLabel('fs1',f,c.H);const avg=hAvg(t.e,t.n,c);
+  const avg=hAvg(t.e,t.n,c);
   const today=ymd(new Date()),doneToday=kind===1&&BETS.some(b=>b.promo===LD()&&b.kind==='daily'&&ymd(new Date(b.at))===today);
   $('frec'+kind).innerHTML=doneToday?'<p class="recok">✓ Today’s bet recorded. See Your bets below.</p>':`<button class="btn recbtn" type="button" data-rec="fan${kind}">I placed these bets</button>`;
   const neg=v=>v<0?' neg':'';
@@ -929,8 +941,10 @@ function renderFan(){
   $('fsumtxt').textContent=`$${S.fstake||0} a day · hedge up to $${(+S.fhcash||0).toLocaleString()} at ${hs}`;
   const live=D.ev.some(e=>e.b[FB]);
   $('fnote').hidden=live;
-  fanCard(1,fanList(1)[0]);
+  hctl('fpc','ff','fhcash',2000);
+  fanCard(1,hByAvg(fanList(1),FIRSTF())[0]);
   const c=hByAvg(fanList(2),LOCKF());fanCard(2,c[0]);
+  for(const k of[1,2])if(!FP[k]&&D.at){const nc=fanList(k,true);if(nc.length&&(k===1?FIRSTF():LOCKF()))$('fpick'+k).insertAdjacentHTML('beforeend',`<p class="note">${needTxt(Math.min(...nc.map(x=>x.H)))}</p>`)}
   $('frows').innerHTML=c.slice(1,31).map(x=>`<tr><td>${esc(x.e.g)}<small>${esc(x.e.s)} · ${esc(tm(x.e.t))}</small></td><td><b>${esc(x.n)}</b> ${x.est?'≈':''}${fa(x.a1)}</td><td><b>${esc(x.other)}</b> ${fa(x.ha)}<small>${NAMES[x.hb]}</small></td><td class="num">$${x.H.toLocaleString()}</td><td class="num">${$$(x.res)}</td></tr>`).join('')||`<tr><td colspan="5" class="note">Nothing else matches these settings.</td></tr>`;
   renderDays();renderLedger(LD(),'fan');
 }
@@ -1030,8 +1044,8 @@ function hCalc(kind,bn,a1,d2,r){
   else{const bA=bn.when==='win'?r*B:0,bB=bn.when==='lose'?r*B:0;H=Math.round((Q*d1+bA-bB)/d2);winA=Q*(d1-1)-H+bA;winB=H*(d2-1)-Q+bB}
   return{d1,H,winA,winB,res:Math.min(winA,winB)};
 }
-function hList(kind,bn,r,only){
-  const cash=+S.hcash||0,minq=hNum(bn.minq),out=[];
+function hList(kind,bn,r,only,nocap){
+  const cash=nocap?Infinity:+S.hcash||0,minq=hNum(bn.minq),out=[];
   for(const e of upcoming(+S.hhrs)){
     const sd=sidesOf(e);if(sd.length!==2)continue;
     for(const n of sd){
@@ -1051,13 +1065,12 @@ function hBlock(cid,t,kind,bn,r){
   const bk=BOOKN[bn.book]||bn.book;
   box.innerHTML=`<div class="pickrow"><span class="big" id="${cid}-b"></span><span class="what"><span id="${cid}-w"></span><br><span class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}</span></span></div>
   <div class="fprice"><label for="${cid}-o">${esc(bk)} odds for ${esc(t.n)}</label><input id="${cid}-o" type="text" autocomplete="off" value="${fa(t.a1)}"><p class="note" id="${cid}-n"></p></div>
-  ${kind==='qual'?slideHtml(cid+'-s',FIRSTF()):''}<div id="${cid}-r"></div>`;
+  <div id="${cid}-r"></div>`;
   $(cid+'-o').addEventListener('input',ev=>{const v=Number(ev.target.value.trim().replace(/^\+/,'').replace('−','-'));if(v>=100||v<=-100){t.a1=v;t.est=false;t.typed=true;HOV[hkey(bn.book,t.e,t.n)]=v}hFill(cid)});
   hFill(cid);
 }
 function hFill(cid){
-  const{t,kind,bn,r}=HP[cid],bk=BOOKN[bn.book]||bn.book,hn=NAMES[t.hb],f=kind==='qual'?FIRSTF():LOCKF(),c=hAdj(hCalc(kind,bn,t.a1,t.d2,r),t.d2,f),B=+bn.amt||0,Q=+bn.qual||0,avg=hAvg(t.e,t.n,c);
-  if(kind==='qual')slideLabel(cid+'-s',f,c.H);
+  const{t,kind,bn,r}=HP[cid],bk=BOOKN[bn.book]||bn.book,hn=NAMES[t.hb],f=HLOCKF(),c=hAdj(hCalc(kind,bn,t.a1,t.d2,r),t.d2,f),B=+bn.amt||0,Q=+bn.qual||0,avg=hAvg(t.e,t.n,c);
   const neg=v=>v<0?' neg':'',minq=hNum(bn.minq),tot=kind==='qual'&&bn.when!=='always'?' total':' cash';
   $(cid+'-b').textContent=$$(f>=1?c.res:avg);
   $(cid+'-w').textContent=f<1?rangeTxt(c,avg):kind==='qual'?(bn.when==='always'?`cash result either way, plus your $${B} bonus bet`:`locked either way, counting the bonus at ${pc(r)}`):`cash locked from your $${B} ${kind==='credit'?'credit':'bonus bet'} (${pc(c.res/B)})`;
@@ -1071,6 +1084,7 @@ function hFill(cid){
   <div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(c.H*(t.d2-1))}<br>${loseTxt}${plus('lose')}<span class="tot${neg(c.winB)}">${$$(c.winB)}${tot}</span></div></div>`;
 }
 function renderHedge(){
+  hctl('hpc','hlock','hcash',5000);
   if(!Array.isArray(S.hbs))S.hbs=[{id:'h1',book:'fanduel',type:'bb',amt:100},{id:'h2',book:'bet365',type:'betget',qual:25,amt:25,when:'always',minq:'-200'}];
   $('hhb').innerHTML=LIVE().map(([k,n])=>`<label class="chk"><input type="checkbox" data-hh="${k}"${S.hhb.includes(k)?' checked':''}> ${n}</label>`).join('');
   $('hsumtxt').textContent=`Hedge up to $${(+S.hcash||0).toLocaleString()} at ${S.hhb.map(k=>NAMES[k]).filter(Boolean).join(', ')||'no books'}`;
@@ -1083,8 +1097,9 @@ function renderHedge(){
     <div class="pick" id="hc-${bn.id}"></div></div>`}).join(''):'<p class="note">No bonuses yet. Add one under Edit.</p>';
   for(const bn of S.hbs){
     const r=hRate(bn.book);
-    if(bn.type==='betget')hBlock('hq-'+bn.id,hList('qual',bn,r)[0],'qual',bn,r);
-    const k=bn.type==='credit'?'credit':'conv';hBlock('hc-'+bn.id,hByAvg(hList(k,bn,r),LOCKF())[0],k,bn,r);
+    const off=!HLOCKF();
+    if(bn.type==='betget')hBlock('hq-'+bn.id,hByAvg(hList('qual',bn,r,undefined,off),HLOCKF())[0],'qual',bn,r);
+    const k=bn.type==='credit'?'credit':'conv';hBlock('hc-'+bn.id,hByAvg(hList(k,bn,r,undefined,off),HLOCKF())[0],k,bn,r);
   }
 }
 const hSyncForm=()=>{const t=$('ntype').value;$('nqualw').hidden=t!=='betget';$('nmore').hidden=t!=='betget'};
@@ -1337,16 +1352,18 @@ function bStepsHtml(o,c){ // c: plan config plus key
   if(c.q){const sub=c.when==='lose'||v.when==='lose'?`If it loses, you get it back as ${cur}.`:v.when==='win'?'If it wins, you get the bonus.':`Win or lose, you get the same amount in ${cur}.`;
     h+=`<section class="bstep">${num(1,c.daily?'Today’s bet':c.ql?'The bet they ask for':'Your first bet',c.daily?`${sub} Do this once a day for ${c.daily} days; only your first bet each day counts.`:sub)}
     <div class="bins">${inp('q',c.ql||`How much ($)`,v.q)}${c.askWhen?`<div class="bwhen bw2">${[['always','Bonus comes win or lose'],['lose','Only if my bet loses'],['win','Only if my bet wins']].map(([k,l])=>`<label><input type="radio" name="bwhen" data-bf="when" value="${k}"${v.when===k?' checked':''}>${l}</label>`).join('')}</div>`:''}</div>
-    <div class="hslide"><label for="bqf">How much to bet on the other side: <b id="bqf-v"></b></label><input id="bqf" type="range" min="0" max="100" step="5" value="${Math.round((bSet(c.key).qf??1)*100)}" data-bqf="1"><div class="hticks"><span>None</span><span>Half</span><span>Full (same either way)</span></div></div>
+    <div class="bseg b2" role="group" aria-label="Bet the other side?"><button type="button" data-bqon="1" aria-pressed="${(bSet(c.key).qf??1)!==0}"><b>Hedge it</b><span>Bet the other side too, so you come out about the same either way.</span></button><button type="button" data-bqon="0" aria-pressed="${(bSet(c.key).qf??1)===0}"><b>Don’t hedge</b><span>Just this bet. More upside, more risk.</span></button></div>
+    ${bCashHtml((bSet(c.key).qf??1)===0)}
     <div class="bplan" id="bp-q"></div></section>`}
   const conv=c.kind!=='credit';
   h+=`<section class="bstep">${num(n,conv?`Use your ${c.cur||'bonus bet'}`:'Use your credit',c.pieces>1?`You get ${c.pieces} bonus bets of about $${v.b.toLocaleString()} each. Use one per game.`:conv?'Only the winnings pay out, so longer odds keep more of it.':'The whole amount comes back if it wins, so bet near even odds.')}
     <div class="bins">${inp('b',c.bl||(c.pieces>1?'Each bonus bet ($)':'Bonus amount ($)'),v.b)}</div>
-    ${conv?`<div class="bseg" role="group" aria-label="How to use it"><button type="button" data-bmode="hedge" aria-pressed="${v.mode==='hedge'}"><b>Lock in cash</b><span>Bet the other side too. Same cash whoever wins.</span></button><button type="button" data-bmode="half" aria-pressed="${v.mode==='half'}"><b>Half and half</b><span>Bet half as much on the other side. Some cash either way, more if your pick wins.</span></button><button type="button" data-bmode="straight" aria-pressed="${v.mode==='straight'}"><b>Just bet it</b><span>One long shot. Bigger payout, usually nothing.</span></button></div>`:''}
+    ${conv?`<div class="bseg" role="group" aria-label="How to use it"><button type="button" data-bmode="hedge" aria-pressed="${v.mode==='hedge'}"><b>Lock in cash</b><span>Bet the other side too. Same cash whoever wins.</span></button><button type="button" data-bmode="straight" aria-pressed="${v.mode==='straight'}"><b>Just bet it</b><span>One long shot. Bigger payout, usually nothing.</span></button></div>`:''}
     <div class="bplan" id="bp-b"></div></section>
-  ${`<label class="bin bcashin"><span>Cash you can put on the other side ($)</span><input type="number" min="0" step="50" inputmode="decimal" data-bf="cash" value="${+S.hcash||0}"></label>`}`;
+  ${c.q?'':bCashHtml(false)}`;
   return `<div id="bsteps">${h}</div>`;
 }
+function bCashHtml(hide){const v=+S.hcash||0,m=Math.max(5000,v);return `<label class="bin bcashin"${hide?' hidden':''}><span>Most cash I’ll put on the other side: <b class="bcv">$${v.toLocaleString()}</b></span><input type="range" min="0" max="${m}" step="50" data-bf="cash" value="${v}"></label>`}
 function bStraight(book,B){
   const out=[];
   for(const e of upcoming(+S.hrs||72)){const sd=sidesOf(e);if(sd.length<2)continue;const p=fair(e);
@@ -1358,7 +1375,7 @@ function bFillAll(){if(!BCFG||!$('bsteps'))return;const{o,c}=BCFG,v=bVals(c),boo
   const bn={book,qual:v.q,amt:c.q?(c.pieces>1?v.q:v.b):v.b,when:v.when,minq:'-200'},r=hRate(book);
   const bonusBn={book,amt:v.b};
   const hb=S.bhb&&S.bhb!==book?S.bhb:undefined;
-  if(c.q){BC.q={kind:'qual',bn,r,book,idx:0,list:hList('qual',bn,r,hb)};bFill('q')}
+  if(c.q){const qoff=(bSet(c.key).qf??1)===0;BC.q={kind:'qual',bn,r,book,idx:0,list:hByAvg(hList('qual',bn,r,hb,qoff),qoff?0:1)};bFill('q')}
   BC.b={kind:v.mode==='straight'?'straight':c.kind==='credit'?'credit':'conv',bn:bonusBn,r,book,idx:0};
   BC.b.list=BC.b.kind==='straight'?bStraight(book,v.b):hList(BC.b.kind,bonusBn,r,hb);bFill('b')}
 function bFill(sid){
@@ -1375,8 +1392,7 @@ function bFill(sid){
     <ol class="bsteps"><li><span>At <b>${bk}</b>, bet your $${B.toLocaleString()} bonus bet on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li></ol>${game}
     <div class="bouts"><div class="up"><span>If ${esc(t.n)} win</span><b>${bmoney(t.pay)}</b><small>cash</small></div><div><span>If they lose</span><b>$0</b><small>costs you nothing</small></div></div>
     <p class="bwhy">Wins about ${n1<=1?'more often than not':`1 in ${n1} times`}. Worth about ${bcash(t.keep)} on average.</p>${odds}${more}`;return}
-  const xf=hCalc(c.kind,c.bn,t.a1,t.d2,c.r),hn=NAMES[t.hb]||t.hb,bf=sid==='q'?(bSet(BCFG.c.key).qf??1):bVals(BCFG.c).mode==='half'?0.5:1,x=hAdj(xf,t.d2,bf);
-  if(sid==='q'){const el=$('bqf-v');if(el)el.textContent=bf>=1?`Full · $${x.H.toLocaleString()}`:bf<=0?'None':`${Math.round(bf*100)}% · $${x.H.toLocaleString()}`}
+  const xf=hCalc(c.kind,c.bn,t.a1,t.d2,c.r),hn=NAMES[t.hb]||t.hb,bf=sid==='q'&&(bSet(BCFG.c.key).qf??1)===0?0:1,x=hAdj(xf,t.d2,bf);
   if(xf.H<=0){box.innerHTML=`<p class="bempty">At ${fa(t.a1)} this game doesn’t work for a hedge.</p>${odds}${hbs}${more}`;return}
   const cash=+S.hcash||0,minq=hNum(c.bn.minq);
   const warn=x.H>cash?`<p class="bwarn">That other-side bet is more than the $${cash.toLocaleString()} cash you set below. Raise it, or tap Show a different game.</p>`
@@ -1485,7 +1501,7 @@ $('beta').addEventListener('click',e=>{
 });
 
 const bInput=e=>{const t=e.target,f=t.dataset.bf;
-  if(f){if(f==='cash'){S.hcash=+t.value||0;$('hcash').value=S.hcash}
+  if(f){if(f==='cash'){S.hcash=+t.value||0;$('hcash').value=S.hcash;$('beta').querySelectorAll('.bcv').forEach(x=>x.textContent='$'+S.hcash.toLocaleString())}
     else{const st=bSet(BCFG.c.key),v=f==='when'?t.value:t.value===''?undefined:+t.value;if(v===undefined)delete st[f];else st[f]=v;if(f==='q'&&BCFG.c.b==null)delete st.b;
       if(f==='q'&&BCFG.c.b==null)$('beta').querySelector('[data-bf="b"]').value=bVals(BCFG.c).b}
     save();bFillAll();return}
@@ -1494,6 +1510,8 @@ const bInput=e=>{const t=e.target,f=t.dataset.bf;
       if(c.kind==='straight'){const d=dec(v),B=+c.bn.amt||0;x.pay=B*(d-1);x.keep=x.p*(d-1)*B}
       const sid=t.dataset.bodds;bFill(sid);const i=$('beta').querySelector(`[data-bodds="${sid}"]`);if(i){i.focus({preventScroll:true});i.setSelectionRange?.(i.value.length,i.value.length)}}}};
 $('beta').addEventListener('change',e=>{if(e.target.dataset.bodds)bInput(e)});
+$('beta').addEventListener('click',e=>{const b=e.target.closest('[data-bqon]');if(!b||!BCFG)return;bSet(BCFG.c.key).qf=+b.dataset.bqon;save();
+  $('beta').querySelectorAll('[data-bqon]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const cl=b.closest('.bstep').querySelector('.bcashin');if(cl)cl.hidden=b.dataset.bqon==='0';bFillAll()});
 $('beta').addEventListener('input',e=>{if(e.target.dataset.bf)bInput(e);
   const v=e.target.dataset.bxnote;if(v){const i=v.indexOf('-'),x=bX(v.slice(0,i))[v.slice(i+1)];if(x){x.n=e.target.value.trim();save()}}});
 
