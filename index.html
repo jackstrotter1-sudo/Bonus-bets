@@ -1398,8 +1398,10 @@ const BC={};let BCFG=null;
 const bmoney=x=>(x<0?'−':'+')+'$'+Math.abs(Math.round(x)).toLocaleString();
 const bcash=x=>'$'+Math.round(Math.abs(x)).toLocaleString();
 function bSet(k){S.bset=S.bset||{};return S.bset[k]=S.bset[k]||{}}
+const bBig=c=>(+c.q||0)*(c.daily||1)>=250; // big offers (BetMGM, Fanatics…) start hedged; $5–10 ones start with no hedge
+const bQf=c=>{const f=bSet(c.key).qf;return f??(bBig(c)?1:0)};
 function bVals(c){const s=bSet(c.key),q=+(s.q??c.q)||0,when=s.when||c.when||'always';
-  const b=+(s.b??c.b??Math.round(q/(c.pieces||1)))||0;return{q,b,when,mode:c.kind==='credit'?'hedge':s.mode||'straight'}} // bonus bets default to Just bet it
+  const b=+(s.b??c.b??Math.round(q/(c.pieces||1)))||0;return{q,b,when,mode:c.kind==='credit'?'hedge':s.mode||(bBig(c)?'hedge':'straight')}}
 const BOPEN={}; // which "Change the numbers" folds are open, kept while you move around
 const bMore=(id,inner)=>`<details class="bmore" data-bmore="${id}"${BOPEN[id]?' open':''}><summary>Change the numbers<small data-bsum="${id}"></small></summary><div>${inner}</div></details>`;
 const bRiskIdx=()=>{const r=riskNow();if(r)return RISK.indexOf(r);let k=0;RISK.forEach((x,i)=>{if(+S.minod>=x.lo)k=i});return k};
@@ -1419,8 +1421,8 @@ function bStepsHtml(o,c){ // c: plan config plus key. The answer comes first; th
     h+=`<section class="bstep">${num(1,c.daily?'Today’s bet':c.ql?'The bet they ask for':'Your first bet',c.daily?`${sub} Do this once a day for ${c.daily} days; only your first bet each day counts.`:sub)}
     <div class="bplan" id="bp-q"></div>
     ${bMore(c.key+'-q',`<div class="bins">${inp('q',c.ql||`How much ($)`,v.q)}${c.askWhen?`<div class="bwhen bw2">${[['always','Bonus comes win or lose'],['lose','Only if my bet loses'],['win','Only if my bet wins']].map(([k,l])=>`<label><input type="radio" name="bwhen" data-bf="when" value="${k}"${v.when===k?' checked':''}>${l}</label>`).join('')}</div>`:''}</div>
-    <div class="bseg b2" role="group" aria-label="Bet the other side?"><button type="button" data-bqon="1" aria-pressed="${(bSet(c.key).qf??1)!==0}"><b>Hedge it</b><span>Bet the other side too, so you come out about the same either way.</span></button><button type="button" data-bqon="0" aria-pressed="${(bSet(c.key).qf??1)===0}"><b>Don’t hedge</b><span>Just this bet. More upside, more risk.</span></button></div>
-    ${bCashHtml((bSet(c.key).qf??1)===0)}`)}</section>`}
+    <div class="bseg b2" role="group" aria-label="Bet the other side?"><button type="button" data-bqon="1" aria-pressed="${bQf(c)!==0}"><b>Hedge it</b><span>Bet the other side too, so you come out about the same either way.</span></button><button type="button" data-bqon="0" aria-pressed="${bQf(c)===0}"><b>Don’t hedge</b><span>Just this bet. More upside, more risk.</span></button></div>
+    ${bCashHtml(bQf(c)===0)}`)}</section>`}
   const conv=c.kind!=='credit';
   h+=`<section class="bstep">${num(n,conv?`Use your ${c.cur||'bonus bet'}`:'Use your credit',c.pieces>1?`You get ${c.pieces} bonus bets of about $${v.b.toLocaleString()} each. Use one per game.`:conv?'Only the winnings pay out, so longer odds keep more of it.':'The whole amount comes back if it wins, so bet near even odds.')}
     <div class="bplan" id="bp-b"></div>
@@ -1439,13 +1441,13 @@ function bStraight(book,B){
   return riskSort(out);
 }
 function bFillAll(){if(!BCFG||!$('bsteps'))return;$('bsteps').querySelectorAll('input[type=range]').forEach(rangeFill);const{o,c}=BCFG,v=bVals(c),book=bkey(o);
-  const cash=(+S.hcash||0).toLocaleString(),qoff0=(bSet(c.key).qf??1)===0,sm=$('bsteps').querySelectorAll('[data-bsum]');
+  const cash=(+S.hcash||0).toLocaleString(),qoff0=bQf(c)===0,sm=$('bsteps').querySelectorAll('[data-bsum]');
   sm.forEach(x=>{x.textContent=x.dataset.bsum.endsWith('-q')?`$${v.q.toLocaleString()} bet · ${qoff0?'no hedge':`hedge, up to $${cash}`}`
     :`$${v.b.toLocaleString()} ${c.kind==='credit'?'credit':'bonus'} · ${c.kind==='credit'||v.mode!=='straight'?`lock in cash${c.q?'':`, up to $${cash}`}`:(riskNow()?.t||'your own range')}`});
   const bn={book,qual:v.q,amt:c.q?(c.pieces>1?v.q:v.b):v.b,when:v.when,minq:'-200'},r=hRate(book);
   const bonusBn={book,amt:v.b};
   const hb=S.bhb&&S.bhb!==book?S.bhb:undefined;
-  if(c.q){const qoff=(bSet(c.key).qf??1)===0;BC.q={kind:'qual',bn,r,book,idx:0,list:hByAvg(hList('qual',bn,r,hb,qoff),qoff?0:1)};bFill('q')}
+  if(c.q){const qoff=bQf(c)===0;BC.q={kind:'qual',bn,r,book,idx:0,list:hByAvg(hList('qual',bn,r,hb,qoff),qoff?0:1)};bFill('q')}
   BC.b={kind:v.mode==='straight'?'straight':c.kind==='credit'?'credit':'conv',bn:bonusBn,r,book,idx:0};
   BC.b.list=BC.b.kind==='straight'?bStraight(book,v.b):hList(BC.b.kind,bonusBn,r,hb);bFill('b')}
 function bFill(sid){
@@ -1465,7 +1467,7 @@ function bFill(sid){
     <ol class="bsteps"><li><span>At <b>${bk}</b>, bet your $${B.toLocaleString()} bonus bet on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li></ol>${game}
     <div class="bouts"><div class="up"><span>If ${esc(t.n)} win</span><b>${bmoney(t.pay)}</b><small>cash</small></div><div><span>If they lose</span><b>$0</b><small>costs you nothing</small></div></div>
     <p class="bwhy">${(w=>w[0].toUpperCase()+w.slice(1))(winTxt(t.p))}. Worth about ${bcash(t.keep)} on average.</p>${odds}${more}`;return}
-  const xf=hCalc(c.kind,c.bn,t.a1,t.d2,c.r),hn=NAMES[t.hb]||t.hb,bf=sid==='q'&&(bSet(BCFG.c.key).qf??1)===0?0:1,x=hAdj(xf,t.d2,bf);
+  const xf=hCalc(c.kind,c.bn,t.a1,t.d2,c.r),hn=NAMES[t.hb]||t.hb,bf=sid==='q'&&bQf(BCFG.c)===0?0:1,x=hAdj(xf,t.d2,bf);
   if(xf.H<=0){box.innerHTML=`<p class="bempty">At ${fa(t.a1)} this game doesn’t work for a hedge.</p>${odds}${hbs}${more}`;return}
   const cash=+S.hcash||0,minq=hNum(c.bn.minq);
   const warn=x.H>cash?`<p class="bwarn">That other-side bet is more than the $${cash.toLocaleString()} cash you set. Raise it under Change the numbers, or tap Show a different game.</p>`
@@ -1605,6 +1607,7 @@ $('beta').addEventListener('input',e=>{if(!e.target.dataset.brs)return;const x=R
   const w=$('brw'),r=riskNow();if(w)w.innerHTML=`<b>${x.t}.</b> ${x.w} · ${x.keep} of the bonus on average`;e.target.setAttribute('aria-valuetext',`${x.t}: ${x.w}, ${x.keep}`);
   $('beta').querySelectorAll('[data-brisk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.brisk===x.k)));rangeFill(e.target);if(BC.b)BC.b.idx=0;bFillAll()});
 $('beta').addEventListener('toggle',e=>{const k=e.target.dataset?.bmore;if(k)BOPEN[k]=e.target.open},true);
+if(!S.migMode2){Object.values(S.bset||{}).forEach(x=>{if(x){delete x.mode;delete x.qf}});S.migMode2=1;save()} // show the new hedge defaults once
 if(!S.migRisk2){S.minod=450;S.maxod=1000;S.migRisk2=1;save()} // start everyone on the riskiest setting once
 if(!S.migMode1){Object.values(S.bset||{}).forEach(x=>{if(x)delete x.mode});S.migMode1=1;save()} // reset earlier picks so the new no-hedge default shows
 $('beta').addEventListener('click',e=>{const b=e.target.closest('[data-bqon]');if(!b||!BCFG)return;bSet(BCFG.c.key).qf=+b.dataset.bqon;save();
