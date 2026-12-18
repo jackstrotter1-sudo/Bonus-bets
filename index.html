@@ -114,7 +114,16 @@ tr.hot td:last-child{color:var(--acc);font-weight:600}
 .lockseg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .hslide{margin:12px 0 4px;max-width:440px}
 .hslide label{display:block;font-size:14px;color:var(--mute);margin:0 0 4px}.hslide label b{color:var(--ink);font-variant-numeric:tabular-nums}
-.hslide input[type=range]{width:100%;accent-color:var(--acc);padding:0;border:0;min-height:32px}
+.hslide input[type=range]{min-height:36px}
+/* Sliders drawn by hand so every phone shows the same track, fill and thumb (iOS otherwise paints its own blue fill). --p is the filled share. */
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;touch-action:pan-y;--p:0%}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--acc) 0 var(--p),var(--line) var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:2px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--acc);outline-offset:2px}
 .hticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .hctl{margin:0 0 14px}.hctl .lockseg{margin-bottom:4px}
 /* ---------- Playbook switcher ---------- */
@@ -348,6 +357,7 @@ body.beta-on>*:not(#beta):not(script){display:none!important}
 .bin{display:flex;flex-direction:column;gap:6px;margin:0;color:var(--ink);font-size:16px}
 .bin input{font-size:22px;font-weight:700;padding:10px 12px;width:9em}
 .bcashin{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}.bcashin span{color:var(--mute);font-size:15px}
+.bcashin input[type=range]{width:100%;max-width:440px;padding:0}
 .bw2{flex:1 1 100%}
 .bhbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
 .bhbs span{flex-basis:100%;font-size:15px;font-weight:700;color:var(--mute)}
@@ -718,8 +728,13 @@ function hctl(cid,key,cashKey,max){const el=$(cid);if(!el)return;const on=S[key]
   el.dataset.key=key;el.dataset.cash=cashKey;
   el.querySelectorAll('[data-hon]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.hon===on)));
   const sl=el.querySelector('.hslide'),inp=sl.querySelector('input');sl.hidden=!on;inp.max=Math.max(max,cash);
-  if(document.activeElement!==inp)inp.value=cash;sl.querySelector('b').textContent='$'+cash.toLocaleString();sl.querySelector('.hmax').textContent='$'+(+inp.max).toLocaleString()}
+  if(+inp.value!==cash&&document.activeElement!==inp)inp.value=cash;rangeFill(inp);sl.querySelector('b').textContent='$'+cash.toLocaleString();sl.querySelector('.hmax').textContent='$'+(+inp.max).toLocaleString()}
 let HRAF=0;
+// The filled part of a slider runs to the thumb's centre, so it lines up at both ends.
+const rangeFill=el=>{const mn=+el.min||0,mx=+el.max||100,w=el.getBoundingClientRect().width||300,t=28,f=Math.min(1,Math.max(0,((+el.value)-mn)/((mx-mn)||1)));
+  el.style.setProperty('--p',(t/2+f*(w-t))/w*100+'%')};
+document.addEventListener('input',e=>{if(e.target.type==='range')rangeFill(e.target)},true);
+addEventListener('resize',()=>document.querySelectorAll('input[type=range]').forEach(rangeFill));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hon]');if(!b)return;const el=b.closest('[data-key]');S[el.dataset.key]=+b.dataset.hon;save();render()});
 document.addEventListener('input',e=>{const el=e.target.closest('.hctl');if(!el||e.target.type!=='range')return;
   S[el.dataset.cash]=+e.target.value;el.querySelector('.hslide b').textContent='$'+(+e.target.value).toLocaleString();
@@ -1371,7 +1386,7 @@ function bStraight(book,B){
       const d=dec(g.a);out.push({e,n,a1:g.a,est:g.est,typed:g.typed,p:p[n],pay:B*(d-1),keep:p[n]*(d-1)*B})}}
   return out.sort((x,y)=>y.keep-x.keep);
 }
-function bFillAll(){if(!BCFG||!$('bsteps'))return;const{o,c}=BCFG,v=bVals(c),book=bkey(o);
+function bFillAll(){if(!BCFG||!$('bsteps'))return;$('bsteps').querySelectorAll('input[type=range]').forEach(rangeFill);const{o,c}=BCFG,v=bVals(c),book=bkey(o);
   const bn={book,qual:v.q,amt:c.q?(c.pieces>1?v.q:v.b):v.b,when:v.when,minq:'-200'},r=hRate(book);
   const bonusBn={book,amt:v.b};
   const hb=S.bhb&&S.bhb!==book?S.bhb:undefined;
