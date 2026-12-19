@@ -793,10 +793,10 @@ function rpFill(){
   const NM=esc(CSC.name),P=CSC.pieces,St=+S.rstake||0,B=Math.round(capSc(St)/P),hn=NAMES[t.hb],f=FIRSTF(),c=hAdj(t,t.d2,f);LP.mgmFirstC=c;
   const bbw=P>1?`${NW[P]} $${B.toLocaleString()} bonus bets`:`a $${B.toLocaleString()} bonus bet`,avg=hAvg(t.e,t.n,c),neg=v=>v<0?' neg':'';
   $('rp-b').textContent=$$(f>=1?c.lock:avg);
-  $('rp-w').textContent=f>=1?'locked profit, whichever team wins':rangeTxt(c,avg);
+  $('rp-w').textContent=f>=1?(LOCKF()?'locked profit, whichever team wins':'about the same whichever team wins, counting the unhedged bonus bets at their average value'):rangeTxt(c,avg);
   $('rp-r').innerHTML=`<ol class="steps"><li><i>1</i><span>At <b>${NM}</b>, bet <b>$${St.toLocaleString()}</b> on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li>${c.H>0?`<li><i>2</i><span>At <b>${hn}</b>, bet <b>$${c.H.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li>`:'<li><i>2</i><span>No hedge. You keep the full risk on this bet.</span></li>'}</ol>
     <div class="outs"><div><b>If ${esc(t.n)} win</b>${NM} bet wins ${$$(St*(t.d1-1))}${c.H>0?`<br>${hn} hedge loses ${$$(-c.H)}`:''}<br>No bonus bets; you’re done<span class="tot${neg(c.winA)}">${$$(c.winA)} cash</span></div>
-    <div><b>If ${esc(t.other)} win</b>${c.H>0?`${hn} hedge wins ${$$(c.H*(t.d2-1))}<br>`:''}${NM} bet loses ${$$(-St)}<br>Refund: ${bbw}, worth about ${$$(capSc(St)*RV())} (step 2)<span class="tot${neg(c.winB)}">${$$(c.winB)} total</span></div></div>`;
+    <div><b>If ${esc(t.other)} win</b>${c.H>0?`${hn} hedge wins ${$$(c.H*(t.d2-1))}<br>`:''}${NM} bet loses ${$$(-St)}<br>Refund: ${bbw}, worth about ${$$(capSc(St)*RVP())} (step 2)<span class="tot${neg(c.winB)}">${$$(c.winB)} total</span></div></div>`;
 }
 /* ---------- Playbook offers ---------- */
 const PB=[
@@ -827,7 +827,7 @@ function scPrice(e,n){if(scLive())return e.b[MGM]?.[n];const p=gPrice(e,n,MGM);r
 function scOdds(e){const sd=sidesOf(e);if(sd.length!==2)return null;const o={};for(const n of sd){const a=scPrice(e,n);if(a==null)return null;o[n]=a}return o}
 function mgmHedge(e,side){let hb=null,ha=null,d2=0;for(const k of S.hbooks){if(k===MGM)continue;const v=e.b[k]?.[side];if(v!=null&&dec(v)>d2){d2=dec(v);hb=k;ha=v}}return hb?{hb,ha,d2}:null}
 function hedges(nocap){
-  const St=+S.rstake||0,r=RV(),cash=nocap||!FIRSTF()?Infinity:+S.rcash||0,out=[];
+  const St=+S.rstake||0,r=RVP(),cash=nocap||!FIRSTF()?Infinity:+S.rcash||0,out=[];
   if(St<10)return out;
   for(const e of upcoming(+S.rhrs)){
     const o=scOdds(e);if(!o)continue;const sd=Object.keys(o);
@@ -855,6 +855,12 @@ function bbOptions(B){ // a bonus bet of $B at the refund book, hedged with cash
   }
   return out.sort((x,y)=>y.lock-x.lock);
 }
+// What step 2 actually turns the bonus bets into with your settings (hedge on/off, hedge cash, spread or one game), as a share of face.
+function RVP(){const P=CSC.pieces,B=Math.round(capSc(+S.rstake||0)/P);if(B<=0)return RV();
+  if(P>1&&LOCKF()>=1&&S.bbOne===1){const cash=+S.rcash||0,l=bbOptions(B).map(x=>{const X=Math.round(P*B*(x.d1-1)/x.d2);return X>0&&X<=cash?Math.min(P*B*(x.d1-1)-X,X*(x.d2-1)):null}).filter(v=>v!=null);
+    return l.length?Math.max(...l)/(P*B):RV()}
+  const plan=bbPlan(B);if(!plan.length)return RV();const f=LOCKF();
+  return plan.reduce((a,x)=>a+(f>=1?x.lock:hAvg(x.e,x.n,x)),0)/plan.length/B}
 function bbPlan(B){ // one bet per bonus bet, a different game each where possible
   const P=CSC.pieces,all=hByAvg(bbOptions(B),LOCKF()),plan=[],used=new Set();
   for(const x of all){if(plan.length===P)break;const k=x.e.g+x.e.t;if(used.has(k))continue;used.add(k);plan.push(x)}
@@ -881,7 +887,7 @@ function renderRefund(){
   $('rstep2').textContent=`2. If it loses: your ${P>1?NW[P]+' bonus bets':'bonus bet'}`;
   $('rest').hidden=scLive();$('rest').textContent=`The free odds plan doesn’t include ${CSC.name}, so its prices here are estimates from the other apps. Check the real odds in the app before you bet; if they differ, the hedge amounts change.`;
   $('hbooks').innerHTML=LIVE().filter(([k])=>k!==MGM).map(([k,n])=>`<label class="chk"><input type="checkbox" data-hb="${k}"${S.hbooks.includes(k)?' checked':''}> ${n}</label>`).join('');
-  $('rvalnote').textContent=`Bonus bets counted at ${pc(RV())} of face in step 1: what hedging them at ${CSC.name} locks in on today’s best games.`;
+  $('rvalnote').textContent=`Bonus bets counted at ${pc(RVP())} of face in step 1: what your step 2 plan locks in with these settings on today’s odds.`;
   $('rbbnote').textContent=`Up to $${CSC.max.toLocaleString()}. A loss comes back as ${bbw}.`+(St>CSC.max?` Only $${CSC.max.toLocaleString()} of your bet is covered.`:'');
   const hs=S.hbooks.filter(k=>k!==MGM).map(k=>NAMES[k]).join(', ')||'no hedge books';
   $('rsumtxt').textContent=`$${St.toLocaleString()} first bet · hedge up to $${(+S.rcash||0).toLocaleString()} at ${hs}`;
@@ -1477,9 +1483,12 @@ function bFillAll(){if(!BCFG||!$('bsteps'))return;$('bsteps').querySelectorAll('
   const bn={book,qual:v.q,amt:c.q?(c.pieces>1?v.cq:v.b):v.b,when:v.when,minq:'-200'},r=hRate(book);
   const bonusBn={book,amt:v.b};
   const hb=S.bhb&&S.bhb!==book?S.bhb:undefined;
-  if(c.q){const qoff=bQf(c)===0;BC.q={kind:'qual',bn,r,book,idx:0,list:hByAvg(hList('qual',bn,r,hb,qoff),qoff?0:1)};bFill('q')}
-  BC.b={kind:v.mode==='straight'?'straight':c.kind==='credit'?'credit':'conv',bn:bonusBn,r,book,idx:0};
-  BC.b.list=BC.b.kind==='straight'?bStraight(book,v.b):hList(BC.b.kind,bonusBn,r,hb);bFill('b')}
+  const bk2=v.mode==='straight'?'straight':c.kind==='credit'?'credit':'conv',bl=bk2==='straight'?bStraight(book,v.b):hList(bk2,bonusBn,r,hb);
+  // value the bonus at what step 2 will really lock with these settings: one pick per bonus bet, a different game each
+  const rr=(()=>{const n=c.pieces||1,seen=new Set(),pk=[];for(const x of bl){if(pk.length===n)break;const k=x.e.g+x.e.t;if(seen.has(k))continue;seen.add(k);pk.push(x)}
+    return pk.length&&v.b?pk.reduce((a,x)=>a+(bk2==='straight'?x.keep:x.res),0)/pk.length/v.b:r})();
+  if(c.q){const qoff=bQf(c)===0;BC.q={kind:'qual',bn,r:rr,book,idx:0,list:hByAvg(hList('qual',bn,rr,hb,qoff),qoff?0:1)};bFill('q')}
+  BC.b={kind:bk2,bn:bonusBn,r:rr,book,idx:0,list:bl};bFill('b')}
 function bFill(sid){
   const box=$('bp-'+sid),c=BC[sid];if(!box||!c)return;const bk=esc(BOOKN[c.book]||c.book),B=+c.bn.amt||0,Q=+c.bn.qual||0;
   const pick=S.bhb&&S.bhb!==c.book?S.bhb:'',none=!c.list.length&&pick&&D.at,bw=BCFG.c.cur==='FanCash'?'FanCash':'bonus bet';
@@ -1513,7 +1522,7 @@ function bFill(sid){
   box.innerHTML=`<p class="bres">${head}</p>
   <ol class="bsteps"><li><span>At <b>${bk}</b>, bet ${what} on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li>${x.H>0?`<li><span>At <b>${hn}</b>, bet <b>$${x.H.toLocaleString()}</b> of your cash on <b>${esc(t.other)} ${fa(t.ha)}</b>.</span></li>`:'<li><span>No bet on the other side. You keep the full risk.</span></li>'}</ol>${game}
   <div class="bouts"><div class="${A>=0?'up':'dn'}"><span>If ${esc(t.n)} win</span><b>${bmoney(A)}</b><small>${aSub}</small></div><div class="${Bt>=0?'up':'dn'}"><span>If ${esc(t.other)} win</span><b>${bmoney(Bt)}</b><small>${bSub}</small></div></div>
-  ${warn}${c.kind==='qual'&&c.bn.when!=='always'?`<p class="bwhy">Counts the bonus bets at about ${pc(c.r)} of their face value, what they usually turn into.</p>`:''}${odds}${hbs}${more}`;
+  ${warn}${c.kind==='qual'&&c.bn.when!=='always'?`<p class="bwhy">Counts the bonus bets at about ${pc(c.r)} of their face value: what step 2 below locks in with your settings on today’s odds.</p>`:''}${odds}${hbs}${more}`;
 }
 const BUNSURE=[['bb','“Bonus bet” or “free bet”'],['betget','“Bet $10, get $100”'],['nosweat','“No sweat”, “second chance”, “bet back” or “refund”'],
   ['pboost','“Profit boost” or “+50%”'],['oboost','“Odds boost”, or a crossed-out price next to a better one'],['credit','“Bonus cash”, “site credit” or “1x playthrough”']];
