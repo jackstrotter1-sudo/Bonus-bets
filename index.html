@@ -259,6 +259,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--ac
 .pick .steps,#rbbplan .steps{background:var(--accs);border:2px solid var(--acc);border-radius:12px;padding:12px 14px}
 .pick .steps::before{content:"Bet on these";font-weight:700;color:var(--acc);font-size:14px}
 #rbbplan .steps::before{content:"Bet on these, one for each bonus bet";font-weight:700;color:var(--acc);font-size:14px}
+#rbbplan .steps.one::before{content:"Bet on these"}
 .recok{font-size:14px;color:var(--good);font-weight:600;margin:6px 0 0}
 .ledsum{display:flex;flex-wrap:wrap;gap:6px 18px;margin:-4px 0 12px;font-size:15px}.ledsum b{font-variant-numeric:tabular-nums}
 .bets{display:grid;gap:8px}
@@ -783,6 +784,7 @@ document.addEventListener('input',e=>{const el=e.target.closest('.hctl');if(!el|
   cancelAnimationFrame(HRAF);HRAF=requestAnimationFrame(()=>{save();render()})});
 const needTxt=n=>`The smallest hedge that works right now is $${Math.round(n).toLocaleString()}. Slide the cash up to at least that, or set Hedge to No.`;
 const rangeTxt=(c,avg)=>`about ${$$(avg)} on average · ${$$(Math.min(c.winA,c.winB))} to ${$$(Math.max(c.winA,c.winB))} depending on who wins`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bbone]');if(!b)return;S.bbOne=+b.dataset.bbone;save();render()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lock]');if(!b)return;S.lock=+b.dataset.lock;save();render()});
 
 
@@ -892,10 +894,23 @@ function renderRefund(){
   }
   const plan=bbPlan(B);LP.mgmPlan=plan;
   const nbb=BETS.filter(b=>b.promo===LK&&b.kind==='bonus').length;
-  if(!plan.length){$('rpick2').innerHTML=none('No longer-odds games fit right now. Raise the hedge cash or tick another hedge book.');$('rbbplan').innerHTML=''}
+  // All on one game: only offered when the bonus bets are hedged, since unhedged it would be all-or-nothing.
+  const canOne=P>1&&LOCKF()>=1&&nbb<P,one=canOne&&S.bbOne===1,left=P-nbb;
+  const oneSw=canOne?`<div class="lockseg" role="group" aria-label="Where to put the bonus bets"><span>Bonus bets:</span><button type="button" data-bbone="0" aria-pressed="${!one}">Spread out</button><button type="button" data-bbone="1" aria-pressed="${one}">All on one game</button></div>`:'';
+  LP.mgmOne=null;
+  if(one){const cash=+S.rcash||0,opts=bbOptions(B).map(x=>{const X=Math.round(left*B*(x.d1-1)/x.d2),tA=left*B*(x.d1-1)-X,tB=X*(x.d2-1);return{...x,X,tA,tB,tl:Math.min(tA,tB)}}).filter(x=>x.X>0).sort((a,b)=>b.tl-a.tl);
+    const t=opts.find(x=>x.X<=cash);LP.mgmOne=t||null;
+    if(!t){$('rpick2').innerHTML=oneSw+none(opts.length?`Putting all ${NW[left]} on one game needs a hedge of at least $${Math.min(...opts.map(x=>x.X)).toLocaleString()}. Raise the hedge cash under Your settings, or pick Spread out.`:'No longer-odds games fit right now. Tick another hedge book.');$('rbbplan').innerHTML=''}
+    else{const hn=NAMES[t.hb];
+      $('rpick2').innerHTML=oneSw+`<div class="pickrow"><span class="big">${$$(t.tl)}</span><span class="what">cash locked from your ${left<P?`${NW[left]} remaining`:`$${(B*P).toLocaleString()} in`} bonus bets (${pc(t.tl/(left*B))})</span></div>`;
+      $('rbbplan').innerHTML=`<ol class="steps one"><li><i>1</i><span>At <b>${NM}</b>, place ${left>1?`${NW[left]} separate <b>$${B}</b> bonus bets, one per bet slip,`:`your <b>$${B}</b> bonus bet`} on <b>${esc(t.n)} ${fa(t.a1)}</b>.</span></li><li><i>2</i><span>At <b>${hn}</b>, bet <b>$${t.X.toLocaleString()}</b> cash on <b>${esc(t.other)} ${fa(t.ha)}</b>, one bet.</span></li></ol>
+      <div class="outs"><div><b>If ${esc(t.n)} win</b>Bonus bets win ${$$(left*B*(t.d1-1))}<br>${hn} hedge loses ${$$(-t.X)}<span class="tot${t.tA<0?' neg':''}">${$$(t.tA)} cash</span></div><div><b>If ${esc(t.other)} win</b>${hn} hedge wins ${$$(t.X*(t.d2-1))}<br>Bonus bets lose, which costs you nothing<span class="tot${t.tB<0?' neg':''}">${$$(t.tB)} cash</span></div></div>
+      <p class="note">${esc(t.e.s)} · ${esc(t.e.g)} · ${esc(tm(t.e.t))}. Check both prices before you bet: a big hedge can move the line or hit a limit, so place it right after the bonus bets.</p>
+      <button class="btn recbtn" type="button" data-rec="mgmOne">I placed these bets</button>`+(nbb?`<p class="recok">✓ ${nbb} of ${P} recorded.</p>`:'')}}
+  else if(!plan.length){$('rpick2').innerHTML=oneSw+none('No longer-odds games fit right now. Raise the hedge cash or tick another hedge book.');$('rbbplan').innerHTML=''}
   else{
     const f=LOCKF(),k=plan.length,tot=plan.reduce((a,x)=>a+(f>=1?x.lock:hAvg(x.e,x.n,x)),0);
-    $('rpick2').innerHTML=`<div class="pickrow"><span class="big">${$$(tot*P/k)}</span><span class="what">${f>=1?'cash locked':'average cash'} from your $${(B*P).toLocaleString()} in bonus bets (${pc(tot/k/B)})${k<P?`<br><span class="note">Only ${k} good option${k>1?'s':''} right now; repeat the best one for the rest.</span>`:''}${f>=1&&k>1?`<br><span class="note">The hedges add up to $${plan.reduce((a,x)=>a+x.H,0).toLocaleString()} cash, spread over ${k} games. Your cash limit applies to each hedge, not the total.</span>`:''}</span></div>`;
+    $('rpick2').innerHTML=oneSw+`<div class="pickrow"><span class="big">${$$(tot*P/k)}</span><span class="what">${f>=1?'cash locked':'average cash'} from your $${(B*P).toLocaleString()} in bonus bets (${pc(tot/k/B)})${k<P?`<br><span class="note">Only ${k} good option${k>1?'s':''} right now; repeat the best one for the rest.</span>`:''}${f>=1&&k>1?`<br><span class="note">The hedges add up to $${plan.reduce((a,x)=>a+x.H,0).toLocaleString()} cash, spread over ${k} games. Your cash limit applies to each hedge, not the total.</span>`:''}</span></div>`;
     $('rbbplan').innerHTML=`<ol class="steps">`+plan.map((x,i)=>`<li><i>${i+1}</i><span>Bonus bet <b>$${B}</b> on <b>${esc(x.n)} ${fa(x.a1)}</b> at ${NM}${x.H>0?`, hedge <b>$${x.H.toLocaleString()}</b> on <b>${esc(x.other)} ${fa(x.ha)}</b> at <b>${NAMES[x.hb]}</b>`:', no hedge'}<br><span class="note">${esc(x.e.s)} · ${esc(x.e.g)} · ${esc(tm(x.e.t))} · ${f>=1?`locks ${$$(x.lock)}`:`about ${$$(hAvg(x.e,x.n,x))} on average`} (${esc(x.n)}: ${$$(x.winA)}, ${esc(x.other)}: ${$$(x.winB)})</span>${nbb<P?`<br><button class="mini" type="button" data-rec="mgmBonus:${i}" style="margin-top:6px">I placed this one</button>`:''}</span></li>`).join('')+`</ol>`+(nbb?`<p class="recok">✓ ${nbb} of ${P} recorded.</p>`:'');
   }
   $('rrows').innerHTML=all.slice(1,41).map(x=>`<tr><td>${esc(x.e.g)}<small>${esc(x.e.s)} · ${esc(tm(x.e.t))}</small></td><td><b>${esc(x.n)}</b> ${fa(x.a1)}</td><td><b>${esc(x.other)}</b> ${fa(x.ha)}<small>${NAMES[x.hb]}</small></td><td class="num">$${x.H.toLocaleString()}</td><td class="num">${$$(x.lock)}</td></tr>`).join('')||`<tr><td colspan="5" class="note">Nothing else matches these settings.</td></tr>`;
@@ -1071,6 +1086,8 @@ document.addEventListener('click',e=>{
   const rb=e.target.closest('[data-rec]');
   if(rb){const k=rb.dataset.rec,St=+S.fstake||0,Sm=+S.rstake||0;
     if(k==='mgmFirst'&&LP.mgmFirst)recBet(LSC(),'first',LP.mgmFirstC||LP.mgmFirst,Sm,false,{when:'lose',amt:capSc(Sm)});
+    else if(k==='mgmOne'&&LP.mgmOne){const x=LP.mgmOne,B=Math.round(capSc(Sm)/CSC.pieces),n=CSC.pieces-BETS.filter(b=>b.promo===LSC()&&b.kind==='bonus').length;
+      for(let i=0;i<n;i++)recBet(LSC(),'bonus',x,B,true,null,Math.floor(x.X/n)+(i<x.X%n?1:0))} // the one hedge, split across the bets so the totals add up
     else if(k.startsWith('mgmBonus:')){const x=LP.mgmPlan?.[+k.split(':')[1]];if(x)recBet(LSC(),'bonus',x,Math.round(capSc(Sm)/CSC.pieces),true,null)}
     else if(k==='fan1'&&FP[1])recBet(LD(),'daily',FP[1],St,false,{when:S.fmode==='lose'?'lose':'always',amt:capD(St)},FP[1].c.H,FP[1].a1);
     else if(k==='fan2'&&FP[2])recBet(LD(),'fancash',FP[2],+S.ffc||0,true,null,FP[2].c.H,FP[2].a1);
