@@ -1,9 +1,14 @@
 name: Update odds
 
-# Run workflow: fetches fresh odds (uses credits).
+# Daily schedule or Run workflow: fetches fresh odds (uses credits).
 # Any upload or change to the repository, including the app saving odds.json:
 # republishes the site with the newest saved odds (no credits).
 on:
+  # Once a day at 10:37 AM Eastern: before the earliest regular starts (college games at noon,
+  # NFL Sunday at 1 PM), so the day's odds are fresh for everyone. Off the hour, when GitHub is less busy.
+  schedule:
+    - cron: "37 10 * * *"
+      timezone: "America/New_York"
   workflow_dispatch:
   push:
     branches: [main]  # previews on other branches never touch the live site
